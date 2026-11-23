@@ -47,4 +47,38 @@ class TeamsControllerTest < ActionDispatch::IntegrationTest
     end
     assert_redirected_to team_url(Team.last)
   end
+
+  def new_team_with(*users)
+    Team.create!(name: "Tmp_Team_#{SecureRandom.hex(3)}", school: "S").tap do |t|
+      users.each { |u| TeamUserJoint.create!(team: t, user: u) }
+    end
+  end
+
+  test "destroy team removes its joints" do
+    team = new_team_with(@user_one)
+    sign_in @user_one
+    delete team_url(team)
+    assert_not TeamUserJoint.exists?(team_id: team.id)
+  end
+
+  test "destroy team with registrations is refused" do
+    sign_in @user_one
+    assert_no_difference("Team.count") { delete team_url(@team_one) }
+    assert_redirected_to team_url(@team_one)
+    assert flash[:alert].present?
+  end
+
+  test "remove user not in team returns 404" do
+    sign_in @user_one
+    delete remove_user_team_url(@team_one, user_id: users(:adminOne).id)
+    assert_response :not_found
+  end
+
+  test "remove user detaches their registrations" do
+    sign_in @user_one
+    reg = contest_registrations(:two)
+    delete remove_user_team_url(@team_one, user_id: users(:userTwo).id)
+    assert_nil reg.reload.team_id
+    assert_equal 1, @team_one.team_user_joints.count
+  end
 end

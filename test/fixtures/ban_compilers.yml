@@ -19,3 +19,7 @@
 #
 #  fk_rails_...  (compiler_id => compilers.id)
 #
+
+one:
+  compiler: c99
+  with_compiler: invisible (Problem)

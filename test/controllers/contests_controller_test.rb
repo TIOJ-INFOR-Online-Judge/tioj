@@ -68,4 +68,52 @@ class ContestsControllerTest < ActionDispatch::IntegrationTest
     get dashboard_contest_url(@contest_one)
     assert_response :success
   end
+
+  test "should not mass assign contest id" do
+    sign_in @admin_one
+    id = Contest.maximum(:id) + 1000
+    post contests_url, params: { contest: { id: id, title: "t", start_time: 1.day.from_now, end_time: 2.days.from_now,
+                                           register_before: 1.day.from_now, contest_type: "ioi", register_mode: "no_register" } }
+    assert_nil Contest.find_by(id: id)
+  end
+
+  test "update without compiler_ids keeps banned compilers" do
+    sign_in @admin_one
+    BanCompiler.create!(compiler: compilers(:c99), with_compiler: @contest_one)
+    patch contest_url(@contest_one), params: { contest: { title: "new" } }
+    assert_equal 1, @contest_one.reload.ban_compilers.count
+  end
+
+  test "set_contest_task with invalid alter_to does not raise" do
+    sign_in @admin_one
+    post set_contest_task_contest_url(contests(:four)), params: { alter_to: 99 }
+    assert_redirected_to contest_url(contests(:four))
+    assert flash[:alert].present?
+  end
+
+  test "unregister with mismatched team alerts" do
+    sign_in @user_one
+    post register_update_contest_url(contests(:four)), params: { cancel: '1' }
+    assert flash[:alert].present?
+    assert_not_nil contests(:four).find_registration(@user_one)
+  end
+
+  test "dashboard ignores unapproved team registrations" do
+    ContestRegistration.create!(user: users(:userThree), contest: contests(:four), team: teams(:two), approved: false)
+    get dashboard_contest_url(contests(:four))
+    assert_response :success
+    assert_no_match "Team Two", response.body
+  end
+
+  test "dashboard_update requires contest started" do
+    sign_in @user_one
+    get dashboard_update_contest_url(@contest_two), xhr: true
+    assert_redirected_to contest_url(@contest_two)
+    assert_equal 'Contest has not yet started.', flash[:notice]
+  end
+
+  test "single contest sign out without session" do
+    delete sign_out_single_contest_url(@contest_one)
+    assert_redirected_to single_contest_url(@contest_one)
+  end
 end

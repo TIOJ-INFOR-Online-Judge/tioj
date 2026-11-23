@@ -178,4 +178,35 @@ class SubmissionsControllerTest < ActionDispatch::IntegrationTest
     end
     assert_response :redirect
   end
+
+  test "new and create without problem return 400" do
+    sign_in @user_one
+    get new_submission_url
+    assert_response :bad_request
+    sign_in @user_one
+    post submissions_url, params: {submission: {compiler_id: compilers(:c99).id, code_content_attributes: {code: "x"}}}
+    assert_response :bad_request
+  end
+
+  test "username filter escapes LIKE wildcards" do
+    assert_not_equal 0, Submission.where(user_id: @user_one.id, contest_id: nil).count
+    get submissions_url, params: {filter_username: 'user%'}
+    assert_response :success
+    assert_select "td", text: @user_one.nickname, count: 0
+    get submissions_url, params: {filter_username: @user_one.username}
+    assert_select "td", text: @user_one.nickname
+  end
+
+  test "failed submission does not consume cooldown" do
+    @problem.update_column(:code_length_limit, 3)
+    sign_in @user_one
+    params = ->(code) { {submission: {compiler_id: compilers(:c99).id, code_content_attributes: {code: code}}} }
+    assert_no_difference("Submission.count") { post problem_submissions_url(@problem), params: params.("toolongcode") }
+    assert_difference("Submission.count") { post problem_submissions_url(@problem), params: params.("ok") }
+  end
+
+  test "filter_status with nested param does not error" do
+    get submissions_url, params: {filter_status: {a: {b: "c"}}}
+    assert_response :success
+  end
 end
