@@ -89,6 +89,24 @@ class SubmissionChannelTest < ActionCable::Channel::TestCase
     assert_rejected_without_data(@public_submission)
   end
 
+  test "non-owner does not stream testdata messages" do
+    @public_submission.submission_testdata_results.update_all(message_type: "text", message: "secret")
+    stub_connection current_user: users(:userTwo), single_contest: nil
+    subscribe id: @public_submission.id
+    assert_equal ["submission_#{@public_submission.id}_testdata"], subscription.streams.grep(/testdata/)
+    payloads = broadcasts("submission_#{@public_submission.id}_testdata").map{|b| JSON.parse(b)}
+    assert_equal 1, payloads.size
+    assert_empty payloads.flat_map{|p| p["testdata"]}.select{|t| t.key?("message") || t.key?("message_type")}
+  end
+
+  test "owner streams testdata messages" do
+    @public_submission.submission_testdata_results.update_all(message_type: "text", message: "secret")
+    stub_connection current_user: @public_submission.user, single_contest: nil
+    subscribe id: @public_submission.id
+    assert_has_stream "submission_#{@public_submission.id}_testdata_full"
+    assert_equal "secret", JSON.parse(broadcasts("submission_#{@public_submission.id}_testdata_full").first)["testdata"][0]["message"]
+  end
+
   private
 
   def assert_rejected_without_data(submission_record)
