@@ -1,37 +1,37 @@
 // online/offline indicator for live dashboard
-div.offline-indicator {
+$online-indicator-size: 15px;
+$online-indicator-color: #0fcc45;
+div.offline-indicator,
+div.online-indicator {
   display: inline-block;
-  width: 15px;
-  height: 15px;
+  width: $online-indicator-size;
+  height: $online-indicator-size;
   margin-right: 10px;
-  background-color: #df3212;
   border-radius: 50%;
   position: relative;
+}
+
+div.offline-indicator {
+  background-color: #df3212;
 }
 
 div.online-indicator {
-  display: inline-block;
-  width: 15px;
-  height: 15px;
-  margin-right: 10px;
-  background-color: #0fcc45;
-  border-radius: 50%;
-  position: relative;
-}
+  background-color: $online-indicator-color;
 
-div.online-indicator > span.blink {
-  display: block;
-  width: 15px;
-  height: 15px;
-  background-color: #0fcc45;
-  opacity: 0.7;
-  border-radius: 50%;
-  animation: blink 1s linear infinite;
+  > span.blink {
+    display: block;
+    width: $online-indicator-size;
+    height: $online-indicator-size;
+    background-color: $online-indicator-color;
+    opacity: 0.7;
+    border-radius: 50%;
+    animation: blink 1s linear infinite;
+  }
 }
 
 @keyframes blink {
   100% {
-    transform: scale(2, 2); 
+    transform: scale(2, 2);
     opacity: 0;
   }
 }

@@ -20,7 +20,7 @@ MathJax = {
 <body>
 <%= yield :navbar %>
 
-<div class="container-fluid" id="page-content">
+<div class="container-fluid page-content">
   <% if not @annos.empty? %>
     <% alert_tag do %>
       <% @annos.each_with_index do |anno, index| %>

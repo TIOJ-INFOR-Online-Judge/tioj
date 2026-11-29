@@ -7,7 +7,6 @@
 <%= nested_form_for @problem, html: {class: 'form', id: 'problem-form'} do |f| %>
   <%= render partial: "shared/errors", locals: {errors: @problem.errors, item: 'problem'} %>
 
-
 <div class="card with-nav-tabs">
   <div class="card-header">
     <ul class="nav nav-tabs">
@@ -323,7 +322,6 @@
 
         </div>
 
-
         <div class="mb-3">
           <%= f.label :summary_type, "Summary Type" %>
           <%= f.select :summary_type, Problem.summary_types.keys.map.with_index {|x, index| ["[#{index}] #{summary_type_desc_map[x]}", x]},
@@ -443,20 +441,11 @@
 
 <hr>
 <div>
-  <span class="flex-container-bottom-align">
+  <span class="d-flex align-items-end">
     <%= f.submit class: 'btn btn-success btn-lg', id: 'submit-btn' %>
   </span>
 </div>
 <% end %>
-
-<style>
-.flex-container-bottom-align {
-  display: flex;
-  flex-direction: row;
-  justify-content: flex-start;
-  align-items: flex-end;
-}
-</style>
 
 <script>
   initProblemForm();

@@ -19,14 +19,16 @@
   z-index: 2;
   -webkit-transition: background 0.25s;
   transition: background 0.25s;
-}
-.ui-slider-handle:hover,
-.ui-slider-handle:focus {
-  background-color: #48c9b0;
-  outline: none;
-}
-.ui-slider-handle:active {
-  background-color: #16a085;
+
+  &:hover,
+  &:focus {
+    background-color: #48c9b0;
+    outline: none;
+  }
+
+  &:active {
+    background-color: #16a085;
+  }
 }
 .ui-slider-range {
   background-color: #1abc9c;
