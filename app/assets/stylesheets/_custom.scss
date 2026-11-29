@@ -229,9 +229,9 @@ pre.code-block[class*="language-"] {
 
 
 #notification-toast-container .toast.bg-success-subtle {
-  border-color: #d6e9c6;
+  border-color: var(--bs-success-border-subtle);
 }
 
 #notification-toast-container .toast.bg-danger-subtle {
-  border-color: #ebccd1;
+  border-color: var(--bs-danger-border-subtle);
 }

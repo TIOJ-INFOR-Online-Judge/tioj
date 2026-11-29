@@ -34,6 +34,20 @@ $danger:        $red !default;
 $light:         $gray-100 !default;
 $dark:          $gray-800 !default;
 
+// Bootstrap 3 state tints, shared by Bootstrap components and verdicts.
+$success-text-emphasis: #3c763d;
+$success-bg-subtle: #dff0d8;
+$success-border-subtle: #d6e9c6;
+$danger-text-emphasis: #a94442;
+$danger-bg-subtle: #f2dede;
+$danger-border-subtle: #ebccd1;
+$info-text-emphasis: #31708f;
+$info-bg-subtle: #d9edf7;
+$info-border-subtle: #bce8f1;
+$warning-text-emphasis: #8a6d3b;
+$warning-bg-subtle: #fcf8e3;
+$warning-border-subtle: #faebcc;
+
 $min-contrast-ratio:   1.65 !default;
 
 $body-bg: #E6EBF0;
@@ -118,6 +132,19 @@ $table-striped-bg-factor: .02;
 $table-hover-bg-factor: .03;
 $table-border-color: #ddd;
 $table-border-width: 1px;
+
+// Preserve Bootstrap's other variants while using the legacy state backgrounds.
+$table-bg-scale: -80% !default;
+$table-variants: (
+  "primary": shift-color($primary, $table-bg-scale),
+  "secondary": shift-color($secondary, $table-bg-scale),
+  "success": $success-bg-subtle,
+  "info": $info-bg-subtle,
+  "warning": $warning-bg-subtle,
+  "danger": $danger-bg-subtle,
+  "light": $light,
+  "dark": $dark,
+);
 
 // Dropdowns
 
