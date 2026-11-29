@@ -33,13 +33,13 @@
           <div class="col-md-4 mb-3">
             <div>
               <%= f.label :tag_list, "Tags" %>
-              <%= f.text_field :tag_list, value: @problem.tag_list.to_s, class: 'form-control' %>
+              <%= f.text_field :tag_list, value: @problem.tag_list.join(","), class: 'form-control' %>
             </div>
           </div>
           <div class="col-md-4 mb-3">
             <div>
               <%= f.label :solution_tag_list, "Solution Tags" %>
-              <%= f.text_field :solution_tag_list, value: @problem.solution_tag_list.to_s, class: 'form-control' %>
+              <%= f.text_field :solution_tag_list, value: @problem.solution_tag_list.join(","), class: 'form-control' %>
             </div>
           </div>
           <script>
@@ -51,6 +51,13 @@
               },
               persist: false,
               create: true,
+              createOnBlur: true,
+              onInitialize: function() {
+                // Enter confirms tags, even when an existing tag leaves no option to select.
+                this.control_input.addEventListener('keydown', (event) => {
+                  if (event.key === 'Enter') event.preventDefault();
+                });
+              },
               onDelete: function(values) {
                 return confirm(values.length > 1 ? 'Are you sure you want to remove these ' + values.length + ' items?' : 'Are you sure you want to remove "' + values[0] + '"?');
               }
@@ -82,33 +89,35 @@
           </div>
         </div>
 
-        <%= f.fields_for :sample_testdata do |t| %>
-          <div class="row">
-            <div class="col-md-6 mb-3">
-              <%= t.label :input, "Sample Input", class: "sample_input" %>
-              <%= t.text_area :input, class: 'form-control code-input', rows: '7' %>
+        <div id="sample-testdata-fields">
+          <%= f.fields_for :sample_testdata do |t| %>
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <%= t.label :input, "Sample Input", class: "sample_input" %>
+                <%= t.text_area :input, class: 'form-control code-input', rows: '7' %>
+              </div>
+              <div class="col-md-6 mb-3">
+                <%= t.label :output, "Sample Output", class: "sample_output" %>
+                <%= t.text_area :output, class: 'form-control code-input', rows: '7' %>
+              </div>
             </div>
-            <div class="col-md-6 mb-3">
-              <%= t.label :output, "Sample Output", class: "sample_output" %>
-              <%= t.text_area :output, class: 'form-control code-input', rows: '7' %>
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <%= t.label :display_type, "Sample Display Type" %>
+                <%= t.select :display_type, SampleTestdatum.display_types.keys.map{|key| [sample_display_type_desc_map[key], key]}, {}, {class: 'form-select'} %>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label></label><br>
+                <%= t.link_to_remove "Remove this sample testdatum", class: "btn btn-danger", name: "testdatum_remove" %>
+              </div>
             </div>
-          </div>
-          <div class="row">
-            <div class="col-md-6 mb-3">
-              <%= t.label :display_type, "Sample Display Type" %>
-              <%= t.select :display_type, SampleTestdatum.display_types.keys.map{|key| [sample_display_type_desc_map[key], key]}, {}, {class: 'form-select'} %>
-            </div>
-            <div class="col-md-6 mb-3">
-              <label></label><br>
-              <%= t.link_to_remove "Remove this sample testdatum", class: "btn btn-danger", name: "testdatum_remove" %>
-            </div>
-          </div>
-        <% end %>
+          <% end %>
+        </div>
 
         <div class="row">
           <div class="col-md-6 mb-3"></div>
           <div class="col-md-6 mb-3">
-            <%= f.link_to_add "Add sample testdatum", :sample_testdata, class: "btn btn-warning", id: "testdatum_add" %>
+            <%= f.link_to_add "Add sample testdatum", :sample_testdata, class: "btn btn-warning", id: "testdatum_add", data: {target: "#sample-testdata-fields"} %>
           </div>
         </div>
 

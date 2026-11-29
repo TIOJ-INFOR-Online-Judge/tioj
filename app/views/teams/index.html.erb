@@ -36,7 +36,7 @@
 
   <tbody>
     <% @teams.each do |team| %>
-      <tr class="<% if team.users.include?(current_user) %>warning<% end %>">
+      <tr class="<% if team.users.include?(current_user) %>table-warning<% end %>">
         <%# <td><%= team.id %1></td> %>
         <td><%= link_to image_tag(team.avatar.mini_thumb.to_s, class: "rounded"), team_path(team) %></td>
         <td><%= link_to team.name, team_path(team) %></td>

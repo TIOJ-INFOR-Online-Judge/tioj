@@ -101,7 +101,7 @@ module ApplicationHelper
         class: "bi bi-question-circle-fill text-reset link-primary",
         'data-bs-toggle': "collapse",
         role: "button",
-        'area-expanded': false,
+        'aria-expanded': false,
         'aria-controls': target
       )
     end
