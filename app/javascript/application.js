@@ -23,10 +23,6 @@ import 'tablesorter/dist/js/jquery.tablesorter';
 import 'tablesorter/dist/js/extras/jquery.tablesorter.pager.min';
 import './vendor/pager-custom-controls';
 
-// file upload
-import 'blueimp-file-upload';
-import 'blueimp-tmpl';
-
 // globals
 import './globals/posts';
 import './globals/problems';
