@@ -236,7 +236,6 @@ __metadata:
     "@rails/actioncable": "npm:^8.1.401"
     animate.css: "npm:^4.1.1"
     binary-search-bounds: "npm:^2.0.5"
-    blueimp-file-upload: "npm:^10.32.0"
     bootstrap: "npm:^3"
     bootstrap-notify: "npm:^3.1.3"
     bootstrap-select: "npm:^1.13.18"
@@ -258,49 +257,6 @@ __metadata:
   version: 2.0.5
   resolution: "binary-search-bounds@npm:2.0.5"
   checksum: 10c0/d433db5fba086d1585e268c0b0b7ae6ec359df60b9135112d1fd4dcf2f8a8820caab7e2523bbbca0a9cae0725486f67a6663a87b5637f0e58f4201985e6e5b0b
-  languageName: node
-  linkType: hard
-
-"blueimp-canvas-to-blob@npm:3":
-  version: 3.29.0
-  resolution: "blueimp-canvas-to-blob@npm:3.29.0"
-  checksum: 10c0/6c44cf20aa8287d4b31b2a6133074add338e4b8de092d2f7072a48cd5e04dead04814ffd34607f71dd7b3a285b5c8322c2e8c17776cfa20a1357df395862d646
-  languageName: node
-  linkType: hard
-
-"blueimp-file-upload@npm:^10.32.0":
-  version: 10.32.0
-  resolution: "blueimp-file-upload@npm:10.32.0"
-  dependencies:
-    blueimp-canvas-to-blob: "npm:3"
-    blueimp-load-image: "npm:5"
-    blueimp-tmpl: "npm:3"
-  peerDependencies:
-    jquery: ">=1.7"
-  dependenciesMeta:
-    blueimp-canvas-to-blob:
-      optional: true
-    blueimp-load-image:
-      optional: true
-    blueimp-tmpl:
-      optional: true
-  checksum: 10c0/1dd563f41c5cb231a94b0dc5d809b37c4fae8e83632aadd4bba74684d713a998f6330d30e217bc9dea80549d9fd8ed599078330e56f05dd6c19ff66b3c36382f
-  languageName: node
-  linkType: hard
-
-"blueimp-load-image@npm:5":
-  version: 5.16.0
-  resolution: "blueimp-load-image@npm:5.16.0"
-  checksum: 10c0/17d37d811ec6778f494fbaf62414ae7b470412106c17a6ebc9805d95c3cf4f88c31f5609cd51b007076e247b99088c6ed157eee9f5e247e03482cbc2951e1611
-  languageName: node
-  linkType: hard
-
-"blueimp-tmpl@npm:3":
-  version: 3.20.0
-  resolution: "blueimp-tmpl@npm:3.20.0"
-  bin:
-    tmpl.js: js/compile.js
-  checksum: 10c0/02984cf13be502fde3dc27d94af0e568e3b284c68d634fef703b4cb64a249adaabba821927987ec6c65cbf5a96ae4148725f1d5f04330a5d87a3986744806dab
   languageName: node
   linkType: hard
 
