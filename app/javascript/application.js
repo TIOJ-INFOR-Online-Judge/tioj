@@ -15,7 +15,8 @@ import './vendor/flatui-checkbox';
 // JQuery components
 import './helpers/jquery-ui-slider-import';
 import 'jquery-placeholder';
-import './vendor/jquery.tagsinput';
+import TomSelect from 'tom-select';
+window.TomSelect = TomSelect;
 import './vendor/jquery_nested_form';
 
 // tablesorter
