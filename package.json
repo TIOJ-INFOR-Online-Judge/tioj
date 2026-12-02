@@ -20,7 +20,8 @@
     "mathjax": "^4.1.3",
     "prismjs": "^1.30.0",
     "prismjs-components-importer": "^0.2.0",
-    "tablesorter": "^2.31.3"
+    "tablesorter": "^2.31.3",
+    "tom-select": "^2.4.3"
   },
   "scripts": {
     "mathjax:copy": "rm -rf public/assets/mathjax && mkdir -p public/assets/mathjax && cp -R node_modules/mathjax/. public/assets/mathjax/ && cp -R node_modules/@mathjax/mathjax-newcm-font public/assets/mathjax/mathjax-newcm-font",
