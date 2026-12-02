@@ -62,25 +62,21 @@
         </tr>
       </thead>
       <tbody>
-        <% @problems.each_with_index do |prob, idx| %>
-          <% if idx%10 == 0 %>
-            <tr>
-          <% end %>
-
-          <td>
-            <% case @tried[prob.id] %>
-              <% when 1 %>
-                 <%= link_to prob.id.to_s, problem_submissions_path(prob, filter_user_id: @user.id), class: "text-success" %>
-              <% when 2 %>
-                 <%= link_to prob.id.to_s, problem_submissions_path(prob, filter_user_id: @user.id), class: "text-warning" %>
-              <% else %>
-                 <%= link_to prob.id.to_s, problem_submissions_path(prob, filter_user_id: @user.id), class: "text-muted" %>
+        <% @problems.each_slice(10) do |problems| %>
+          <tr>
+            <% problems.each do |prob| %>
+              <td>
+                <% case @tried[prob.id] %>
+                  <% when 1 %>
+                    <%= link_to prob.id.to_s, problem_submissions_path(prob, filter_user_id: @user.id), class: "text-success" %>
+                  <% when 2 %>
+                    <%= link_to prob.id.to_s, problem_submissions_path(prob, filter_user_id: @user.id), class: "text-warning" %>
+                  <% else %>
+                    <%= link_to prob.id.to_s, problem_submissions_path(prob, filter_user_id: @user.id), class: "text-muted" %>
+                <% end %>
+              </td>
             <% end %>
-          </td>
-
-          <% if idx%10 == 9 || idx == @problems.size - 1 %>
-            </tr>
-          <% end %>
+          </tr>
         <% end %>
       </tbody>
     </table>
