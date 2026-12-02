@@ -1,6 +1,28 @@
 require "application_system_test_case"
 
 class SubmissionMessagesTest < ApplicationSystemTestCase
+  LONG_DIAGNOSTIC = (1..100).map { |line| "Diagnostic on line #{line}" }.join("\n").freeze
+
+  test "long compiler diagnostics can be read without pushing the source several screens away" do
+    submission = submissions(:ac)
+    submission.update!(result: "CE", message: LONG_DIAGNOSTIC)
+
+    sign_in users(:userOne)
+    visit submission_path(submission)
+
+    within "#ce-message" do
+      disclosure = all("summary, [aria-expanded], button", minimum: 0).first
+      disclosure&.click unless has_text?("Diagnostic on line 100", wait: 0)
+      assert_text "Diagnostic on line 100"
+      disclosure&.click
+    end
+
+    page.scroll_to(find("#ce-message"), align: :top)
+    assert_selector "#user-code" do |source|
+      source.evaluate_script("this.getBoundingClientRect().top < window.innerHeight")
+    end
+  end
+
   test "a user can expand a live judge message in its testdata row" do
     submission = submissions(:ac)
     submission.submission_testdata_results.delete_all
@@ -11,26 +33,27 @@ class SubmissionMessagesTest < ApplicationSystemTestCase
     assert_no_selector "#td-row-0 .indicator"
 
     # Deliver the same payload the page receives from SubmissionChannel.
-    page.execute_script(<<~JS)
+    page.execute_script(<<~JS, LONG_DIAGNOSTIC)
       updateSubmissionDetail({testdata: [{
         position: 0, time: "1.0", rss: 1000, score: "0", result: "WA",
-        message_type: "text", message: "Expected a different answer"
+        message_type: "text", message: arguments[0]
       }]});
     JS
     assert_no_selector "#td-message-0", visible: true
     find("#td-row-0 .indicator").click
-    assert_selector "#td-message-0", visible: true, text: "Expected a different answer"
+    assert_selector "#td-message-0", text: "Diagnostic on line 100"
   end
 
   test "an admin can discover an existing message on another user's submission" do
     submission = submissions(:ac)
-    submission_testdata_results(:ac_1).update!(message_type: "text", message: "Judge details")
+    submission_testdata_results(:ac_1).update!(message_type: "text", message: LONG_DIAGNOSTIC)
     submission.generate_subtask_result
     sign_in users(:adminOne)
     visit submission_path(submission)
 
+    assert_no_selector "#td-message-0", visible: true
     find("#td-row-0 .indicator", visible: true).click
-    assert_selector "#td-message-0", text: "Judge details"
+    assert_selector "#td-message-0", text: "Diagnostic on line 100"
   end
 
   test "a teammate sees no expander for a hidden judge message" do

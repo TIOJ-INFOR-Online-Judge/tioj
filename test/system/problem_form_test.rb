@@ -41,7 +41,8 @@ class ProblemFormTest < ApplicationSystemTestCase
       assert_selector "##{target}", visible: :hidden
 
       find("a[role=button][href='##{target}']").click
-      assert_selector "##{target}", visible: :visible
+      # Bootstrap restores .collapse when the panel has finished moving the links below it.
+      assert_selector "##{target}.collapse", visible: :visible
       assert_selector "a[role=button][href='##{target}'][aria-expanded=true]"
     end
   end
