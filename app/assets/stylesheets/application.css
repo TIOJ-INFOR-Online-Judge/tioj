@@ -11,6 +11,7 @@
  *= require bootstrap
  *= require bootstrap-select
  *= require flat-ui
+ *= require tom-select/dist/css/tom-select.default
  *
  *= require_tree .
  *= stub active_admin
