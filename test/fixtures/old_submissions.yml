@@ -1,6 +1,6 @@
 team_submission_one:
   submission: team_submission_one
-  problem: one
+  problem_id: 1
   result: AC
   score: 100
   total_time: 3

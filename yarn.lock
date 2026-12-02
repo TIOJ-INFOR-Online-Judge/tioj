@@ -252,14 +252,13 @@ __metadata:
     "@rails/actioncable": "npm:^8.1.401"
     animate.css: "npm:^4.1.1"
     binary-search-bounds: "npm:^2.0.5"
-    bootstrap: "npm:^3"
-    bootstrap-notify: "npm:^3.1.3"
-    bootstrap-select: "npm:^1.13.18"
+    bootstrap: "npm:^5.3.8"
+    bootstrap-icons: "npm:^1.13.1"
     decimal.js: "npm:^10.4.3"
     esbuild: "npm:^0.28.1"
     jquery: "npm:^3.7.1"
     jquery-placeholder: "npm:^2.3.1"
-    jquery-ui: "npm:^1.13.2"
+    jquery-ui: "npm:^1.14.1"
     jquery-ujs: "npm:^1.2.3"
     jszip: "npm:^3.10.1"
     mathjax: "npm:^4.1.3"
@@ -277,27 +276,19 @@ __metadata:
   languageName: node
   linkType: hard
 
-"bootstrap-notify@npm:^3.1.3":
-  version: 3.1.3
-  resolution: "bootstrap-notify@npm:3.1.3"
-  checksum: 10c0/20321ae4ec05cd5abec790e4d606857525a67883015958346e0ffa85468a17dbf1c407a4b017c7b1c1d45a92ba22e6e7db41bb2c6236901c8f431265a5a9329b
+"bootstrap-icons@npm:^1.13.1":
+  version: 1.13.2
+  resolution: "bootstrap-icons@npm:1.13.2"
+  checksum: 10c0/865f6e036836432cbbf7587406a2822674bcb79d4e5f454c081d6c664ee3b429ec9e5807851be6245a2059be32055790a6e23cceacc1badd38d2d271aff9c77b
   languageName: node
   linkType: hard
 
-"bootstrap-select@npm:^1.13.18":
-  version: 1.13.18
-  resolution: "bootstrap-select@npm:1.13.18"
+"bootstrap@npm:^5.3.8":
+  version: 5.3.9
+  resolution: "bootstrap@npm:5.3.9"
   peerDependencies:
-    bootstrap: ">=3.0.0"
-    jquery: 1.9.1 - 3
-  checksum: 10c0/84a569bc6a66dbffb80003f66b9525a84f20207cc00dc6f8a6f791a46ee8ae055011a5168d0f203f3f19b7c08e42ca7d60dd302b28b9a3ba4896dcce6a9821d8
-  languageName: node
-  linkType: hard
-
-"bootstrap@npm:^3":
-  version: 3.4.1
-  resolution: "bootstrap@npm:3.4.1"
-  checksum: 10c0/3ac443985a432fd77f1d6df2972d8f0a06e93bb0e10893fa890e6503e6d2b36e601f4a9894429223afa867c2232ead1af5c55ded4c23a64dc706ca25e49dc2da
+    "@popperjs/core": ^2.11.8
+  checksum: 10c0/6c707349e7db52b44f72c7b5e1e7973c9518adf3843748186d79fc6c38dd956cf0164be15192e3a1dfa8b2151cc6cb5dc13e74d1241e5666009bf651a631c0be
   languageName: node
   linkType: hard
 
@@ -434,7 +425,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"jquery-ui@npm:^1.13.2, jquery-ui@npm:^1.14.2":
+"jquery-ui@npm:^1.14.1, jquery-ui@npm:^1.14.2":
   version: 1.14.2
   resolution: "jquery-ui@npm:1.14.2"
   dependencies:
