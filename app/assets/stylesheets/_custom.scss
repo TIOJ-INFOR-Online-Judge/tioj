@@ -6,6 +6,11 @@
   font-size: 18px;
   line-height: 31px;
 
+  // Preserve Flat UI gray for untried problems and pending verdicts.
+  .text-muted {
+    --bs-secondary-color: #bdc3c7;
+  }
+
   h1, h2, h3, h4, h5, h6 {
     color: inherit;
     line-height: 1.1;
@@ -100,7 +105,6 @@
 }
 
 .problem-status-icon {
-  color: #bdc3c7;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -222,5 +226,33 @@ pre.code-block[class*="language-"] {
 
   .ts-dropdown {
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  }
+}
+
+// Restore Flat UI's inline code styling, leaving preformatted and Prism code alone.
+.page-content code:not(pre code):not([class*="language-"]) {
+  font-family: Monaco, Menlo, Consolas, "Courier New", monospace;
+  font-size: 85%;
+  color: #c7254e;
+  background-color: #f9f2f4;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+// Preserve Flat UI's plain code blocks without changing Prism or sample I/O.
+.page-content :where(pre:not([class*="language-"]):not([class*="lang-"]):not(.sample-testdata)) {
+  font-family: Monaco, Menlo, Consolas, "Courier New", monospace;
+  font-size: 13px;
+  line-height: 1.72222;
+  color: #34495e;
+  background-color: #fff;
+  border: 2px solid #e7e9ec;
+  border-radius: 6px;
+  padding: 8px;
+  margin: 0 0 15px;
+  white-space: pre;
+
+  code {
+    font-family: inherit;
   }
 }

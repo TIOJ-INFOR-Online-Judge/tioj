@@ -214,7 +214,7 @@
                     <% if task.message_type == "html" %>
                       <%= raw task.message %>
                     <% else %>
-                      <pre class="overflow-auto border border-2 rounded p-2 m-1"><code class=""><%= task.message %></code></pre>
+                      <pre class="overflow-auto m-0" style="max-height: 340px;"><code class=""><%= task.message %></code></pre>
                     <% end %>
                   <% end %>
                 </td>
@@ -262,7 +262,7 @@
       Compilation Error Message
     </h5>
     <div class="card-body">
-      <pre id="ce-message-content" class="overflow-auto border border-2 rounded p-2 m-1<% unless @submission.visible_message(effective_admin?) %> d-none <% end %>"><code class=""><%= @submission.visible_message(effective_admin?) || "" %></code></pre>
+      <pre id="ce-message-content" style="max-height: 340px;" class="overflow-auto m-0<% unless @submission.visible_message(effective_admin?) %> d-none <% end %>"><code class=""><%= @submission.visible_message(effective_admin?) || "" %></code></pre>
       <span id="ce-message-none" <% if @submission.visible_message(effective_admin?) %>class="d-none "<% end %>>
         Sorry, no compilation error message available.
       </span>
