@@ -73,6 +73,7 @@ module ApplicationHelper
       "RE"  => "text-re",
       "SIG" => "text-sig",
       "waiting" => "text-muted",
+      "queued" => "text-muted",
     }
     if class_map[x]
       return raw '<span class="' + class_map[x] + '">' + x + '</span>'

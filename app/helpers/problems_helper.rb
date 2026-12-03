@@ -56,7 +56,7 @@ module ProblemsHelper
     elsif user_problem_tried(user, problem)
       raw '<span class="problem-status-icon text-wa bi bi-hand-thumbs-down"></span>'
     else
-      raw '<span class="problem-status-icon bi bi-dash"></span>'
+      raw '<span class="problem-status-icon text-muted bi bi-dash"></span>'
     end
   end
 
@@ -66,7 +66,7 @@ module ProblemsHelper
     elsif attr_map[problem.id].cur_user_tried > 0
       raw '<span class="problem-status-icon text-wa bi bi-hand-thumbs-down"></span>'
     else
-      raw '<span class="problem-status-icon bi bi-dash"></span>'
+      raw '<span class="problem-status-icon text-muted bi bi-dash"></span>'
     end
   end
 
