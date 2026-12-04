@@ -7,9 +7,10 @@ class SubmissionChannel < ApplicationCable::Channel
       reject && return unless submission&.allowed_for(current_user, effective_admin?)
       with_detail = submission&.tasks_allowed_for(current_user, effective_admin?)
       stream_from "submission_#{submission.id}_subtasks"
-      stream_from "submission_#{submission.id}_testdata" if with_detail
+      full = with_detail && (effective_admin? || (current_user && current_user.id == submission.user_id))
+      stream_from "submission_#{submission.id}_testdata#{full ? '_full' : ''}" if with_detail
       stream_from "submission_#{submission.id}_overall#{effective_admin? ? '' : '_nojce'}"
-      init_data(submission, with_detail, effective_admin?)
+      init_data(submission, with_detail, effective_admin?, full)
     else
       reject && return if params[:id].size > 20
       submissions = Submission.where(id: params[:id])
@@ -18,7 +19,7 @@ class SubmissionChannel < ApplicationCable::Channel
       reject && return if submissions.empty?
       submissions.each do |s|
         stream_from "submission_#{s.id}_overall_nojce"
-        init_data(s, false, false, true)
+        init_data(s, false, false, false, true)
       end
     end
   end
@@ -26,18 +27,21 @@ class SubmissionChannel < ApplicationCable::Channel
   def unsubscribed
   end
 
+  def self.broadcast_testdata(submission_id, results, full)
+    results = results.map{|t| t.except(:message_type, :message)} unless full
+    ActionCable.server.broadcast("submission_#{submission_id}_testdata#{full ? '_full' : ''}", {testdata: results})
+  end
+
   private
 
-  def init_data(submission, with_detail, with_jce, overall_only = false)
+  def init_data(submission, with_detail, with_jce, full, overall_only = false)
     unless overall_only
       ActionCable.server.broadcast("submission_#{submission.id}_subtasks", {subtask_scores: submission.get_subtask_result})
-      ActionCable.server.broadcast("submission_#{submission.id}_testdata", {
-        testdata: submission.submission_testdata_results.map do |t|
-          [:position, :result, :time, :rss, :vss, :score, :message_type, :message].map{|attr|
-            [attr, t.read_attribute(attr)]
-          }.to_h
-        end
-      }) if with_detail
+      self.class.broadcast_testdata(submission.id, submission.submission_testdata_results.map{|t|
+        [:position, :result, :time, :rss, :vss, :score, :message_type, :message].map{|attr|
+          [attr, t.read_attribute(attr)]
+        }.to_h
+      }, full) if with_detail
     end
     msg = [:id, :score, :result, :total_time, :total_memory].map{|attr|
       [attr, submission.read_attribute(attr)]
