@@ -58,7 +58,7 @@ class JudgeServersController < ApplicationController
   end
 
   def judge_server_params
-    params.require(:judge_server).permit(:id, :name, :key, :ip)
+    params.require(:judge_server).permit(:name, :key, :ip)
   end
 
 end
