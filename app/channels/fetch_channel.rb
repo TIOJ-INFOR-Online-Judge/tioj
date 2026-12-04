@@ -198,7 +198,7 @@ class FetchChannel < ApplicationCable::Channel
       submission.update_self_with_subtask_result(update_hash, subtask_scores)
     end
     ActionCable.server.broadcast("submission_#{submission.id}_subtasks", {subtask_scores: subtask_scores})
-    ActionCable.server.broadcast("submission_#{submission.id}_testdata", {testdata: results})
+    [true, false].each{|full| SubmissionChannel.broadcast_testdata(submission.id, results, full)}
     broadcast_overall(submission, update_hash.merge({result: submission.result, id: submission.id}))
   end
 

@@ -1,6 +1,6 @@
 class TestdataController < ApplicationController
   before_action :authenticate_admin!
-  before_action :set_problem, except: [:show]
+  before_action :set_problem, if: -> { params[:problem_id] }
   before_action :set_testdatum, only: [:show, :edit, :update, :destroy]
   before_action :set_testdata, only: [:batch_edit, :batch_update]
   helper_method :strip_uuid
@@ -178,7 +178,7 @@ class TestdataController < ApplicationController
 
   private
   def set_testdatum
-    @testdatum = Testdatum.find(params[:id])
+    @testdatum = (@problem ? @problem.testdata : Testdatum).find(params[:id])
   end
 
   def set_testdata
