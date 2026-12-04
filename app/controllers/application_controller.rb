@@ -58,6 +58,11 @@ class ApplicationController < ActionController::Base
   end
 
  protected
+  def ban_compiler_ids_from_params(record)
+    ids = params[record.model_name.param_key][:compiler_ids]
+    ids ? ids.reject(&:blank?).map(&:to_i).to_set : record.compiler_ids.to_set
+  end
+
   def authenticate_admin!
     authenticate_user!
     if not current_user.admin?

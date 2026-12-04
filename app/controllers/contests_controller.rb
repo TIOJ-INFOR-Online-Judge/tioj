@@ -48,7 +48,7 @@ class ContestsController < ApplicationController
       flash.now[:notice] = "Scoreboard is now frozen."
     end
 
-    user_team_mapping = @contest.contest_registrations.where.not(team_id: nil).map{|x| [x.user_id, x.team_id]}.to_h
+    user_team_mapping = @contest.contest_registrations.where(approved: true).where.not(team_id: nil).map{|x| [x.user_id, x.team_id]}.to_h
     @data = helpers.ranklist_data(
       c_submissions.order(:created_at),
       @contest.start_time, freeze_start, @contest.contest_type,
@@ -114,9 +114,8 @@ class ContestsController < ApplicationController
   end
 
   def create
-    params[:contest][:compiler_ids] ||= []
     @contest = Contest.new(contest_params)
-    @ban_compiler_ids = params[:contest][:compiler_ids].map{|x| x.to_i}.to_set
+    @ban_compiler_ids = ban_compiler_ids_from_params(@contest)
     respond_to do |format|
       if !tasks_valid?
         format.html { render action: 'new' }
@@ -133,8 +132,7 @@ class ContestsController < ApplicationController
 
   def update
     update_registration = @contest.require_approval?
-    params[:contest][:compiler_ids] ||= []
-    @ban_compiler_ids = params[:contest][:compiler_ids].map{|x| x.to_i}.to_set
+    @ban_compiler_ids = ban_compiler_ids_from_params(@contest)
     respond_to do |format|
       if !tasks_valid?
         format.html { render action: 'edit' }
