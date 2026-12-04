@@ -27,6 +27,38 @@ class SubmissionFiltersTest < ApplicationSystemTestCase
     Rails.application.reload_routes!
   end
 
+  test "failed rejudge filters retain their values and allow removing a verdict" do
+    settings = Rails.configuration.x.settings
+    Rails.configuration.x.settings = settings.merge(old_submission_views: true)
+    Rails.application.reload_routes!
+    sign_in users(:adminOne)
+
+    path = changed_submissions_user_path(users(:userOne))
+    visit "#{path}?problem_id=#{problems(:one).id}&filter_status[]=WA&filter_status[]=TLE&all_user=1"
+    assert_equal %w[AC WA TLE MLE OLE RE SIG CE].sort,
+      all("#filter_status option", visible: :all).map(&:value).sort
+    assert_equal "Select New Verdict", find("#filter_status", visible: :all)["placeholder"]
+    assert_field "filter_problem", with: problems(:one).id.to_s
+    assert_checked_field "all_user"
+    within "#filter_status + .ts-wrapper" do
+      assert_selector ".item[data-value=WA]"
+      assert_selector ".item[data-value=TLE]"
+      find(".item[data-value=WA] .remove").click
+      assert_no_selector ".item[data-value=WA]"
+      assert_selector ".item", count: 1
+    end
+    click_button "Filter"
+
+    query = Rack::Utils.parse_nested_query(URI.parse(current_url).query)
+    assert_equal ["TLE"], query["filter_status"]
+    assert_equal problems(:one).id.to_s, query["problem_id"]
+    assert_equal "1", query["all_user"]
+    assert_selector "#filter_status + .ts-wrapper .item[data-value=TLE]"
+  ensure
+    Rails.configuration.x.settings = settings
+    Rails.application.reload_routes!
+  end
+
   private
 
   def assert_verdict_filters(path)
