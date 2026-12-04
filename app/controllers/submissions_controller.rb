@@ -74,6 +74,7 @@ class SubmissionsController < ApplicationController
     cd_time = @contest ? @contest.cd_time : 15
     team = @contest&.find_registration(current_user)&.team
 
+    previous_submit_time = current_user.last_submit_time
     unless check_cd_and_update_last_submit(cd_time, current_user, team, Time.now)
       redirect_to submissions_path, alert: 'CD time %d seconds.' % cd_time
       return
@@ -94,6 +95,7 @@ class SubmissionsController < ApplicationController
         format.html { redirect_to redirect_url, notice: 'Submission was successfully created.' }
         format.json { render action: 'show', status: :created, location: redirect_url }
       else
+        current_user.update_column(:last_submit_time, previous_submit_time)
         format.html { render action: 'new' }
         format.json { render json: @submission.errors, status: :unprocessable_entity }
       end

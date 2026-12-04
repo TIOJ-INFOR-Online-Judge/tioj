@@ -106,6 +106,7 @@ class ContestRegistrationsController < InheritedResources::Base
 
     def save(contest)
       return false unless valid?
+      saved = false
       begin
         ActiveRecord::Base.transaction do
           new_users = []
@@ -124,18 +125,19 @@ class ContestRegistrationsController < InheritedResources::Base
             end
             unless user.save
               errors.merge!(user.errors)
-              return false
+              raise ActiveRecord::Rollback
             end
             new_users << user
           end
           registrations = new_users.map {|x| ContestRegistration.new(contest: contest, user: x, approved: true)}
           ContestRegistration.import(registrations)
+          saved = true
         end
+        return saved
       ensure
         FileUtils.remove_dir(@avatar_dir) if @avatar_dir
       end
-      return true
-    end    
+    end
   end
 
   def batch_create

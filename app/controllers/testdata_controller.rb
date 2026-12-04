@@ -56,21 +56,24 @@ class TestdataController < ApplicationController
     begin
       Dir.mktmpdir do |tmp_folder|
         checked_params, td_pair_dest = unzip_testdata(tmp_folder)
-        td_pair_dest.each do |in_dest, out_dest|
-          # generate testdata params
-          testdatum_params = checked_params.dup
-          File.open(in_dest) do |in_file|
-            File.open(out_dest) do |out_file|
-              testdatum_params[:test_input] = in_file
-              testdatum_params[:test_output] = out_file
-              testdatum = @problem.testdata.build(compressed_td_params(testdatum_params))
-              unless testdatum.save
-                testdatum.errors.full_messages.each do |msg|
-                  @testdata_errors.add(:base, msg)
+        Testdatum.transaction do
+          td_pair_dest.each do |in_dest, out_dest|
+            # generate testdata params
+            testdatum_params = checked_params.dup
+            File.open(in_dest) do |in_file|
+              File.open(out_dest) do |out_file|
+                testdatum_params[:test_input] = in_file
+                testdatum_params[:test_output] = out_file
+                testdatum = @problem.testdata.build(compressed_td_params(testdatum_params))
+                unless testdatum.save
+                  testdatum.errors.full_messages.each do |msg|
+                    @testdata_errors.add(:base, msg)
+                  end
                 end
               end
             end
           end
+          raise ActiveRecord::Rollback unless @testdata_errors.empty?
         end
       end
     rescue ArgumentError => e
@@ -145,6 +148,7 @@ class TestdataController < ApplicationController
       [x[0], x[1]]
     }.to_h
 
+    paths = []
     begin
       Testdatum.acts_as_list_no_update do
         Testdatum.transaction do
@@ -152,9 +156,11 @@ class TestdataController < ApplicationController
           params_arr.each do |id, x|
             td_map[id].update!(x)
           end
+          paths = @testdata.select { |td| to_delete.include?(td.id) }.flat_map { |td| [td.test_input.path, td.test_output.path] }
           Testdatum.where(id: to_delete).delete_all
         end
       end
+      FileUtils.rm_f(paths)
       respond_to do |format|
         format.html { redirect_to problem_testdata_path(@problem), notice: 'Testdata was successfully updated.' }
         format.json { head :no_content }
