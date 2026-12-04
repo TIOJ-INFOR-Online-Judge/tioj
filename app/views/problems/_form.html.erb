@@ -50,6 +50,8 @@
               },
               persist: false,
               create: true,
+              // Refresh local suggestions before Enter confirms a tag.
+              refreshThrottle: 0,
               createOnBlur: true,
               onInitialize: function() {
                 // Enter confirms tags, even when an existing tag leaves no option to select.
