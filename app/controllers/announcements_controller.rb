@@ -15,7 +15,13 @@ class AnnouncementsController < InheritedResources::Base
     if @contest
       @announcement = @contest.announcements.build(announcement_params)
     end
-    create! { @page_path }
+    create! do |success, failure|
+      success.html { redirect_to @page_path }
+      failure.html do
+        @announcements = @annos
+        render :index
+      end
+    end
   end
 
   def update

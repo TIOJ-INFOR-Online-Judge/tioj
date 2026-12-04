@@ -19,4 +19,5 @@
 #
 class Announcement < ApplicationRecord
   belongs_to :contest, optional: true
+  validates_length_of :title, :body, maximum: 255
 end

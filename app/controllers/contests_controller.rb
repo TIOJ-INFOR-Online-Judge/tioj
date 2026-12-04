@@ -9,9 +9,13 @@ class ContestsController < ApplicationController
   layout :set_contest_layout, only: [:show, :edit, :register, :register_update, :dashboard, :sign_in]
 
   def set_contest_task
-    redirect_to contest_path(@contest)
     alter_to = params[:alter_to].to_i
     name = Problem.visible_states.key(alter_to)
+    if name.nil?
+      redirect_to contest_path(@contest), alert: 'Invalid visibility state.'
+      return
+    end
+    redirect_to contest_path(@contest)
     flash[:notice] = "Contest tasks set to #{helpers.visible_state_desc_map[name]}."
     @tasks.map{|a| a.update(visible_state: alter_to)}
   end
@@ -198,10 +202,15 @@ class ContestsController < ApplicationController
     # lock for team size check
     ContestRegistration.with_advisory_lock("#{@contest.id}") do
       if params[:cancel] == '1'
-        @contest.contest_registrations.where(user_id: user_id, team_id: team_id).destroy_all
+        destroyed = @contest.contest_registrations.where(user_id: user_id, team_id: team_id).destroy_all
         respond_to do |format|
-          format.html { redirect_to @contest, notice: 'Successfully unregistered.' }
-          format.json { head :no_content }
+          if destroyed.empty?
+            format.html { redirect_to @contest, alert: 'No matching registration to cancel.' }
+            format.json { head :unprocessable_entity }
+          else
+            format.html { redirect_to @contest, notice: 'Successfully unregistered.' }
+            format.json { head :no_content }
+          end
         end
       else
         entry = @contest.contest_registrations.new(user_id: user_id, team_id: team_id, approved: !@contest.require_approval?)
@@ -243,7 +252,7 @@ class ContestsController < ApplicationController
   end
 
   def sign_out
-    session[:single_contest].delete(@contest.id)
+    session[:single_contest]&.delete(@contest.id)
     redirect_to single_contest_path(@contest), notice: "Signed out successfully."
   end
 
