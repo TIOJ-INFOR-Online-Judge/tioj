@@ -52,7 +52,7 @@ class Submission < ApplicationRecord
   belongs_to :user, class_name: 'UserBase'
   belongs_to :contest, optional: true
   belongs_to :compiler
-  belongs_to :code_content
+  belongs_to :code_content, dependent: :destroy
 
   has_one :old_submission, dependent: :destroy
   has_one :submission_subtask_result, dependent: :destroy

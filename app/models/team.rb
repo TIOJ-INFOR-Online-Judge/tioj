@@ -17,7 +17,7 @@
 #
 
 class Team < ApplicationRecord
-  has_many :team_user_joints
+  has_many :team_user_joints, dependent: :delete_all
   has_many :users, through: :team_user_joints
 
   accepts_nested_attributes_for :users, allow_destroy: true
