@@ -8,7 +8,7 @@ class CommentsController < ApplicationController
   before_action :check_contest_and_problem
   before_action :check_post_create, only: [:new, :create]
   before_action :check_user!, only: [:create, :edit, :update, :destroy]
-  layout :set_contest_layout, only: [:show, :index, :new, :edit]
+  layout :set_contest_layout, only: [:show, :index, :new, :create, :edit]
 
   # GET /comments
   # GET /comments.json

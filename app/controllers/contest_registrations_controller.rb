@@ -258,6 +258,10 @@ class ContestRegistrationsController < InheritedResources::Base
 
  private
 
+  def admin_denied_path
+    contest_path(@contest)
+  end
+
   def set_registration
     @registration = @contest.contest_registrations.find(params[:id])
   end

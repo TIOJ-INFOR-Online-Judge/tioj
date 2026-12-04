@@ -34,9 +34,9 @@
 <%= link_to 'Back to Submissions List', contest_adaptive_polymorphic_path([:submissions]), class: 'btn btn-default btn-xs' %>
 <% if Rails.configuration.x.settings.dig(:old_submission_views) && @submission.old_submission && @layout != :single_contest %>
   <% if @show_old %>
-    <%= link_to 'View New Results', submission_path(@submission), class: 'btn btn-default btn-xs' %>
+    <%= link_to 'View New Results', contest_adaptive_polymorphic_path([@submission]), class: 'btn btn-default btn-xs' %>
   <% else %>
-    <%= link_to 'View Old Results', old_submission_path(@submission), class: 'btn btn-default btn-xs' %>
+    <%= link_to 'View Old Results', contest_adaptive_polymorphic_path([@submission]) + '/old', class: 'btn btn-default btn-xs' %>
   <% end %>
 <% end %>
 <% if effective_admin? && !@show_old %>
