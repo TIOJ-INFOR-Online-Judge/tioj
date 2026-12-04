@@ -37,7 +37,8 @@
 </form>
 
 <script>
-  new TomSelect("#filter_status", { create: true });
+  // Refresh local options before Enter can select a stale suggestion.
+  new TomSelect("#filter_status", { create: true, refreshThrottle: 0 });
   $("button:not([type='submit'])").attr("type", "button");
 </script>
 
