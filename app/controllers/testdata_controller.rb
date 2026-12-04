@@ -167,16 +167,16 @@ class TestdataController < ApplicationController
   def destroy
     @testdatum.destroy
     respond_to do |format|
-      if params[:index_all] == '1'
-        format.html {redirect_to '/testdata' }
-      else
-        format.html { redirect_to problem_testdata_path(@problem) }
-      end
+      format.html { redirect_to problem_testdata_path(@problem) }
       format.json { head :no_content }
     end
   end
 
   private
+  def admin_denied_path
+    params[:problem_id] ? problem_path(params[:problem_id]) : root_path
+  end
+
   def set_testdatum
     @testdatum = (@problem ? @problem.testdata : Testdatum).find(params[:id])
   end

@@ -15,7 +15,7 @@ class SubmissionsController < ApplicationController
   before_action :check_compiler, only: [:create, :update]
   before_action :normalize_code, only: [:create, :update]
   before_action :set_show_attrs, only: [:show, :show_old]
-  layout :set_contest_layout, only: [:show, :index, :new, :edit]
+  layout :set_contest_layout, only: [:show, :index, :new, :edit, :show_old]
 
   def rejudge
     @submission.submission_testdata_results.delete_all

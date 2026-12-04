@@ -62,9 +62,13 @@ class ApplicationController < ActionController::Base
     authenticate_user!
     if not current_user.admin?
       flash[:alert] = 'Insufficient User Permissions.'
-      redirect_to action: 'index'
+      redirect_to admin_denied_path
       return
     end
+  end
+
+  def admin_denied_path
+    {action: 'index'}
   end
 
   def authenticate_user_and_running_if_single_contest!
