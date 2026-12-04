@@ -209,17 +209,12 @@ class ProblemsController < ApplicationController
   # Never trust parameters from the scary internet, only allow the white list through.
   def problem_params
     params.require(:problem).permit(
-      :id,
       :name,
       :description,
       :input,
       :output,
-      :example_input,
-      :example_output,
       :hint,
       :source,
-      :limit,
-      :page,
       :visible_state,
       :tag_list,
       :solution_tag_list,

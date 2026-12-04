@@ -150,18 +150,9 @@ class PostsController < ApplicationController
     params.require(:post).permit(
       :title,
       :content,
-      :problem_id,
       :post_type,
       :global_visible,
-      :user_visible,
-      :page,
-      comments_attributes: [
-        :id,
-        :title,
-        :content,
-        :post_id,
-        :contest_id
-      ]
+      :user_visible
     )
   end
 end
