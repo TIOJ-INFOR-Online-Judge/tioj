@@ -39,7 +39,7 @@ class ProblemsController < ApplicationController
     priority = @contest ? Submission::PRIORITY[:batch_rejudge_contest] : Submission::PRIORITY[:batch_rejudge_normal]
     subs.update_all(result: 'waiting', priority: priority, score: 0, total_time: nil, total_memory: nil, message: nil)
     subtask_results.update_all(result: subs.first.calc_subtask_result) if subs.first
-    ActionCable.server.broadcast('fetch', {type: 'notify', action: 'problem_rejudge', problem_id: params[:problem_id].to_i})
+    ActionCable.server.broadcast('fetch', {type: 'notify', action: 'problem_rejudge', problem_id: @problem.id})
     ContestProblemJoint.where(problem_id: params[:id]).each do |x|
       helpers.notify_contest_channel x.contest_id
     end
@@ -100,9 +100,8 @@ class ProblemsController < ApplicationController
   end
 
   def create
-    params[:problem][:compiler_ids] ||= []
     @problem = Problem.new(check_params())
-    @ban_compiler_ids = params[:problem][:compiler_ids].map(&:to_i).to_set
+    @ban_compiler_ids = ban_compiler_ids_from_params(@problem)
     respond_to do |format|
       if @problem.save
         format.html { redirect_to @problem, notice: 'Problem was successfully created.' }
@@ -115,8 +114,7 @@ class ProblemsController < ApplicationController
   end
 
   def update
-    params[:problem][:compiler_ids] ||= []
-    @ban_compiler_ids = params[:problem][:compiler_ids].map(&:to_i).to_set
+    @ban_compiler_ids = ban_compiler_ids_from_params(@problem)
     respond_to do |format|
       @problem.attributes = check_params()
       pre_ids = @problem.subtasks.collect(&:id)

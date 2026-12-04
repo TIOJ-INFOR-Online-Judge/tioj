@@ -134,6 +134,7 @@
     <%= f.label :compilers do %>
       Banned compilers
       <br>
+      <%= hidden_field_tag "contest[compiler_ids][]", "" %>
       <% Compiler.order(order: :asc).all.each do |c| %>
         <span class="button-checkbox">
           <%= button_tag c.name, type: "button", class: "btn", "data-color": "danger" %>

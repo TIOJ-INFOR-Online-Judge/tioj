@@ -258,11 +258,11 @@ class ContestRegistrationsController < InheritedResources::Base
     registrations = @contest.contest_registrations.includes(:user, :team)
     @duplicate_names = registrations.group_by{|x| x.user.username }.select{|k, v| v.size > 1 }.map(&:first).to_set
 
-    @registered_teams = registrations.select{|x| x.approved && x.team.present?}.sort_by{|x| x.team} # make same team consecutive
+    @registered_teams = registrations.select{|x| x.approved && x.team.present?}.sort_by{|x| x.team_id.to_i} # make same team consecutive
     approved_users    = registrations.select{|x| x.approved && x.team.nil?}.group_by{|x| x.user.type}
     @contest_users    = approved_users['ContestUser']
     @registered_users = approved_users['User']
-    @unapproved_users = registrations.select{|x| not x.approved}.sort_by{|x| x.team} # make same team consecutive
+    @unapproved_users = registrations.select{|x| not x.approved}.sort_by{|x| x.team_id.to_i} # make same team consecutive
   end
 
  private
