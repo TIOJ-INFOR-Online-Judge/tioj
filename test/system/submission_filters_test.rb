@@ -49,6 +49,12 @@ class SubmissionFiltersTest < ApplicationSystemTestCase
     end
     click_button "Filter"
 
+    expected_query = URI.encode_www_form(
+      "problem_id" => problems(:one).id,
+      "filter_status[]" => "TLE",
+      "all_user" => "1",
+    )
+    assert_current_path "#{path}?#{expected_query}"
     query = Rack::Utils.parse_nested_query(URI.parse(current_url).query)
     assert_equal ["TLE"], query["filter_status"]
     assert_equal problems(:one).id.to_s, query["problem_id"]
