@@ -90,6 +90,10 @@ class TeamsController < ApplicationController
   end
 
   def destroy
+    if ContestRegistration.exists?(team_id: @team.id)
+      redirect_to @team, alert: 'Cannot delete a team that has contest registrations.'
+      return
+    end
     @team.destroy
     redirect_to teams_url
   end
@@ -127,8 +131,10 @@ class TeamsController < ApplicationController
     user_to_remove = User.find(params[:user_id])
 
     team_user = @team.team_user_joints.find_by(user_id: user_to_remove.id)
+    raise_not_found unless team_user
     Team.with_advisory_lock('member') do
       if team_user.destroy
+        ContestRegistration.where(user_id: user_to_remove.id, team_id: @team.id).update_all(team_id: nil)
         redirect_to @team, notice: "User #{user_to_remove.username} was successfully removed from the team."
       else
         @team.errors.merge! team_user.errors

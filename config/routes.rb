@@ -60,6 +60,7 @@ Rails.application.routes.draw do
   resources :contests do
     resources :submissions do
       get 'raw', to: 'submissions#download_raw', on: :member
+      get 'old', to: 'submissions#show_old', on: :member if Rails.configuration.x.settings.dig(:old_submission_views)
     end
     resources :problems, except: [:index, :create, :new] do
       post 'rejudge', on: :member

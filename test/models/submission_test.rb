@@ -40,7 +40,10 @@
 require 'test_helper'
 
 class SubmissionTest < ActiveSupport::TestCase
-  # test "the truth" do
-  #   assert true
-  # end
+  test "destroying a submission removes its code content" do
+    submission = submissions(:ac)
+    code_content_id = submission.code_content_id
+    submission.destroy
+    assert_not CodeContent.exists?(code_content_id)
+  end
 end

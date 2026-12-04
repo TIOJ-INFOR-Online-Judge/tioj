@@ -1,6 +1,6 @@
 class TestdataController < ApplicationController
   before_action :authenticate_admin!
-  before_action :set_problem, except: [:show]
+  before_action :set_problem, if: -> { params[:problem_id] }
   before_action :set_testdatum, only: [:show, :edit, :update, :destroy]
   before_action :set_testdata, only: [:batch_edit, :batch_update]
   helper_method :strip_uuid
@@ -56,21 +56,24 @@ class TestdataController < ApplicationController
     begin
       Dir.mktmpdir do |tmp_folder|
         checked_params, td_pair_dest = unzip_testdata(tmp_folder)
-        td_pair_dest.each do |in_dest, out_dest|
-          # generate testdata params
-          testdatum_params = checked_params.dup
-          File.open(in_dest) do |in_file|
-            File.open(out_dest) do |out_file|
-              testdatum_params[:test_input] = in_file
-              testdatum_params[:test_output] = out_file
-              testdatum = @problem.testdata.build(compressed_td_params(testdatum_params))
-              unless testdatum.save
-                testdatum.errors.full_messages.each do |msg|
-                  @testdata_errors.add(:base, msg)
+        Testdatum.transaction do
+          td_pair_dest.each do |in_dest, out_dest|
+            # generate testdata params
+            testdatum_params = checked_params.dup
+            File.open(in_dest) do |in_file|
+              File.open(out_dest) do |out_file|
+                testdatum_params[:test_input] = in_file
+                testdatum_params[:test_output] = out_file
+                testdatum = @problem.testdata.build(compressed_td_params(testdatum_params))
+                unless testdatum.save
+                  testdatum.errors.full_messages.each do |msg|
+                    @testdata_errors.add(:base, msg)
+                  end
                 end
               end
             end
           end
+          raise ActiveRecord::Rollback unless @testdata_errors.empty?
         end
       end
     rescue ArgumentError => e
@@ -121,6 +124,9 @@ class TestdataController < ApplicationController
 
   def batch_update
     params = batch_update_params
+    unless @testdata.all? { |td| params.dig(:td, td.id.to_s) }
+      return redirect_to batch_edit_problem_testdata_path(@problem), alert: 'Invalid request'
+    end
     prev = {}
 
     params_arr = @testdata.map.with_index do |td, index|
@@ -142,6 +148,7 @@ class TestdataController < ApplicationController
       [x[0], x[1]]
     }.to_h
 
+    paths = []
     begin
       Testdatum.acts_as_list_no_update do
         Testdatum.transaction do
@@ -149,9 +156,11 @@ class TestdataController < ApplicationController
           params_arr.each do |id, x|
             td_map[id].update!(x)
           end
+          paths = @testdata.select { |td| to_delete.include?(td.id) }.flat_map { |td| [td.test_input.path, td.test_output.path] }
           Testdatum.where(id: to_delete).delete_all
         end
       end
+      FileUtils.rm_f(paths)
       respond_to do |format|
         format.html { redirect_to problem_testdata_path(@problem), notice: 'Testdata was successfully updated.' }
         format.json { head :no_content }
@@ -167,18 +176,18 @@ class TestdataController < ApplicationController
   def destroy
     @testdatum.destroy
     respond_to do |format|
-      if params[:index_all] == '1'
-        format.html {redirect_to '/testdata' }
-      else
-        format.html { redirect_to problem_testdata_path(@problem) }
-      end
+      format.html { redirect_to problem_testdata_path(@problem) }
       format.json { head :no_content }
     end
   end
 
   private
+  def admin_denied_path
+    params[:problem_id] ? problem_path(params[:problem_id]) : root_path
+  end
+
   def set_testdatum
-    @testdatum = Testdatum.find(params[:id])
+    @testdatum = (@problem ? @problem.testdata : Testdatum).find(params[:id])
   end
 
   def set_testdata

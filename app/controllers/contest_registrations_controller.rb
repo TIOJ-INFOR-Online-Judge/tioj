@@ -53,6 +53,7 @@ class ContestRegistrationsController < InheritedResources::Base
         @account_table = csv.map {|x|
           [x['username'], x['nickname'], x['password']]
         }
+        errors.add(:account_file, 'should contain 1 to 1024 users') unless (1..1024).cover?(@account_table.size)
       else
         return unless @n_start
         @account_table = (@n_start..@n_end).map {|x|
@@ -105,6 +106,7 @@ class ContestRegistrationsController < InheritedResources::Base
 
     def save(contest)
       return false unless valid?
+      saved = false
       begin
         ActiveRecord::Base.transaction do
           new_users = []
@@ -123,18 +125,19 @@ class ContestRegistrationsController < InheritedResources::Base
             end
             unless user.save
               errors.merge!(user.errors)
-              return false
+              raise ActiveRecord::Rollback
             end
             new_users << user
           end
           registrations = new_users.map {|x| ContestRegistration.new(contest: contest, user: x, approved: true)}
           ContestRegistration.import(registrations)
+          saved = true
         end
+        return saved
       ensure
         FileUtils.remove_dir(@avatar_dir) if @avatar_dir
       end
-      return true
-    end    
+    end
   end
 
   def batch_create
@@ -194,10 +197,16 @@ class ContestRegistrationsController < InheritedResources::Base
 
   def create
     if params[:use_regex] == '1'
-      pat = Regexp.new(params[:username])
-      new_registrations = User.all.pluck(:id, :username).filter{|x| pat.match(x[1])}.map{|x|
-        {user_id: x[0], contest_id: @contest.id, approved: true}
-      }
+      begin
+        raise RegexpError if params[:username].blank?
+        pat = Regexp.new(params[:username].to_s, timeout: 1)
+        new_registrations = User.all.pluck(:id, :username).filter{|x| pat.match(x[1])}.map{|x|
+          {user_id: x[0], contest_id: @contest.id, approved: true}
+        }
+      rescue RegexpError
+        redirect_to contest_contest_registrations_path(@contest), alert: "Invalid regular expression."
+        return
+      end
       if new_registrations.empty?
         redirect_to contest_contest_registrations_path(@contest), alert: "User not found."
       else
@@ -249,14 +258,18 @@ class ContestRegistrationsController < InheritedResources::Base
     registrations = @contest.contest_registrations.includes(:user, :team)
     @duplicate_names = registrations.group_by{|x| x.user.username }.select{|k, v| v.size > 1 }.map(&:first).to_set
 
-    @registered_teams = registrations.select{|x| x.approved && x.team.present?}.sort_by{|x| x.team} # make same team consecutive
+    @registered_teams = registrations.select{|x| x.approved && x.team.present?}.sort_by{|x| x.team_id.to_i} # make same team consecutive
     approved_users    = registrations.select{|x| x.approved && x.team.nil?}.group_by{|x| x.user.type}
     @contest_users    = approved_users['ContestUser']
     @registered_users = approved_users['User']
-    @unapproved_users = registrations.select{|x| not x.approved}.sort_by{|x| x.team} # make same team consecutive
+    @unapproved_users = registrations.select{|x| not x.approved}.sort_by{|x| x.team_id.to_i} # make same team consecutive
   end
 
  private
+
+  def admin_denied_path
+    contest_path(@contest)
+  end
 
   def set_registration
     @registration = @contest.contest_registrations.find(params[:id])

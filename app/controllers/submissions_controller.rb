@@ -4,6 +4,7 @@ class SubmissionsController < ApplicationController
   before_action :authenticate_admin!, only: [:rejudge, :edit, :update, :destroy]
   before_action :set_submission, only: [:rejudge, :show, :show_old, :download_raw, :edit, :update, :destroy]
   before_action :set_problem_by_param, only: [:new, :create, :index]
+  before_action :require_problem, only: [:new, :create]
   before_action :check_problem_visibility
   before_action :check_code_visibility, only: [:download_raw]
   before_action :check_contest_status, only: [:new, :create]
@@ -15,7 +16,7 @@ class SubmissionsController < ApplicationController
   before_action :check_compiler, only: [:create, :update]
   before_action :normalize_code, only: [:create, :update]
   before_action :set_show_attrs, only: [:show, :show_old]
-  layout :set_contest_layout, only: [:show, :index, :new, :edit]
+  layout :set_contest_layout, only: [:show, :index, :new, :edit, :show_old]
 
   def rejudge
     @submission.submission_testdata_results.delete_all
@@ -64,10 +65,6 @@ class SubmissionsController < ApplicationController
   end
 
   def new
-    if params[:problem_id].blank?
-      redirect_to action:'index'
-      return
-    end
     @submission = Submission.new
     @submission.code_content = CodeContent.new
     @contest_id = params[:contest_id]
@@ -77,13 +74,12 @@ class SubmissionsController < ApplicationController
     cd_time = @contest ? @contest.cd_time : 15
     team = @contest&.find_registration(current_user)&.team
 
+    previous_submit_time = current_user.last_submit_time
     unless check_cd_and_update_last_submit(cd_time, current_user, team, Time.now)
       redirect_to submissions_path, alert: 'CD time %d seconds.' % cd_time
       return
     end
     current_user.update(last_compiler_id: params[:submission][:compiler_id])
-
-    raise_not_found unless @problem
 
     @submission = Submission.new(submission_params)
     @submission.user_id = current_user.id
@@ -99,6 +95,7 @@ class SubmissionsController < ApplicationController
         format.html { redirect_to redirect_url, notice: 'Submission was successfully created.' }
         format.json { render action: 'show', status: :created, location: redirect_url }
       else
+        current_user.update_column(:last_submit_time, previous_submit_time)
         format.html { render action: 'new' }
         format.json { render json: @submission.errors, status: :unprocessable_entity }
       end
@@ -134,6 +131,10 @@ class SubmissionsController < ApplicationController
   def set_problem_by_param
     @problem = Problem.find(params[:problem_id]) if params[:problem_id]
     raise_not_found if @problem && @contest && !@contest.problems.exists?(@problem.id)
+  end
+
+  def require_problem
+    head :bad_request unless @problem
   end
 
   def set_submissions
@@ -172,14 +173,14 @@ class SubmissionsController < ApplicationController
     end
     @submissions = @submissions.where(problem_id: params[:filter_problem]) if params[:filter_problem].present?
     if not params[:filter_username].blank?
-      usr_clause = UserBase.select(:id).where('username LIKE ?', params[:filter_username]).to_sql
+      usr_clause = UserBase.select(:id).where('username LIKE ?', ActiveRecord::Base.sanitize_sql_like(params[:filter_username])).to_sql
       @submissions = @submissions.where("user_id IN (#{usr_clause})")
     end
     @submissions = @submissions.where(user_id: params[:filter_user_id]) if params[:filter_user_id].present?
 
     filter_status = params[:filter_status]
     filter_status = filter_status.values if filter_status.is_a?(ActionController::Parameters)
-    @submissions = @submissions.where(result: filter_status) if filter_status.present?
+    @submissions = @submissions.where(result: Array(filter_status) & @verdict.keys) if filter_status.present?
 
     filter_compiler = params[:filter_compiler]
     filter_compiler = filter_compiler.values if filter_compiler.is_a?(ActionController::Parameters)

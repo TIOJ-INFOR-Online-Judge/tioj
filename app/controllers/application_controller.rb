@@ -58,13 +58,22 @@ class ApplicationController < ActionController::Base
   end
 
  protected
+  def ban_compiler_ids_from_params(record)
+    ids = params[record.model_name.param_key][:compiler_ids]
+    ids ? ids.reject(&:blank?).map(&:to_i).to_set : record.compiler_ids.to_set
+  end
+
   def authenticate_admin!
     authenticate_user!
     if not current_user.admin?
       flash[:alert] = 'Insufficient User Permissions.'
-      redirect_to action: 'index'
+      redirect_to admin_denied_path
       return
     end
+  end
+
+  def admin_denied_path
+    {action: 'index'}
   end
 
   def authenticate_user_and_running_if_single_contest!

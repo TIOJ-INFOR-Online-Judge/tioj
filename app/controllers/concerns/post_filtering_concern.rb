@@ -27,6 +27,7 @@ module PostFilteringConcern
 
   def filter_posts
     @problem = Problem.find(params[:problem_id]) if params[:problem_id] and not @contest
+    raise_not_found if @problem and not effective_admin? and not @problem.visible_public?
     if @contest
       @posts = @contest.posts.order(global_visible: :desc) # put announcements on top
       @postable = @contest
@@ -36,7 +37,8 @@ module PostFilteringConcern
       @postable = @problem
       @page_path = problem_posts_path(@problem)
     else
-      @posts = Post.where(postable_type: nil).or(Post.where(postable_type: 'Problem', post_type: :issue))
+      problems = effective_admin? ? Problem.all : Problem.where(visible_state: :public)
+      @posts = Post.where(postable_type: nil).or(Post.where(postable_type: 'Problem', post_type: :issue, postable_id: problems.select(:id)))
       @postable = nil
       @page_path = posts_path
     end

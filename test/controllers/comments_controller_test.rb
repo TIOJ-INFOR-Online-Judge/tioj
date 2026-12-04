@@ -3,7 +3,26 @@ require "test_helper"
 class CommentsControllerTest < ActionDispatch::IntegrationTest
   setup do
     @post = posts(:one)
+    @other = posts(:two)
     @comment = @post.comments.create!(user: users(:userOne), title: "Hi", content: "First comment")
+  end
+
+  test "comment is scoped to its post" do
+    sign_in users(:userOne)
+    get post_comment_url(@other, @comment)
+    assert_response :not_found
+    sign_in users(:userOne)
+    patch post_comment_url(@other, @comment), params: { comment: { content: "x" } }
+    assert_response :not_found
+    assert_equal "First comment", @comment.reload.content
+  end
+
+  test "invalid contest comment create uses the contest layout" do
+    sign_in users(:adminOne)
+    contest = contests(:four)
+    contest_post = contest.posts.create!(title: "T", content: "C", user: users(:adminOne), global_visible: true, post_type: :discuss)
+    post contest_post_comments_url(contest, contest_post), params: { comment: { title: "a" * 31, content: "x" } }
+    assert_select "a[href=?]", contest_posts_path(contest), text: "Q & A"
   end
 
   test "new comment page links back to the post list" do

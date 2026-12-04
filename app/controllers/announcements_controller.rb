@@ -1,10 +1,10 @@
 class AnnouncementsController < InheritedResources::Base
   actions :index, :create, :edit, :update, :destroy # no :show & :new
+  before_action :authenticate_admin!
   before_action :set_announcement, only: [:edit, :update, :destroy]
   before_action :redirect_contest, only: [:edit]
   before_action :set_paths, only: [:create, :update, :destroy]
-  before_action :authenticate_admin!
-  layout :set_contest_layout, only: [:index, :edit]
+  layout :set_contest_layout, only: [:index, :create, :edit]
 
   def index
     @announcements = @annos
@@ -15,7 +15,13 @@ class AnnouncementsController < InheritedResources::Base
     if @contest
       @announcement = @contest.announcements.build(announcement_params)
     end
-    create! { @page_path }
+    create! do |success, failure|
+      success.html { redirect_to @page_path }
+      failure.html do
+        @announcements = @annos
+        render :index
+      end
+    end
   end
 
   def update
@@ -48,13 +54,8 @@ class AnnouncementsController < InheritedResources::Base
     end
   end
 
-  def authenticate_admin!
-    authenticate_user!
-    if not current_user.admin?
-      flash[:alert] = 'Insufficient User Permissions.'
-      redirect_to root_path
-      return
-    end
+  def admin_denied_path
+    root_path
   end
 
   def announcement_params
