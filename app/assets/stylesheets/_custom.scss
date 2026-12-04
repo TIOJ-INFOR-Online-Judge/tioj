@@ -215,6 +215,7 @@ pre.code-block[class*="language-"] {
 
     > .item {
       flex: 0 0 auto;
+      margin-bottom: 0;
       white-space: nowrap;
     }
 
@@ -222,6 +223,11 @@ pre.code-block[class*="language-"] {
       flex: 0 0 auto;
       min-width: 14ch;
     }
+  }
+
+  // Match the compact control's top padding without the multi-row item margin.
+  .ts-wrapper.multi.has-items .ts-control {
+    padding-bottom: 3px;
   }
 
   .ts-dropdown {
