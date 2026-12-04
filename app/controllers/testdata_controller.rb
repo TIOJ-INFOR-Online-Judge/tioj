@@ -121,6 +121,9 @@ class TestdataController < ApplicationController
 
   def batch_update
     params = batch_update_params
+    unless @testdata.all? { |td| params.dig(:td, td.id.to_s) }
+      return redirect_to batch_edit_problem_testdata_path(@problem), alert: 'Invalid request'
+    end
     prev = {}
 
     params_arr = @testdata.map.with_index do |td, index|

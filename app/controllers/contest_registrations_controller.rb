@@ -53,6 +53,7 @@ class ContestRegistrationsController < InheritedResources::Base
         @account_table = csv.map {|x|
           [x['username'], x['nickname'], x['password']]
         }
+        errors.add(:account_file, 'should contain 1 to 1024 users') unless (1..1024).cover?(@account_table.size)
       else
         return unless @n_start
         @account_table = (@n_start..@n_end).map {|x|
@@ -194,10 +195,16 @@ class ContestRegistrationsController < InheritedResources::Base
 
   def create
     if params[:use_regex] == '1'
-      pat = Regexp.new(params[:username])
-      new_registrations = User.all.pluck(:id, :username).filter{|x| pat.match(x[1])}.map{|x|
-        {user_id: x[0], contest_id: @contest.id, approved: true}
-      }
+      begin
+        raise RegexpError if params[:username].blank?
+        pat = Regexp.new(params[:username].to_s, timeout: 1)
+        new_registrations = User.all.pluck(:id, :username).filter{|x| pat.match(x[1])}.map{|x|
+          {user_id: x[0], contest_id: @contest.id, approved: true}
+        }
+      rescue RegexpError
+        redirect_to contest_contest_registrations_path(@contest), alert: "Invalid regular expression."
+        return
+      end
       if new_registrations.empty?
         redirect_to contest_contest_registrations_path(@contest), alert: "User not found."
       else

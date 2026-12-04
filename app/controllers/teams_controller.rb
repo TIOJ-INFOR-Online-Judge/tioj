@@ -127,6 +127,7 @@ class TeamsController < ApplicationController
     user_to_remove = User.find(params[:user_id])
 
     team_user = @team.team_user_joints.find_by(user_id: user_to_remove.id)
+    raise_not_found unless team_user
     Team.with_advisory_lock('member') do
       if team_user.destroy
         redirect_to @team, notice: "User #{user_to_remove.username} was successfully removed from the team."
