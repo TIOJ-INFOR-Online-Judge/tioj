@@ -136,7 +136,7 @@
         <div>
           <%= f.label :discussion_visibility %>
           <%= f.select :discussion_visibility, Problem.discussion_visibilities.keys.map.with_index {|x, index| ["[#{index}] #{discussion_visibility_desc_map[x]}", x]},
-            {}, {class: 'form-control'} %>
+            {}, {class: 'form-select'} %>
         </div>
       </div>
 
@@ -158,12 +158,12 @@
           <div class="col-md-4 mb-3">
             <%= f.label :specjudge_type, raw('Special Judge Mode ') + help_icon('https://github.com/TIOJ-INFOR-Online-Judge/tioj/wiki/Problems#special-judge-modes', true) %>
             <%= f.select :specjudge_type, Problem.specjudge_types.keys.map.with_index {|x, index| ["[#{index}] #{specjudge_type_desc_map[x]}", x]},
-              {}, {class: 'form-control'} %>
+              {}, {class: 'form-select'} %>
           </div>
           <div class="col-md-4 mb-3">
             <%= f.label :interlib_type, "Interactive Library Type" %>
             <%= f.select :interlib_type, Problem.interlib_types.keys.map.with_index {|x, index| ["[#{index}] #{interlib_type_desc_map[x]}", x]},
-              {}, {class: 'form-control'} %>
+              {}, {class: 'form-select'} %>
           </div>
           <div class="col-md-4 mb-3">
             <%= f.label :num_stages, help_collapse_toggle('Number of execution stages', 'stagesDescription') %>
@@ -198,7 +198,7 @@
             <div class="mb-3">
               <%= f.label :problem_prog_compiler_id, "Problem Program Compiler" %>
               <%= f.select :problem_prog_compiler_id, options_for_select(@compiler.map{|x| [x.description, x.id]}, @problem.problem_prog_compiler_id || @compiler[0].id),
-                {}, {class: 'form-control'} %>
+                {}, {class: 'form-select'} %>
             </div>
           </div>
           <div class="col-lg-6">
@@ -219,7 +219,7 @@
         <div class="mb-3 visibility-specjudge visibility-specjudge-old visibility-specjudge-new visibility-specjudge-polygon visibility-specjudge-kattis">
           <%= f.label :specjudge_compiler_id, "Special Judge Compiler" %>
           <%= f.select :specjudge_compiler_id, options_for_select(@compiler.map{|x| [x.description, x.id]}, @problem.specjudge_compiler_id || @compiler[0].id),
-            {}, {class: 'form-control'} %>
+            {}, {class: 'form-select'} %>
         </div>
         <div class="mb-3 visibility-specjudge visibility-specjudge-old visibility-specjudge-new visibility-specjudge-polygon visibility-specjudge-kattis">
           <%= f.label :specjudge_compile_args, 'Additional compilation arguments of special judge program' %>
@@ -327,7 +327,7 @@
         <div class="mb-3">
           <%= f.label :summary_type, "Summary Type" %>
           <%= f.select :summary_type, Problem.summary_types.keys.map.with_index {|x, index| ["[#{index}] #{summary_type_desc_map[x]}", x]},
-            {}, {class: 'form-control'} %>
+            {}, {class: 'form-select'} %>
         </div>
 
         <div class="mb-3 visibility-summary visibility-summary-none">
@@ -338,7 +338,7 @@
         <div class="mb-3 visibility-summary visibility-summary-custom">
           <%= f.label :summary_compiler_id, "Summary Compiler" %>
           <%= f.select :summary_compiler_id, options_for_select(@compiler.map{|x| [x.description, x.id]}, @problem.summary_compiler_id || @compiler[0].id),
-            {}, {class: 'form-control'} %>
+            {}, {class: 'form-select'} %>
         </div>
         <div class="mb-3 visibility-summary visibility-summary-custom">
           <%= f.label :summary_code, help_collapse_toggle('Summary Code', 'summaryDescription') %>

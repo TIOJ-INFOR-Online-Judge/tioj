@@ -20,7 +20,7 @@
       <div class="mb-3">
         <%= form_with url: register_update_contest_path(@contest), local: true do |f| %>
           <div>Register as team</div>
-          <%= f.collection_select :team_id, @teams, :id, :select_display_str, {}, { class: 'form-control' } %>
+          <%= f.collection_select :team_id, @teams, :id, :select_display_str, {}, { class: 'form-select' } %>
           <%= f.submit 'Register', class: 'btn btn-success btn-sm' %>
         <% end %>
       </div>
@@ -61,7 +61,7 @@
       <%=
         f.collection_select :team_id, @teams, :id, :select_display_str,
           { selected: @registration.user.id },
-          { class: 'form-control', disabled: true }
+          { class: 'form-select', disabled: true }
         %>
       <%= f.hidden_field :cancel, value: 1 %>
       <%= f.hidden_field :team_id, value: @registration.team.id %>
