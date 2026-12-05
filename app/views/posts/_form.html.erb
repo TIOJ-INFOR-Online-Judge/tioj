@@ -23,7 +23,7 @@
   <% if not @contest %>
     <div class="mb-3">
       <%= f.label :post_type %>
-      <%= f.select :post_type, @post_types, {}, {class: 'form-control'} %>
+      <%= f.select :post_type, @post_types, {}, {class: 'form-select'} %>
     </div>
   <% end %>
   <div class="mb-3">
