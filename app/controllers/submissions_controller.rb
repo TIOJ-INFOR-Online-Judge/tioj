@@ -184,11 +184,6 @@ class SubmissionsController < ApplicationController
     @submissions = @submissions.where(compiler_id: @filter_compiler.map(&:to_i)) if @filter_compiler.present?
   end
 
-  def normalize_filter_values(values)
-    values = values.values if values.is_a?(ActionController::Parameters)
-    Array(values).reject(&:blank?).map(&:to_s)
-  end
-
   def set_submission
     @submission = Submission.find(params[:id])
     @problem = @submission.problem
