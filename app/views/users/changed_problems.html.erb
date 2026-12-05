@@ -9,7 +9,7 @@ The problem will be removed from this list once you solved it again.
 </p>
 
 <%= paginate @problems %>
-<table class="table table-hover table-striped">
+<table class="table table-hover table-striped align-middle">
   <thead>
     <tr>
       <th>#</th>
@@ -19,17 +19,22 @@ The problem will be removed from this list once you solved it again.
   </thead>
 
   <tbody>
-    <% problem_a = @problems.to_a %>
-    <% problem_a.each do |problem| %>
+    <% @problems.each do |problem| %>
       <% if current_user&.admin? or problem.visible_public? %>
         <tr>
           <td><%= link_to problem.id, problem_path(problem.id) %></td>
           <td>
-            <div style="float:left"><%= link_to problem.name, problem_path(problem.id) %></div>
-            <div style="float:right"><%= raw problem.tags.map{ |a| link_to a, problems_tag_path(a.name), class: 'btn btn-xs btn-default' }.join(" ") %></div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <%= link_to problem.name, problem_path(problem.id) %>
+              <div class="d-flex flex-wrap gap-1 ms-auto">
+                <% problem.tags.each do |tag| %>
+                  <%= link_to tag, problems_tag_path(tag.name), class: 'btn btn-sm btn-secondary' %>
+                <% end %>
+              </div>
+            </div>
           </td>
           <td>
-            <%= link_to 'View changed submissions', changed_submissions_user_path(@user, problem_id: problem.id), class: 'btn btn-success btn-xs' %>
+            <%= link_to 'View changed submissions', changed_submissions_user_path(@user, problem_id: problem.id), class: 'btn btn-success btn-sm text-nowrap' %>
           </td>
         </tr>
       <% end %>
