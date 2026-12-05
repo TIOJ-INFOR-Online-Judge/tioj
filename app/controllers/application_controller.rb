@@ -186,4 +186,12 @@ class ApplicationController < ActionController::Base
     end
     words
   end
+
+ private
+
+  # Accept scalar values, arrays, and indexed hashes such as filter_status[0]=WA.
+  def normalize_filter_values(values)
+    values = values.values if values.is_a?(ActionController::Parameters)
+    Array(values).reject(&:blank?).map(&:to_s)
+  end
 end
