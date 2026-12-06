@@ -3,8 +3,6 @@ require "application_system_test_case"
 class ProblemFormTest < ApplicationSystemTestCase
   # The visible text entry of the tag widget (jquery.tagsinput or Tom Select).
   TAG_ENTRY = "#problem_tag_list_tag, #problem_tag_list-ts-control"
-  # The rendered tag chips of the same widget.
-  TAG_CHIPS = "#problem_tag_list_tagsinput .tag, #problem_tag_list + .ts-wrapper .item"
 
   setup do
     @problem = problems(:one)
@@ -24,11 +22,20 @@ class ProblemFormTest < ApplicationSystemTestCase
   test "re-entering an existing tag does not duplicate it" do
     @problem.update!(tag_list: "graph, greedy")
     visit edit_problem_path(@problem)
-    assert_selector TAG_CHIPS, count: 2
+    chips = tag_chips(:tag_list)
+    assert_selector chips, count: 2
 
     find(TAG_ENTRY).send_keys("greedy", :enter)
-    assert_selector TAG_CHIPS, count: 2
-    assert_equal ["graph", "greedy"], all(TAG_CHIPS).map { |chip| chip_label(chip) }
+    assert_selector chips, count: 2
+    assert_equal ["graph", "greedy"], all(chips).map { |chip| chip_label(chip) }
+  end
+
+  test "an existing tag can be removed without a confirmation dialog" do
+    assert_tag_can_be_removed(:tag_list)
+  end
+
+  test "an existing solution tag can be removed without a confirmation dialog" do
+    assert_tag_can_be_removed(:solution_tag_list)
   end
 
   test "unchecking every banned compiler clears them" do
@@ -73,6 +80,30 @@ class ProblemFormTest < ApplicationSystemTestCase
   end
 
   private
+
+  def assert_tag_can_be_removed(field)
+    @problem.update!(field => "graph, greedy")
+    visit edit_problem_path(@problem)
+    chips = tag_chips(field)
+    assert_selector chips, count: 2
+
+    # Reject any unexpected confirmation. Removing the tag should not need one.
+    page.execute_script("window.confirm = () => false")
+    tag = find(chips, text: "greedy")
+    tag.hover
+    tag.find(".tagsinput-remove-link, .remove").click
+
+    assert_no_selector chips, text: "greedy"
+    assert_selector chips, text: "graph", count: 1
+    click_button "Update Problem"
+    assert_text "Problem was successfully updated."
+    assert_equal ["graph"], @problem.reload.public_send(field).to_a
+  end
+
+  # The rendered tag chips of jquery.tagsinput or Tom Select.
+  def tag_chips(field)
+    "#problem_#{field}_tagsinput .tag, #problem_#{field} + .ts-wrapper .item"
+  end
 
   # Chip text without the widget's remove control (an "x" link or a "×" button).
   def chip_label(chip)
