@@ -7,7 +7,8 @@ class PaginationTest < ApplicationSystemTestCase
     Submission.insert_all(Array.new(200) { template })
     visit submissions_path
 
-    gap = measure_label(I18n.t("views.pagination.truncate"))
+    gap_text = Capybara.string(I18n.t("views.pagination.truncate")).text
+    gap = measure_label(gap_text)
     page_one = measure_label("1")
 
     assert_in_delta page_one["center"], gap["center"], 3,
