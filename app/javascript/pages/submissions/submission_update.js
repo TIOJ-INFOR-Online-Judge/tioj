@@ -60,7 +60,7 @@ function updateTestdata(data) {
       if (td['message_type'] == 'html') {
         $('#td-message-' + pos).html(td['message']);
       } else {
-        $('#td-message-' + pos).html('<pre class="overflow-auto" style="margin: 0;"><code class=""></code></pre>');
+        $('#td-message-' + pos).html('<pre class="overflow-auto m-0" style="max-height: 340px;"><code class=""></code></pre>');
         $('#td-message-' + pos + ' code').text(td['message']);
       }
     }
