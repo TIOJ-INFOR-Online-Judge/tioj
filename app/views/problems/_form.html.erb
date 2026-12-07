@@ -400,33 +400,35 @@
           </label>
         </div>
 
-        <%= f.fields_for :subtasks do |t| %>
-          <div class="row mb-3 align-items-center">
-            <div class="col-lg-2">
-              <%= t.label :td_list, "Testdata list:" %>
+        <div id="subtask-fields">
+          <%= f.fields_for :subtasks do |t| %>
+            <div class="row mb-3 align-items-center">
+              <div class="col-lg-2">
+                <%= t.label :td_list, "Testdata list:" %>
+              </div>
+              <div class="col-lg-2">
+                <%= t.text_field :td_list, pattern: '\d+(-\d+)?(,\d+(-\d+)?)*', class: 'form-control', required: true %>
+              </div>
+              <div class="col-lg-1">
+                <%= t.label :td_list, "Constraints:" %>
+              </div>
+              <div class="col-lg-3">
+                <%= t.text_field :constraints, class: 'form-control' %>
+              </div>
+              <div class="col-lg-1">
+                <%= t.label :score, "Score:" %>
+              </div>
+              <div class="col-lg-1">
+                <%= t.number_field :score, in: 0..100000, step: :any, class: 'form-control', required: true %>
+              </div>
+              <div class="col-lg-1 mt-2">
+                <%= t.link_to_remove "Remove", class: 'btn btn-danger' %>
+              </div>
             </div>
-            <div class="col-lg-2">
-              <%= t.text_field :td_list, pattern: '\d+(-\d+)?(,\d+(-\d+)?)*', class: 'form-control', required: true %>
-            </div>
-            <div class="col-lg-1">
-              <%= t.label :td_list, "Constraints:" %>
-            </div>
-            <div class="col-lg-3">
-              <%= t.text_field :constraints, class: 'form-control' %>
-            </div>
-            <div class="col-lg-1">
-              <%= t.label :score, "Score:" %>
-            </div>
-            <div class="col-lg-1">
-              <%= t.number_field :score, in: 0..100000, step: :any, class: 'form-control', required: true %>
-            </div>
-            <div class="col-lg-1 mt-2">
-              <%= t.link_to_remove "Remove", class: 'btn btn-danger' %>
-            </div>
-          </div>
-        <% end %>
+          <% end %>
+        </div>
         <div class="mb-3">
-          <%= f.link_to_add "Add a range", :subtasks, class: 'btn btn-warning' %>
+          <%= f.link_to_add "Add a range", :subtasks, class: 'btn btn-warning', data: {target: "#subtask-fields"} %>
         </div>
 
         <div class="mb-3">
