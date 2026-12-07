@@ -86,7 +86,7 @@ class SubmissionsController < ApplicationController
     lock_owner = team ? "team_#{team.id}" : "user_#{current_user.id}"
     saved = Submission.with_advisory_lock("cd_#{cd_scope.values.join('_')}_#{lock_owner}") do
       unless current_user.admin?
-        last_submit = Submission.where(**cd_scope, user_id: [current_user.id, *team&.user_ids]).maximum(:created_at)
+        last_submit = Submission.where(**cd_scope, user_id: @contest ? @contest.team_member_ids(current_user) : current_user.id).maximum(:created_at)
         next nil if last_submit && Time.now - last_submit < cd_time
       end
       @submission.save
@@ -152,15 +152,7 @@ class SubmissionsController < ApplicationController
     if @contest
       @submissions = @submissions.where(contest_id: @contest.id)
       unless effective_admin?
-        user_ids = []
-        if user_signed_in?
-          user_ids = [current_user.id]
-          registration = @contest.find_registration(current_user)
-          if registration&.approved? && registration.team
-            registered_members = @contest.contest_registrations.where(team: registration.team).select(:user_id).map(&:user_id)
-            user_ids += registered_members
-          end
-        end
+        user_ids = @contest.team_member_ids(current_user)
         @submissions = @submissions.where('submissions.created_at < ?', @contest.freeze_after) \
           .or(@submissions.where(user_id: user_ids))
         # TODO: Add an option to still hide submission after contest

@@ -30,11 +30,6 @@ module SubmissionsHelper
 
   def user_can_view?(user, submission, contest)
     return true if user&.id == submission.user_id
-    if contest && contest == submission.contest
-      sub_team = contest.find_registration(submission.user)&.team
-      registration = contest.find_registration(user)
-      return true if registration&.approved? && registration.team && registration.team == sub_team
-    end
-    false
+    !!contest && contest == submission.contest && contest.team_member_ids(user).include?(submission.user_id)
   end
 end

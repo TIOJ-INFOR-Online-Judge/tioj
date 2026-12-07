@@ -92,6 +92,12 @@ class Contest < ApplicationRecord
     contest_registrations.where(user_id: usr&.id).first
   end
 
+  def team_member_ids(usr)
+    reg = find_registration(usr)
+    return [usr&.id].compact unless reg&.approved? && reg.team_id
+    contest_registrations.where(team_id: reg.team_id, approved: true).pluck(:user_id)
+  end
+
   # nil if not registered, false if pending approval, true if registered
   def user_register_status(usr)
     find_registration(usr)&.approved

@@ -74,11 +74,11 @@ class TeamsControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "remove user detaches their registrations" do
+  test "remove user keeps their contest registrations" do
     sign_in @user_one
     reg = contest_registrations(:two)
     delete remove_user_team_url(@team_one, user_id: users(:userTwo).id)
-    assert_nil reg.reload.team_id
+    assert_equal @team_one.id, reg.reload.team_id
     assert_equal 1, @team_one.team_user_joints.count
   end
 end

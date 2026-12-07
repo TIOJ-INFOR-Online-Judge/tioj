@@ -180,21 +180,19 @@ class ContestsController < ApplicationController
       return
     end
     user_id = current_user.id
-    team_id = nil
-    if params[:team_id].present?
+    team_id = params[:team_id].presence&.to_i
+    if team_id && params[:cancel] != '1'
       if not @contest.allow_team_register? then
         flash[:alert] = 'Register as team is not allowed in this contest.'
         redirect_to @contest
         return
       end
 
-      team = Team.find(params[:team_id])
-      if not current_user or not current_user.teams.include?(team) then
-        flash[:alert] = 'Cannot (un)register as this team.'
+      if not current_user.teams.exists?(team_id) then
+        flash[:alert] = 'Cannot register as this team.'
         redirect_to @contest
         return
       end
-      team_id = team.id
     end
 
     # lock for team size check

@@ -109,6 +109,14 @@ class ContestsControllerTest < ActionDispatch::IntegrationTest
     assert_not_nil contests(:four).find_registration(@user_one)
   end
 
+  test "removed team member can unregister" do
+    TeamUserJoint.where(team: @team_one, user: @user_two).delete_all
+    sign_in @user_two
+    post register_update_contest_url(contests(:four)), params: { cancel: '1', team_id: @team_one.id }
+    assert flash[:notice].present?
+    assert_nil contests(:four).find_registration(@user_two)
+  end
+
   test "dashboard ignores unapproved team registrations" do
     ContestRegistration.create!(user: users(:userThree), contest: contests(:four), team: teams(:two), approved: false)
     get dashboard_contest_url(contests(:four))
