@@ -61,6 +61,7 @@ export function copyButtonSetup() {
       toastEl.classList.remove('animate__fadeInLeft');
       toastEl.classList.add('animate__fadeOutRight');
       toastEl.addEventListener('animationend', () => {
+        toast.dispose();
         toastEl.remove();
       }, { once: true }); // The listener will automatically remove itself after being invoked
     });
