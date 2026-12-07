@@ -23,7 +23,6 @@
 #  school                 :string(255)
 #  gradyear               :integer
 #  name                   :string(255)
-#  last_submit_time       :datetime
 #  last_compiler_id       :bigint
 #  type                   :string(255)      default("User"), not null
 #  contest_id             :bigint
@@ -69,7 +68,7 @@ class User < UserBase
       "motto", "name", "nickname", "avatar", "gradyear", "school",
       "current_sign_in_at", "last_sign_in_at",
       "current_sign_in_ip", "last_sign_in_ip", "sign_in_count",
-      "last_compiler_id", "last_submit_time",
+      "last_compiler_id",
       "remember_created_at", "reset_password_sent_at"
     ]
   end

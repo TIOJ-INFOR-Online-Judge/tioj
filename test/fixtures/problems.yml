@@ -78,3 +78,16 @@ invisible:
   interlib_type: none
   visible_state: invisible
   summary_type: none
+
+contest_only:
+  name: ProblemContestOnly
+  description: String1-1
+  input: String1-2
+  output: String1-3
+  hint: String1-4
+  source: String1-5
+  verdict_ignore_td_list: ""
+  specjudge_type: none
+  interlib_type: none
+  visible_state: contest
+  summary_type: none

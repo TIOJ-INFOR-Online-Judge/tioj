@@ -23,7 +23,6 @@
 #  school                 :string(255)
 #  gradyear               :integer
 #  name                   :string(255)
-#  last_submit_time       :datetime
 #  last_compiler_id       :bigint
 #  type                   :string(255)      default("User"), not null
 #  contest_id             :bigint

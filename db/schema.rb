@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_23_002816) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_002958) do
   create_table "active_admin_comments", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "namespace"
     t.text "body", size: :medium
@@ -182,6 +182,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_002816) do
     t.datetime "register_before", null: false
     t.boolean "default_single_contest", default: false, null: false
     t.integer "max_team_size", default: 0, null: false
+    t.boolean "cd_per_problem", default: false, null: false
     t.index ["start_time", "end_time"], name: "index_contests_on_start_time_and_end_time"
   end
 
@@ -345,6 +346,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_002816) do
     t.index ["contest_id", "problem_id", "result", "score", "total_time", "total_memory"], name: "index_submissions_topcoder", order: { score: :desc }
     t.index ["contest_id", "problem_id", "user_id", "result"], name: "index_submissions_problem_query"
     t.index ["contest_id", "result", "id"], name: "index_submissions_contest_result", order: { id: :desc }
+    t.index ["contest_id", "user_id", "created_at"], name: "index_submissions_last_submit"
+    t.index ["contest_id", "user_id", "problem_id", "created_at"], name: "index_submissions_last_submit_problem"
     t.index ["contest_id", "user_id", "problem_id", "result"], name: "index_submissions_user_query"
     t.index ["contest_id"], name: "index_submissions_on_contest_id"
     t.index ["result", "priority", "id"], name: "index_submissions_fetch", order: { priority: :desc }
@@ -441,7 +444,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_002816) do
     t.string "school"
     t.integer "gradyear"
     t.string "name"
-    t.datetime "last_submit_time"
     t.bigint "last_compiler_id"
     t.string "type", default: "User", null: false
     t.bigint "contest_id"

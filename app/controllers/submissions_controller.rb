@@ -71,15 +71,8 @@ class SubmissionsController < ApplicationController
   end
 
   def create
-    cd_time = @contest ? @contest.cd_time : 15
+    cd_time = @contest ? @contest.cd_time : (Rails.configuration.x.settings.dig(:submission_cd_time) || 15)
     team = @contest&.find_registration(current_user)&.team
-
-    previous_submit_time = current_user.last_submit_time
-    unless check_cd_and_update_last_submit(cd_time, current_user, team, Time.now)
-      redirect_to submissions_path, alert: 'CD time %d seconds.' % cd_time
-      return
-    end
-    current_user.update(last_compiler_id: params[:submission][:compiler_id])
 
     @submission = Submission.new(submission_params)
     @submission.user_id = current_user.id
@@ -87,15 +80,31 @@ class SubmissionsController < ApplicationController
     @submission.contest = @contest
     @submission.generate_subtask_result
     @submission.priority = @contest ? Submission::PRIORITY[:contest] : Submission::PRIORITY[:normal]
+
+    cd_scope = {contest_id: @contest&.id}
+    cd_scope[:problem_id] = @problem.id if @contest&.cd_per_problem
+    lock_owner = team ? "team_#{team.id}" : "user_#{current_user.id}"
+    saved = Submission.with_advisory_lock("cd_#{cd_scope.values.join('_')}_#{lock_owner}") do
+      unless current_user.admin?
+        last_submit = Submission.where(**cd_scope, user_id: [current_user.id, *team&.user_ids]).maximum(:created_at)
+        next nil if last_submit && Time.now - last_submit < cd_time
+      end
+      @submission.save
+    end
+    if saved.nil?
+      redirect_to submissions_path, alert: 'CD time %d seconds.' % cd_time
+      return
+    end
+    current_user.update(last_compiler_id: @submission.compiler_id)
+
     respond_to do |format|
-      if @submission.save
+      if saved
         redirect_url = helpers.contest_adaptive_polymorphic_path([@submission], strip_prefix: false)
         ActionCable.server.broadcast('fetch', {type: 'notify', action: 'new', submission_id: @submission.id})
         helpers.notify_contest_channel(@submission.contest_id, @submission.user_id)
         format.html { redirect_to redirect_url, notice: 'Submission was successfully created.' }
         format.json { render action: 'show', status: :created, location: redirect_url }
       else
-        current_user.update_column(:last_submit_time, previous_submit_time)
         format.html { render action: 'new' }
         format.json { render json: @submission.errors, status: :unprocessable_entity }
       end
@@ -268,32 +277,6 @@ class SubmissionsController < ApplicationController
       redirect_to problem_path(@problem), alert: 'Insufficient User Permissions.'
       return
     end
-  end
-
-  def check_cd_and_update_last_submit(cd_time, user, team, now)
-    if user.admin?
-      user.update!(last_submit_time: now)
-      return true
-    end
-
-    cd_finished = false
-    if team&.present? then
-      user_ids = team.users.pluck(:id)
-      User.transaction do
-        locked_users = User.where(id: user_ids).order(:id).lock.to_a
-        cd_finished = locked_users.all? do |u|
-          u.last_submit_time.blank? or now - u.last_submit_time >= cd_time
-        end
-        user.update!(last_submit_time: now) if cd_finished
-      end
-    else
-      user.with_lock do
-        cd_finished = (user.last_submit_time.blank? or now - user.last_submit_time >= cd_time)
-        user.update!(last_submit_time: now) if cd_finished
-      end
-    end
-
-    cd_finished
   end
 
   def user_can_view?

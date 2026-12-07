@@ -15,3 +15,7 @@
 contest_four_problem_one:
   contest: four
   problem: one
+
+contest_four_problem_contest_only:
+  contest: four
+  problem: contest_only

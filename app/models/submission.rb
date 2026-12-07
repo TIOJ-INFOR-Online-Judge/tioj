@@ -24,6 +24,8 @@
 #  index_submissions_contest_compiler          (contest_id,compiler_id,id DESC)
 #  index_submissions_contest_result            (contest_id,result,id DESC)
 #  index_submissions_fetch                     (result,priority DESC,id)
+#  index_submissions_last_submit               (contest_id,user_id,created_at)
+#  index_submissions_last_submit_problem       (contest_id,user_id,problem_id,created_at)
 #  index_submissions_on_code_content_id        (code_content_id)
 #  index_submissions_on_contest_id             (contest_id)
 #  index_submissions_on_result_and_updated_at  (result,updated_at)

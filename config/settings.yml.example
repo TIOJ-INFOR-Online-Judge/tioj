@@ -25,6 +25,10 @@ shared:
   # Old submission views (default: false)
   old_submission_views: false
 
+  # Submission CD time in seconds outside contests (default: 15)
+  # Contests use their own CD time setting instead
+  submission_cd_time: 15
+
   # Username & team name settings (these two sections show the default values)
   # These are only checked when a new user or team is created. Existing users / teams won't
   # be checked.

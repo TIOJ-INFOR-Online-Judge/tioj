@@ -22,6 +22,7 @@
 #  register_before            :datetime         not null
 #  default_single_contest     :boolean          default(FALSE), not null
 #  max_team_size              :integer          default(0), not null
+#  cd_per_problem             :boolean          default(FALSE), not null
 #
 # Indexes
 #

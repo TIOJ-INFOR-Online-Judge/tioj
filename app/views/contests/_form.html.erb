@@ -104,6 +104,10 @@
   </div>
 
   <div class="form-group">
+    <%= f.label :cd_per_problem, class: 'checkbox' do %>
+      <%= f.check_box :cd_per_problem, 'data-toggle': 'checkbox' %>
+      Count submission CD time separately for each problem
+    <% end %>
     <%= f.label :dashboard_during_contest, class: 'checkbox' do %>
       <%= f.check_box :dashboard_during_contest, 'data-toggle': 'checkbox' %>
       Enable dashboard during contest

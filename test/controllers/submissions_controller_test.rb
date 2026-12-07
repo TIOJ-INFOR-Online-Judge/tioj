@@ -205,8 +205,69 @@ class SubmissionsControllerTest < ActionDispatch::IntegrationTest
     assert_difference("Submission.count") { post problem_submissions_url(@problem), params: params.("ok") }
   end
 
+  test "contest and non-contest cooldowns are separate" do
+    sign_in @user_one
+    assert_difference("Submission.count", 2) do
+      post problem_submissions_url(@problem), params: code_params
+      post contest_problem_submissions_url(@contest_four, @problem), params: code_params
+    end
+    assert_no_difference("Submission.count") do
+      post problem_submissions_url(@problem), params: code_params
+      post contest_problem_submissions_url(@contest_four, @problem), params: code_params
+    end
+  end
+
+  test "non-contest cooldown follows settings" do
+    settings = Rails.configuration.x.settings
+    Rails.configuration.x.settings = settings.merge(submission_cd_time: 30)
+    sign_in @user_one
+    assert_difference("Submission.count") { post problem_submissions_url(@problem), params: code_params }
+    travel 20.seconds
+    assert_no_difference("Submission.count") { post problem_submissions_url(@problem), params: code_params }
+    travel 11.seconds
+    assert_difference("Submission.count") { post problem_submissions_url(@problem), params: code_params }
+  ensure
+    Rails.configuration.x.settings = settings
+  end
+
+  test "cooldowns are separate per contest" do
+    other = contests(:one)
+    other.update_columns(start_time: 1.day.ago, end_time: 1.day.from_now)
+    other.problems << @problem
+    sign_in @user_one
+    assert_difference("Submission.count", 2) do
+      post contest_problem_submissions_url(@contest_four, @problem), params: code_params
+      post contest_problem_submissions_url(other, @problem), params: code_params
+    end
+  end
+
+  test "per-problem contest cooldown" do
+    other = problems(:contest_only)
+    sign_in @user_one
+    assert_submission_cd(contest_problem_submissions_url(@contest_four, @problem), accepted: true)
+    assert_submission_cd(contest_problem_submissions_url(@contest_four, other), accepted: false)
+    @contest_four.update!(cd_per_problem: true)
+    assert_submission_cd(contest_problem_submissions_url(@contest_four, other), accepted: true)
+    assert_submission_cd(contest_problem_submissions_url(@contest_four, @problem), accepted: false)
+  end
+
   test "filter_status with nested param does not error" do
     get submissions_url, params: {filter_status: {a: {b: "c"}}}
     assert_response :success
+  end
+
+  private
+
+  def code_params
+    {submission: {compiler_id: compilers(:c99).id, code_content_attributes: {code: "somecode"}}}
+  end
+
+  def assert_submission_cd(url, accepted:)
+    assert_difference("Submission.count", accepted ? 1 : 0) { post url, params: code_params }
+    if accepted
+      assert_equal "Submission was successfully created.", flash[:notice]
+    else
+      assert_equal "CD time #{@contest_four.cd_time} seconds.", flash[:alert]
+    end
   end
 end
