@@ -1,14 +1,6 @@
 require "test_helper"
 require "zip"
-
-module FailSecondSave
-  def save(*)
-    return super unless Thread.current[:fail_second_save] && (Thread.current[:save_count] += 1) == 2
-    errors.add(:base, 'forced failure')
-    false
-  end
-end
-Testdatum.prepend(FailSecondSave)
+require "minitest/mock"
 
 class TestdataControllerTest < ActionDispatch::IntegrationTest
   setup do
@@ -61,14 +53,16 @@ class TestdataControllerTest < ActionDispatch::IntegrationTest
   test "batch_create is all or nothing" do
     sign_in users(:adminOne)
     zip = make_zip('a.in' => 'x', 'a.out' => 'y', 'b.in' => 'x', 'b.out' => 'y')
-    Thread.current[:fail_second_save] = true
-    Thread.current[:save_count] = 0
+    build = Testdatum.method(:new)
+    count = 0
+    fail_second = ->(*args, &blk) { build.(*args, &blk).tap { |td| td.time_limit = -1 if (count += 1) == 2 } }
     assert_no_difference -> { Testdatum.count } do
-      post batch_new_problem_testdata_path(@problem), params: { testdatum: { testdata_file_list: zip, testdata_pairs: [['a.in', 'a.out'], ['b.in', 'b.out']].map { |x| x.map { |n| @pre + n } }.to_json, time_limit: 1000, vss_limit: 65536, output_limit: 65536 } }
+      Testdatum.stub(:new, fail_second) do
+        post batch_new_problem_testdata_path(@problem), params: { testdatum: { testdata_file_list: zip, testdata_pairs: [['a.in', 'a.out'], ['b.in', 'b.out']].map { |x| x.map { |n| @pre + n } }.to_json, time_limit: 1000, vss_limit: 65536, output_limit: 65536 } }
+      end
     end
+    assert_match "Time limit must be greater than or equal to 0", response.body
     assert_empty Dir.glob("#{Rails.root}/td/#{@problem.id}/#{@pre}a.in-*")
-  ensure
-    Thread.current[:fail_second_save] = false
   end
 
   test "batch_update delete removes files" do

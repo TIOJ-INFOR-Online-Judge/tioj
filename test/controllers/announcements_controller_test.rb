@@ -85,5 +85,17 @@ class AnnouncementsControllerTest < ActionDispatch::IntegrationTest
       post announcements_url, params: { announcement: { title: "t", body: "a" * 256 } }
     end
     assert_response :success
+    assert_select ".alert-danger li", text: "Body is too long (maximum is 255 characters)"
+  end
+
+  test "invalid contest announcement update shows errors in the contest layout" do
+    sign_in users(:adminOne)
+    contest = contests(:four)
+    announcement = contest.announcements.create!(title: "t", body: "b")
+    patch contest_announcement_url(contest, announcement), params: { announcement: { title: "a" * 256 } }
+    assert_response :success
+    assert_equal "t", announcement.reload.title
+    assert_select ".alert-danger li", text: "Title is too long (maximum is 255 characters)"
+    assert_select "a[href=?]", contest_posts_path(contest), text: "Q & A"
   end
 end

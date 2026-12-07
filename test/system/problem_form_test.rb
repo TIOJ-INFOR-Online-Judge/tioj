@@ -31,6 +31,19 @@ class ProblemFormTest < ApplicationSystemTestCase
     assert_equal ["graph", "greedy"], all(TAG_CHIPS).map { |chip| chip_label(chip) }
   end
 
+  test "unchecking every banned compiler clears them" do
+    problem = problems(:invisible)
+    assert_not_empty problem.compilers
+    visit edit_problem_path(problem)
+    click_link "Judge Settings"
+
+    click_button compilers(:c99).name
+    click_button "Update Problem"
+
+    assert_text "Problem was successfully updated."
+    assert_empty problem.reload.compilers
+  end
+
   test "help collapse toggles reveal their descriptions" do
     visit new_problem_path
     click_link "Judge Settings"

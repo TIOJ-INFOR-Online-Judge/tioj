@@ -121,7 +121,10 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
 
   test "create ignores id param" do
     sign_in users(:adminOne)
-    post problems_url, params: {problem: @problem.attributes.except('id').merge(id: 987654)}
+    assert_difference("Problem.count") do
+      post problems_url, params: {problem: @problem.attributes.except('id').merge(id: 987654)}
+    end
+    assert_redirected_to problem_url(Problem.last)
     assert_nil Problem.find_by(id: 987654)
   end
 
@@ -130,6 +133,13 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     assert_no_difference("@problem_invisible.compilers.count") do
       patch problem_url(@problem_invisible), params: {problem: {name: "New"}}
     end
+  end
+
+  test "update with all banned compilers unchecked clears them" do
+    sign_in users(:adminOne)
+    patch problem_url(@problem_invisible), params: {problem: {compiler_ids: [""]}}
+    assert_redirected_to problem_url(@problem_invisible)
+    assert_empty @problem_invisible.reload.compilers
   end
 
   test "rejudge broadcasts problem id" do

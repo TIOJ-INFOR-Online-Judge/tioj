@@ -72,8 +72,11 @@ class ContestsControllerTest < ActionDispatch::IntegrationTest
   test "should not mass assign contest id" do
     sign_in @admin_one
     id = Contest.maximum(:id) + 1000
-    post contests_url, params: { contest: { id: id, title: "t", start_time: 1.day.from_now, end_time: 2.days.from_now,
-                                           register_before: 1.day.from_now, contest_type: "ioi", register_mode: "no_register" } }
+    assert_difference("Contest.count") do
+      post contests_url, params: { contest: { id: id, title: "t", start_time: 1.day.from_now, end_time: 2.days.from_now,
+                                             register_before: 1.day.from_now, contest_type: "ioi", register_mode: "no_register" } }
+    end
+    assert_redirected_to contest_url(Contest.last)
     assert_nil Contest.find_by(id: id)
   end
 
@@ -82,6 +85,14 @@ class ContestsControllerTest < ActionDispatch::IntegrationTest
     BanCompiler.create!(compiler: compilers(:c99), with_compiler: @contest_one)
     patch contest_url(@contest_one), params: { contest: { title: "new" } }
     assert_equal 1, @contest_one.reload.ban_compilers.count
+  end
+
+  test "update with all banned compilers unchecked clears them" do
+    sign_in @admin_one
+    BanCompiler.create!(compiler: compilers(:c99), with_compiler: @contest_one)
+    patch contest_url(@contest_one), params: { contest: { compiler_ids: [""] } }
+    assert_redirected_to contest_url(@contest_one)
+    assert_empty @contest_one.reload.ban_compilers
   end
 
   test "set_contest_task with invalid alter_to does not raise" do

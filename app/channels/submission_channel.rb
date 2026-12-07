@@ -10,7 +10,7 @@ class SubmissionChannel < ApplicationCable::Channel
       full = with_detail && (effective_admin? || (current_user && current_user.id == submission.user_id))
       stream_from "submission_#{submission.id}_testdata#{full ? '_full' : ''}" if with_detail
       stream_from "submission_#{submission.id}_overall#{effective_admin? ? '' : '_nojce'}"
-      init_data(submission, with_detail, effective_admin?, full)
+      init_data(submission, with_detail: with_detail, with_jce: effective_admin?, full: full)
     else
       reject && return if params[:id].size > 20
       submissions = Submission.where(id: params[:id])
@@ -19,7 +19,7 @@ class SubmissionChannel < ApplicationCable::Channel
       reject && return if submissions.empty?
       submissions.each do |s|
         stream_from "submission_#{s.id}_overall_nojce"
-        init_data(s, false, false, false, true)
+        init_data(s, overall_only: true)
       end
     end
   end
@@ -34,7 +34,7 @@ class SubmissionChannel < ApplicationCable::Channel
 
   private
 
-  def init_data(submission, with_detail, with_jce, full, overall_only = false)
+  def init_data(submission, with_detail: false, with_jce: false, full: false, overall_only: false)
     unless overall_only
       ActionCable.server.broadcast("submission_#{submission.id}_subtasks", {subtask_scores: submission.get_subtask_result})
       self.class.broadcast_testdata(submission.id, submission.submission_testdata_results.map{|t|

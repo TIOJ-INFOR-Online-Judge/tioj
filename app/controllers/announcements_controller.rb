@@ -4,7 +4,7 @@ class AnnouncementsController < InheritedResources::Base
   before_action :set_announcement, only: [:edit, :update, :destroy]
   before_action :redirect_contest, only: [:edit]
   before_action :set_paths, only: [:create, :update, :destroy]
-  layout :set_contest_layout, only: [:index, :create, :edit]
+  layout :set_contest_layout, only: [:index, :create, :edit, :update]
 
   def index
     @announcements = @annos

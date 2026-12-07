@@ -13,6 +13,7 @@
 <% end %>
 
 <%= semantic_form_for form_target, html: { class: "form-inline" } do |f| %>
+  <%= render partial: "shared/errors", locals: {errors: @announcement.errors, item: 'announcement'} %>
   <div class="row">
     <div class="col-lg-3">
       <div class="form-group" style="display: unset;">
