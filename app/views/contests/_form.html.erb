@@ -134,21 +134,23 @@
     <strong>Oh Geez! </strong> <%= "Make sure tasks are set to `visible during contest`." %>
   <% end %>
 
-  <%= f.fields_for :contest_problem_joints do |t| %>
-    <div class="row mb-3 align-items-center">
-      <div class="col-md-1">
-        <%= t.label :task %>
+  <div id="contest-problem-fields">
+    <%= f.fields_for :contest_problem_joints do |t| %>
+      <div class="row mb-3 align-items-center">
+        <div class="col-md-1">
+          <%= t.label :task %>
+        </div>
+        <div class="col-md-2">
+          <%= t.number_field :problem_id, class: 'form-control', autocomplete: "off" %>
+        </div>
+        <div class="col-md-3 mt-2">
+          <%= t.link_to_remove "Remove this task", class: "btn btn-danger" %>
+        </div>
       </div>
-      <div class="col-md-2">
-        <%= t.number_field :problem_id, class: 'form-control', autocomplete: "off" %>
-      </div>
-      <div class="col-md-3 mt-2">
-        <%= t.link_to_remove "Remove this task", class: "btn btn-danger" %>
-      </div>
-    </div>
-  <% end %>
+    <% end %>
+  </div>
   <div class="mb-3">
-    <%= f.link_to_add "Add a task", :contest_problem_joints, class: "btn btn-warning" %>
+    <%= f.link_to_add "Add a task", :contest_problem_joints, class: "btn btn-warning", data: {target: "#contest-problem-fields"} %>
   </div>
 
   <hr>
