@@ -93,7 +93,7 @@ class FetchChannelTest < ActionCable::Channel::TestCase
   end
 
   def judge_connection(judge_server)
-    env = Rack::MockRequest.env_for("/cable?key=#{judge_server.key}&version=2.3.0")
+    env = Rack::MockRequest.env_for("/cable?key=#{judge_server.key}&version=2.5.0")
     ApplicationCable::Connection.new(ActionCable.server, env).tap(&:connect)
   end
 
