@@ -13,7 +13,7 @@
         Account information (JSON)
         <button class="btn btn-secondary btn-xs float-end copy-group-btn">copy</button>
       </h6>
-      <div class="card-body code-input copy-group-code"><pre><%= @data_json %></pre></div>
+      <div class="card-body p-0"><pre class="code-block m-0 rounded-0 rounded-bottom" data-toolbar-order=""><code class="language-json copy-group-code"><%= @data_json %></code></pre></div>
     </div>
   </div>
 
@@ -36,3 +36,6 @@
 <script>
   copyButtonSetup();
 </script>
+
+<%= javascript_include_tag "prism" %>
+<%= stylesheet_link_tag "prism" %>

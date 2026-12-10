@@ -345,7 +345,7 @@
               <div class="card-body small">
                 The program is used to calculate the total score / time / memory, and potentially custom CE messages.<br>
                 It will be provided a metadata file; the path is in <code>argv[1]</code>. It is a JSON file with the following fields:
-                <pre class="overflow-auto" style="max-height: 200px; line-height: 1.2;"><%= JSON.pretty_generate({
+                <pre class="code-block overflow-auto" data-toolbar-order="" style="max-height: 200px; line-height: 1.2;"><code class="language-json"><%= JSON.pretty_generate({
                   user_code_file: 'path_to_user_source_code',
                   problem_id: 1234,
                   submission_id: 123456,
@@ -370,15 +370,15 @@
                     subtasks: [0, 1, 2, 3],
                   }],
                   subtask_scores: ["10.000000", "20.000000", "30.000000", "40.000000"],
-                }) %></pre>
+                }) %></code></pre>
                 The program must output a JSON object to stdout with the following fields (all fields are optional; default calculation is used if omitted):
-                <pre style="line-height: 1.2;"><%= JSON.pretty_generate({
+                <pre class="code-block" data-toolbar-order="" style="line-height: 1.2;"><code class="language-json"><%= JSON.pretty_generate({
                   verdict: 'AC',
                   score: '1.35',
                   total_time_us: 123456,
                   total_memory_kib: 66888,
                   ce_message: 'Overriden CE message',
-                }) %></pre>
+                }) %></code></pre>
                 Notes:
                 <ul style="line-height: 1.4;">
                   <li><code>contest_id</code> will be -1 if it is not a contest submission.</li>
@@ -452,3 +452,6 @@
 <script>
   initProblemForm();
 </script>
+
+<%= javascript_include_tag "prism" %>
+<%= stylesheet_link_tag "prism" %>
