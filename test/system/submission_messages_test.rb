@@ -98,6 +98,79 @@ class SubmissionMessagesTest < ApplicationSystemTestCase
     assert_no_text "Judge details"
   end
 
+  test "overwriting a live testdata row replaces its verdict class and clears removed messages" do
+    submission = submissions(:ac)
+    submission.submission_testdata_results.delete_all
+    submission.update_self_with_subtask_result(result: "queued")
+    sign_in users(:userOne)
+    visit submission_path(submission)
+    assert_selector "#waiting-icon"
+
+    page.execute_script(<<~JS)
+      updateSubmissionDetail({testdata: [{
+        position: 0, time: "1.0", rss: 1000, score: "0", result: "WA",
+        message_type: "text", message: "Wrong line 1"
+      }]});
+    JS
+    assert_selector "#td-row-0.table-wa"
+    find("#td-row-0 .indicator").click
+    assert_selector "#td-message-0", text: "Wrong line 1"
+
+    page.execute_script(<<~JS)
+      updateSubmissionDetail({testdata: [{
+        position: 0, time: "1.0", rss: 1000, score: "100", result: "AC"
+      }]});
+    JS
+    assert_selector "#td-row-0.table-ac"
+    assert_no_selector "#td-row-0.table-wa"
+    assert_no_selector "#td-row-0 .indicator"
+    assert_selector "#td-row-0 .indicator.bi-chevron-down", visible: :all
+    assert_no_selector "#td-message-0", visible: true
+    assert_equal "", find("#td-message-0", visible: :all).text(:all).strip
+  end
+
+  test "live updates render zero time and memory on the submission detail page" do
+    submission = submissions(:ac)
+    submission.update_self_with_subtask_result(result: "queued", total_time: 123, total_memory: 456)
+    sign_in users(:userOne)
+    visit submission_path(submission)
+    assert_selector "#total-time", exact_text: "123"
+    assert_selector "#total-memory", exact_text: "456"
+
+    page.execute_script(<<~JS)
+      updateSubmissionDetail({result: "Validating", total_time: null, total_memory: null}, {disconnect() {}});
+    JS
+    assert_selector "#total-time", exact_text: "123"
+    assert_selector "#total-memory", exact_text: "456"
+
+    page.execute_script(<<~JS)
+      updateSubmissionDetail({result: "CE", total_time: 0, total_memory: 0, score: 0}, {disconnect() {}});
+    JS
+    assert_selector "#total-time", exact_text: "0"
+    assert_selector "#total-memory", exact_text: "0"
+  end
+
+  test "live updates render zero time and memory on the submissions list" do
+    submission = submissions(:ac)
+    submission.update_self_with_subtask_result(result: "queued", total_time: 123, total_memory: 456)
+    sign_in users(:userOne)
+    visit submissions_path
+    assert_selector "#time-#{submission.id}", exact_text: "123"
+    assert_selector "#memory-#{submission.id}", exact_text: "456"
+
+    page.execute_script(<<~JS, submission.id)
+      updateMultipleSubmissions({id: arguments[0], result: "Validating", total_time: null, total_memory: null});
+    JS
+    assert_selector "#time-#{submission.id}", exact_text: "123"
+    assert_selector "#memory-#{submission.id}", exact_text: "456"
+
+    page.execute_script(<<~JS, submission.id)
+      updateMultipleSubmissions({id: arguments[0], result: "CE", total_time: 0, total_memory: 0, score: 0});
+    JS
+    assert_selector "#time-#{submission.id}", exact_text: "0"
+    assert_selector "#memory-#{submission.id}", exact_text: "0"
+  end
+
   private
 
   def assert_scrollable_message(rendering)
