@@ -65,6 +65,48 @@ class SubmissionFiltersTest < ApplicationSystemTestCase
     Rails.application.reload_routes!
   end
 
+  test "multiple filter chips wrap cleanly without overlapping the dropdown chevron" do
+    query = %w[AC WA TLE MLE].map { |v| "filter_status[]=#{v}" }.join("&")
+    visit "#{submissions_path}?#{query}"
+
+    wrapper = find("#filter_status + .ts-wrapper")
+    control = wrapper.find(".ts-control")
+    geometry = control.evaluate_script(<<~JS)
+      (() => {
+        const rect = this.getBoundingClientRect();
+        const paddingRight = parseFloat(getComputedStyle(this).paddingRight);
+        const maxItemRight = Math.max(
+          ...Array.from(this.querySelectorAll(".item")).map((el) => el.getBoundingClientRect().right)
+        );
+        return {
+          height: rect.height,
+          contentRight: rect.right - paddingRight,
+          paddingRight,
+          maxItemRight,
+        };
+      })()
+    JS
+
+    assert_operator geometry["height"], :>, 35,
+      "multiple selected chips should wrap onto multiple rows instead of clipping"
+    assert_operator geometry["paddingRight"], :>=, 28,
+      "control should reserve space for the Bootstrap select chevron"
+    assert_operator geometry["maxItemRight"], :<=, geometry["contentRight"] + 1,
+      "no chip should extend into the chevron area"
+
+    wrapper_top = wrapper.evaluate_script("this.getBoundingClientRect().top")
+    %w[#filter_username #filter_problem].each do |selector|
+      top = find(selector).evaluate_script("this.getBoundingClientRect().top")
+      assert_in_delta wrapper_top, top, 1,
+        "#{selector} should stay top-aligned when the verdict filter wraps"
+    end
+
+    username_mid = find("#filter_username").evaluate_script("(() => { const r = this.getBoundingClientRect(); return r.top + r.height / 2; })()")
+    button_mid = find("#quick_filter").evaluate_script("(() => { const r = this.getBoundingClientRect(); return r.top + r.height / 2; })()")
+    assert_in_delta username_mid, button_mid, 2,
+      "#quick_filter should stay centered with the first input row when the verdict filter wraps"
+  end
+
   private
 
   def assert_verdict_filters(path)
