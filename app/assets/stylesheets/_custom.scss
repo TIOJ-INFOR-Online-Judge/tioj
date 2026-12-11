@@ -198,36 +198,15 @@ pre.code-block[class*="language-"] {
   }
 }
 
-// Tom Select generates the ts-* classes; keep submission filters on a single fixed-height row.
 .submission-filters {
-  .ts-wrapper.multi .ts-control {
-    flex-wrap: nowrap;
-    height: 31px;
-    min-height: 31px;
-    max-height: 31px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;
-
-    &::-webkit-scrollbar {
-      display: none;
-    }
-
-    > .item {
-      flex: 0 0 auto;
-      margin-bottom: 0;
-      white-space: nowrap;
-    }
-
-    > input {
-      flex: 0 0 auto;
-      min-width: 14ch;
-    }
-  }
-
-  // Match the compact control's top padding without the multi-row item margin.
-  .ts-wrapper.multi.has-items .ts-control {
-    padding-bottom: 3px;
+  // Top-align the row so wrapping Tom Select chips don't shift other fields;
+  // keep labels/checkboxes/button centered against the first input line.
+  // Compute in rem+px because Bootstrap's $input-height-sm uses em and would
+  // scale against .col-lg-auto's inherited font-size instead of $input-font-size-sm.
+  > .col-lg-auto {
+    display: flex;
+    align-items: center;
+    min-height: calc(#{$input-font-size-sm * $input-line-height + $input-padding-y-sm * 2} + #{$input-border-width * 2});
   }
 
   .ts-dropdown {
