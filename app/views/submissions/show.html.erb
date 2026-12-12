@@ -281,13 +281,13 @@
     </h6>
     <% code_utf8 = @submission.code_content.code_utf8 %>
     <% if code_utf8.valid_encoding? %>
-      <div class="card-body" style="padding: 0;">
+      <div class="card-body p-0">
         <% code_length_thresh = 32.kilobyte %>
         <% if code_utf8.bytesize > code_length_thresh %>
           <div style="margin: 0.3rem; margin-left: 1.2rem; margin-top: 0.5rem">Code truncated to 32 KiB. Click Download or View Raw to get the full source code.</div>
           <% code_utf8 = code_utf8.truncate_bytes(code_length_thresh) %>
         <% end %>
-        <pre class="line-numbers code-block" style="margin: 0; width: 100%; min-height: 44px;"><code class="<%= @submission.compiler.format_type %>" id="submission_code"><%= code_utf8 %></code></pre>
+        <pre class="line-numbers code-block m-0 w-100 rounded-0 rounded-bottom" style="min-height: 44px;"><code class="<%= @submission.compiler.format_type %>" id="submission_code"><%= code_utf8 %></code></pre>
       </div>
     <% else %>
       <div class="card-body">
