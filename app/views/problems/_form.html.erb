@@ -182,7 +182,7 @@
           <%= f.check_box :_problem_prog_enabled, class: 'form-check-input', checked: !@problem.problem_prog_stage_list.empty? %>
           <%= f.label :_problem_prog_enabled, help_collapse_toggle('Enable Problem Program', 'problemProgDescription') %>
         </div>
-        <div class="collapse" id="problemProgDescription" style="height: auto;">
+        <div class="collapse" id="problemProgDescription">
             <div class="card bg-white mb-3">
               <div class="card-body small">
               Add a problem program so that at some specific stages, the problem program will be executed instead of the user's program. This can be used to build hacking problems.<br>
@@ -253,7 +253,7 @@
 
         <div class="mb-3 visibility-specjudge visibility-specjudge-none">
           <%= f.label :default_scoring_args, help_collapse_toggle('Arguments of default scoring program', 'scoringArgsDescription') %>
-          <div class="collapse" id="scoringArgsDescription" style="height: auto;">
+          <div class="collapse" id="scoringArgsDescription">
             <div class="card bg-white mb-3">
               <div class="card-body small">
                 Pass arguments to the default scoring program for different comparison behavior. Possible arguments:<br>
@@ -307,7 +307,7 @@
             <%= f.check_box :strict_mode, class: 'form-check-input' %>
             <%= f.label :strict_mode, help_collapse_toggle("Use strict mode", "strictModeDescription") %>
           </div>
-          <div class="collapse" id="strictModeDescription" style="height: auto;">
+          <div class="collapse" id="strictModeDescription">
             <div class="card bg-white mb-3">
               <div class="card-body small">
                 Strict mode provides more isolation measures when running user's program, including:

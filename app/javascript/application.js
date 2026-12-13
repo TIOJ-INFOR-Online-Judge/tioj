@@ -1,7 +1,6 @@
 // Entry point for the build script in your package.json
 import './helpers/jquery-global';
 import 'jquery-ujs';
-import {createPopper} from '@popperjs/core';
 
 // Bootstrap & related components
 import 'bootstrap';
@@ -12,7 +11,6 @@ window.TomSelect = TomSelect;
 
 // JQuery components
 import './helpers/jquery-ui-slider-import';
-import 'jquery-placeholder';
 import './vendor/jquery_nested_form';
 
 // tablesorter
