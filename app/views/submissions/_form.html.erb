@@ -13,7 +13,6 @@
   <% if not @submission.code_content.code.valid_encoding? %>
     <% @submission.code_content.code = '' %>
     <% check_upload = true %>
-    <% form_html[:onsubmit] = 'return check_upload();' %>
   <% end %>
 <% end %>
 
@@ -45,12 +44,12 @@
 
 <% if check_upload %>
 <script>
-function check_upload() {
-  let ret = document.getElementById('submission_code_file').files.length > 0 || confirm('Upload file is not set and the code in the text input will be used instead. Confirm?');
-  if (!ret) { <%# rails-ujs uses a setTimeout of 13ms to disable the button, so we also need to use it %>
-    setTimeout(function(){ document.getElementById('form-submit-button').removeAttribute('disabled'); }, 100);
+document.getElementById('form-submit-button').form.addEventListener('submit', function(e) {
+  if (document.getElementById('submission_code_file').files.length === 0 &&
+      !confirm('Upload file is not set and the code in the text input will be used instead. Confirm?')) {
+    e.preventDefault();
+    e.stopPropagation();
   }
-  return ret;
-}
+});
 </script>
 <% end %>
