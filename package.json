@@ -12,7 +12,6 @@
     "decimal.js": "^10.4.3",
     "esbuild": "^0.28.1",
     "jquery": "^3.7.1",
-    "jquery-placeholder": "^2.3.1",
     "jquery-ui": "^1.14.1",
     "jquery-ujs": "^1.2.3",
     "jszip": "^3.10.1",

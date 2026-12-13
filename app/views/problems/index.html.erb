@@ -14,7 +14,7 @@
 
 <form class="search-form row align-items-center gap-1 mb-3" accept-charset="UTF-8" method="get">
   <div class="col-lg-auto">
-    <label class="" for="search_id">Search Problems</label>
+    <label for="search_id">Search Problems</label>
   </div>
   <div class="col-lg-2 px-lg-0">
     <input id="search_id" name="search_id" class="form-control form-control-sm" type="number" min="<%= Problem.order(id: :asc).first&.id %>" max="<%= Problem.order(id: :desc).first&.id %>" placeholder="Enter Problem ID">

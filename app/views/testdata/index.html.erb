@@ -26,11 +26,11 @@
       <tr>
         <td><%= index %></td>
         <td><%= testdatum.test_input.blank? ? "Nil" : strip_uuid(testdatum.test_input_identifier) %></td>
-        <td style="text-align: right;">
+        <td class="text-end">
           <%= link_to 'Download' + (testdatum.input_compressed ? " (zstd)" : ""), testdatum_path(testdatum, type: 'input'), class: 'btn btn-success btn-sm' %>
         </td>
         <td><%= testdatum.test_output.blank? ? "Nil" : strip_uuid(testdatum.test_output_identifier) %></td>
-        <td style="text-align: right;">
+        <td class="text-end">
           <%= link_to 'Download' + (testdatum.output_compressed ? " (zstd)" : ""), testdatum_path(testdatum, type: 'output'), class: 'btn btn-success btn-sm' %>
         </td>
         <td><%= testdatum.time_limit %></td>

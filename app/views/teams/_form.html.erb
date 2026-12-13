@@ -50,9 +50,9 @@
       <strong>Oh Geez! </strong>
       <%= "Use the following URL to invite members to this team. Anyone with this URL can join this team." %>
     <% end %>
-    <pre class="code-block"><code class="language-url" id="submission_code"><%= invite_team_url(@team, token: @team.token) %></code></pre>
+    <pre class="code-block"><code class="language-url"><%= invite_team_url(@team, token: @team.token) %></code></pre>
 
-    <div style="margin-bottom: 8px;">
+    <div class="mb-2">
       <%= link_to 'Renew Invitation URL', renew_token_team_path(@team), method: :post, class: 'btn btn-danger btn-sm' %>
     </div>
   <% end %>
