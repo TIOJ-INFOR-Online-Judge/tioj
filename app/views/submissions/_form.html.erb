@@ -7,11 +7,14 @@
 <% end %>
 
 <% check_upload = false %>
+<% code_value = nil %>
 <% form_html = {multipart: true} %>
 <% if @submission.code_content.code %>
-  <% @submission.code_content.code = @submission.code_content.code_utf8 %>
-  <% if not @submission.code_content.code.valid_encoding? %>
-    <% @submission.code_content.code = '' %>
+  <% code_utf8 = @submission.code_content.code_utf8 %>
+  <% if code_utf8.valid_encoding? %>
+    <% code_value = code_utf8 %>
+  <% else %>
+    <% code_value = '' %>
     <% check_upload = true %>
   <% end %>
 <% end %>
@@ -26,7 +29,7 @@
   <%= f.fields_for :code_content do |t| %>
     <div class="mb-3">
       <%= t.label :code %>
-      <%= t.text_area :code, class: 'form-control code-input', rows: "12", style: 'font-family: Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace;', maxlength: @problem.code_length_limit %>
+      <%= t.text_area :code, value: code_value, class: 'form-control code-input', rows: "12", style: 'font-family: Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace;', maxlength: @problem.code_length_limit %>
     </div>
   <% end %>
 
