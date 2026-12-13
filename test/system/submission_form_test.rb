@@ -3,6 +3,7 @@ require "application_system_test_case"
 class SubmissionFormTest < ApplicationSystemTestCase
   test "canceling non-UTF-8 upload confirmation keeps the submit button enabled" do
     submission = submissions(:ac)
+    submission.update_self_with_subtask_result({})
     binary_code = "\xFF\xFE\x00".b
     submission.code_content.update!(code: binary_code)
 
