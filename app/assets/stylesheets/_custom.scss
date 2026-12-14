@@ -255,6 +255,11 @@ pre.code-block[class*="language-"] {
 .pagination {
   margin: 20px 0;
   line-height: $line-height-base;
+
+  .page-link {
+    min-width: 32px;
+    text-align: center;
+  }
 }
 
 // Main and contest navbars: Bootstrap 3 offsets, and a brand as tall as the links
