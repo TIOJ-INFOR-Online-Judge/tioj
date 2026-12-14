@@ -181,6 +181,7 @@ $table-variants: ("primary": shift-color($primary, $table-bg-scale),
 
 // Dropdowns
 
+$dropdown-bg: $input-bg;
 $dropdown-border-color: $gray-400 !default;
 $dropdown-link-color: $gray-700 !default;
 $dropdown-link-hover-color: $white;

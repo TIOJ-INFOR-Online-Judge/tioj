@@ -314,9 +314,31 @@ label {
 }
 
 // Tom Select only shrinks the padding of small controls once they have items.
-.ts-wrapper.form-select-sm .ts-control {
+.ts-wrapper.form-select-sm .ts-control,
+.ts-wrapper.form-control-sm .ts-control {
   padding-top: $input-padding-y-sm;
   padding-bottom: $input-padding-y-sm;
+}
+
+// The border is on the wrapper, so highlight it like a focused input; the inner control
+// has no visible border and must not show the browser's focus ring.
+.ts-wrapper.focus {
+  border-color: $input-focus-border-color;
+}
+
+.ts-wrapper .ts-control {
+  outline: 0;
+}
+
+// Single selects never type into the control (plain ones have no input; searchable ones search in the list).
+.ts-wrapper.single .ts-control,
+.ts-wrapper.single.input-active .ts-control {
+  cursor: pointer;
+}
+
+// Taller than Tom Select's 200px default, closer to a native select list.
+.ts-wrapper.single .ts-dropdown-content {
+  max-height: min(320px, 50vh);
 }
 
 // Restore Flat UI's inline code styling, leaving preformatted and Prism code alone.
