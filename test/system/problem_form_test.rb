@@ -44,7 +44,7 @@ class ProblemFormTest < ApplicationSystemTestCase
     visit edit_problem_path(problem)
     click_link "Judge Settings"
 
-    click_button compilers(:c99).name
+    uncheck compilers(:c99).name, allow_label_click: true
     click_button "Update Problem"
 
     assert_text "Problem was successfully updated."

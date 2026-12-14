@@ -116,19 +116,7 @@
     </div>
   </div>
 
-  <div class="mb-3">
-    <%= f.label :compilers, "Banned compilers" %>
-    <div class="d-flex flex-wrap gap-1">
-      <%= hidden_field_tag "contest[compiler_ids][]", "" %>
-      <% Compiler.order(order: :asc).all.each do |c| %>
-        <span class="button-checkbox">
-
-          <%= button_tag c.name, type: "button", class: "btn", "data-color": "danger" %>
-          <%= check_box_tag "contest[compiler_ids][]", c.id, @ban_compiler_ids.include?(c.id), hidden: true %> 
-        </span>
-      <% end %>
-    </div>
-  </div>
+  <%= render "shared/banned_compilers_field", f: f, banned_compiler_ids: @ban_compiler_ids %>
 
   <% alert_tag class: 'alert-success' do %>
     <strong>Oh Geez! </strong> <%= "Make sure tasks are set to `visible during contest`." %>
@@ -159,7 +147,3 @@
     <%= f.submit class: "btn btn-success btn-lg"%>
   </div>
 <% end %>
-
-<script>
-  buttonCheckboxSetup()
-</script>
