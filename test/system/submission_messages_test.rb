@@ -31,6 +31,8 @@ class SubmissionMessagesTest < ApplicationSystemTestCase
     visit submission_path(submission)
     assert_selector "#waiting-icon"
     assert_no_selector "#td-row-0 .indicator"
+    assert_no_selector "#td-row-0[aria-expanded]"
+    find("#td-row-0").click
 
     # Deliver the same payload the page receives from SubmissionChannel.
     page.execute_script(<<~JS, LONG_DIAGNOSTIC)
@@ -39,9 +41,18 @@ class SubmissionMessagesTest < ApplicationSystemTestCase
         message_type: "text", message: arguments[0]
       }]});
     JS
+    assert_selector "#td-row-0[aria-expanded='false']"
     assert_no_selector "#td-message-0", visible: true
+
     find("#td-row-0 .indicator").click
+    assert_selector "#td-message-collapse-0.show"
     assert_selector "#td-message-0", text: "Diagnostic on line 100"
+    assert_selector "#td-row-0[aria-expanded='true']"
+    assert_selector "#testdata-results .card-header[aria-expanded='true']"
+
+    find("#td-row-0 .indicator").click
+    assert_selector "#td-row-0[aria-expanded='false']"
+    assert_no_selector "#td-message-0", visible: true
   end
 
   test "a long judge message streamed in live scrolls inside the same box as after a reload" do

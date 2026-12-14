@@ -53,10 +53,14 @@ function updateTestdata(data) {
     $('#td-rss-' + pos).text(td['rss']);
     $('#td-score-' + pos).text(score_str(td['score']));
     $('#td-verdict-' + pos).text(verdict[td['result']]);
-    if (row_class_map[td['result']]) $('#td-row-' + pos).addClass(row_class_map[td['result']]);
+    const row = $('#td-row-' + pos);
+    if (row_class_map[td['result']]) row.addClass(row_class_map[td['result']]);
     if (td['message_type'] && td['message']) {
+      if (!row.attr('data-bs-toggle')) {
+        row.attr({ 'data-bs-toggle': 'collapse', 'aria-expanded': 'false' });
+      }
       $('#td-message-row-' + pos).removeClass('d-none');
-      $('#td-row-' + pos + ' .indicator').removeClass('d-none');
+      row.find('.indicator').removeClass('d-none');
       if (td['message_type'] == 'html') {
         $('#td-message-' + pos).html(td['message']);
       } else {

@@ -167,18 +167,15 @@
             </tr>
           </thead>
           <tbody>
-            <% Range.new(0, @submission.problem.testdata.size - 1).each do |i| %>
+            <% can_view_message = effective_admin? || current_user&.id == @submission.user_id %>
+            <% @submission.problem.testdata.size.times do |i| %>
               <% task = @_result[i] %>
-              <% tr_attr = {id: "td-row-#{i}"} %>
-              <% tr_attr[:class] = row_class_map[task.result] if task and row_class_map[task.result] %>
-              <% collapse_id = "td-message-row-#{i}" %>
-              <% tr_attr.merge!({data: {'bs-toggle': "collapse"}, href: "##{collapse_id}"}) %>
-              <% if tr_attr[:class] %>
-                <% tr_attr[:class] += " card-header" %>
-              <% else %>
-                <% tr_attr[:class] = "card-header" %>
-              <% end %>
-              <%= tag.tr(**tr_attr) do %>
+              <% has_message = can_view_message && task&.message_type.present? %>
+              <% collapse_id = "td-message-collapse-#{i}" %>
+              <%= tag.tr id: "td-row-#{i}",
+                         class: (row_class_map[task.result] if task),
+                         data: { bs_toggle: ("collapse" if has_message), bs_target: "##{collapse_id}" },
+                         aria: { expanded: ("false" if has_message) } do %>
                 <td><%= i %></td>
                 <td>
                   <% if @invtdlist[i] %>
@@ -205,21 +202,25 @@
                   <td id="td-score-<%= i %>"></td>
                 <% end %>
                 <td>
-                  <%= collapse_indicator_glyph(hidden: !(task&.message_type and (effective_admin? or current_user&.id == @submission.user_id))) %>
+                  <%= collapse_indicator_glyph(hidden: !has_message) %>
                 </td>
-              <% end %> <%# tr %>
-              <tr id="<%= collapse_id %>" class="collapse collapse-no-anim<% unless task&.message_type and (effective_admin? or current_user&.id == @submission.user_id) %> d-none <% end %>">
-                <td id="td-message-<%= i %>" colspan="<%= @has_vss ? 8 : 7 %>">
-                  <% if task&.message_type and (effective_admin? or current_user&.id == @submission.user_id) %>
-                    <% if task.message_type == "html" %>
-                      <%= raw task.message %>
-                    <% else %>
-                      <pre class="overflow-auto m-0" style="max-height: 340px;"><code><%= task.message %></code></pre>
-                    <% end %>
-                  <% end %>
+              <% end %>
+              <%= tag.tr id: "td-message-row-#{i}", class: ("d-none" unless has_message) do %>
+                <td colspan="<%= @has_vss ? 8 : 7 %>" class="p-0 border-0">
+                  <div id="<%= collapse_id %>" class="collapse">
+                    <div id="td-message-<%= i %>" class="py-1 px-2 border-top">
+                      <% if has_message %>
+                        <% if task.message_type == "html" %>
+                          <%= raw task.message %>
+                        <% else %>
+                          <pre class="overflow-auto m-0" style="max-height: 340px;"><code><%= task.message %></code></pre>
+                        <% end %>
+                      <% end %>
+                    </div>
+                  </div>
                 </td>
-              </tr>
-            <% end %> <%# Range.new %>
+              <% end %>
+            <% end %>
           </tbody>
         </table>
       </div>
