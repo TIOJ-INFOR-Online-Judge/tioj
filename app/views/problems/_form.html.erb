@@ -178,9 +178,9 @@
           </div>
         </div>
 
-        <div class="mb-3">
+        <div class="form-check mb-3">
           <%= f.check_box :_problem_prog_enabled, class: 'form-check-input', checked: !@problem.problem_prog_stage_list.empty? %>
-          <%= f.label :_problem_prog_enabled, help_collapse_toggle('Enable Problem Program', 'problemProgDescription') %>
+          <%= f.label :_problem_prog_enabled, help_collapse_toggle('Enable Problem Program', 'problemProgDescription'), class: 'form-check-label' %>
         </div>
         <div class="collapse" id="problemProgDescription">
             <div class="card bg-white mb-3">
@@ -229,20 +229,20 @@
         </div>
         <div class="visibility-specjudge visibility-specjudge-old visibility-specjudge-new visibility-specjudge-polygon visibility-specjudge-kattis">
           <div class="d-flex flex-column gap-2 mb-3">
-            <div>
+            <div class="form-check">
               <%= f.check_box :judge_between_stages, class: 'form-check-input' %>
               <%= f.label :judge_between_stages, class: 'form-check-label' do %>
                 Invoke special judge between stages (only applicable if number of stages &gt; 1)
               <% end %>
             </div>
 
-            <div>
+            <div class="form-check">
               <%= f.check_box :judge_abnormally_terminated, class: 'form-check-input' %>
               <%= f.label :judge_abnormally_terminated, class: 'form-check-label' do %>
                 Invoke special judge even if the user program didn't terminate normally (e.g. <span class="text-tle">TLE</span>, <span class="text-sig">SIG</span>)
               <% end %>
             </div>
-            <div>
+            <div class="form-check">
               <%= f.check_box :judge_re_as_wa, class: 'form-check-input' %>
               <%= f.label :judge_re_as_wa, class: 'form-check-label' do %>
                 Treat special judge abnormally terminating as <span class="text-wa">WA</span> (instead of JRE)
@@ -291,21 +291,21 @@
         </div>
 
         <div class="d-flex flex-column gap-2 mb-3">
-          <div>
+          <div class="form-check">
             <%= f.check_box :ranklist_display_score, class: 'form-check-input' %>
             <%= f.label :ranklist_display_score, class: 'form-check-label' do %>
               Display score in ranklist
             <% end %>
           </div>
-          <div>
+          <div class="form-check">
             <%= f.check_box :skip_group, class: 'form-check-input' %>
             <%= f.label :skip_group, class: 'form-check-label' do %>
               Skip the remaining testdata in the task if any of the testdata got non-AC
             <% end %>
           </div>
-          <div>
+          <div class="form-check">
             <%= f.check_box :strict_mode, class: 'form-check-input' %>
-            <%= f.label :strict_mode, help_collapse_toggle("Use strict mode", "strictModeDescription") %>
+            <%= f.label :strict_mode, help_collapse_toggle("Use strict mode", "strictModeDescription"), class: 'form-check-label' %>
           </div>
           <div class="collapse" id="strictModeDescription">
             <div class="card bg-white mb-3">

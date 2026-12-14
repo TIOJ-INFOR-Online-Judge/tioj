@@ -21,7 +21,7 @@
         <%= form_with url: register_update_contest_path(@contest), local: true do |f| %>
           <div><%= f.label :team_id, 'Register as team' %></div>
           <%= f.collection_select :team_id, @teams, :id, :select_display_str, {}, { class: 'form-select' } %>
-          <%= f.submit 'Register', class: 'btn btn-success btn-sm' %>
+          <%= f.submit 'Register', class: 'btn btn-success btn-xs' %>
         <% end %>
       </div>
 
@@ -29,7 +29,7 @@
         <%= form_with url: register_update_contest_path(@contest), local: true do |f| %>
           <div>Register as individual</div>
           <div>
-            <%= f.submit 'Register', class: 'btn btn-success btn-sm' %>
+            <%= f.submit 'Register', class: 'btn btn-success btn-xs' %>
           </div>
         <% end %>
       </div>
@@ -48,7 +48,7 @@
       <div class="mb-3">
         <%= contest_register_status(@registration&.approved, true) %>
         <%= f.hidden_field :cancel, value: 1 %>
-        <%= f.submit 'Unregister', class: 'btn btn-danger btn-sm' %>
+        <%= f.submit 'Unregister', class: 'btn btn-danger btn-xs' %>
       </div>
     <% end %>
   </div>
@@ -66,7 +66,7 @@
       <%= f.hidden_field :cancel, value: 1 %>
       <%= f.hidden_field :team_id, value: @registration.team.id, id: nil %>
       <%= contest_register_status(@registration&.approved, true) %>
-      <%= f.submit 'Unregister', class: 'btn btn-danger btn-sm' %>
+      <%= f.submit 'Unregister', class: 'btn btn-danger btn-xs' %>
     <% end %>
   </div>
 
@@ -107,4 +107,4 @@
 <% end %>
 
 
-<%= link_to 'Back to Contest', @contest, class: 'btn btn-secondary btn-sm' %>
+<%= link_to 'Back to Contest', @contest, class: 'btn btn-secondary btn-xs' %>

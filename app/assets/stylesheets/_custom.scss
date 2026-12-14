@@ -160,6 +160,7 @@
 
 .contest-registration-status-icon {
   font-size: 1.2em;
+  line-height: 1;
 }
 
 // bi-x-lg is much larger than the other status glyphs; enlarge bi-x to match them instead.
@@ -209,8 +210,8 @@ pre.code-block[class*="language-"] {
 
 @include table-variant("white", $white);
 
-// Keep Bootstrap 5 compact tables at the Bootstrap 3 condensed row height.
-.table-sm {
+// Bootstrap 3 table cell line height.
+.table {
   line-height: 1.42857143;
 }
 
@@ -245,6 +246,18 @@ pre.code-block[class*="language-"] {
 // Preserve the homepage well backgrounds.
 .well-lg {
   background-color: #f5f5f5;
+}
+
+// Flat UI form and checkbox labels.
+label {
+  font-size: 15px;
+  line-height: 2.4;
+}
+
+.form-check,
+.form-check-label {
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 // Center checkboxes on the first line of their label, whatever its line height.
@@ -298,6 +311,12 @@ pre.code-block[class*="language-"] {
   .ts-dropdown {
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
   }
+}
+
+// Tom Select only shrinks the padding of small controls once they have items.
+.ts-wrapper.form-select-sm .ts-control {
+  padding-top: $input-padding-y-sm;
+  padding-bottom: $input-padding-y-sm;
 }
 
 // Restore Flat UI's inline code styling, leaving preformatted and Prism code alone.

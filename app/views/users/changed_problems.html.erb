@@ -28,13 +28,13 @@ The problem will be removed from this list once you solved it again.
               <%= link_to problem.name, problem_path(problem.id) %>
               <div class="d-flex flex-wrap gap-1 ms-auto">
                 <% problem.tags.each do |tag| %>
-                  <%= link_to tag, problems_tag_path(tag.name), class: 'btn btn-sm btn-secondary' %>
+                  <%= link_to tag, problems_tag_path(tag.name), class: 'btn btn-xs btn-secondary' %>
                 <% end %>
               </div>
             </div>
           </td>
           <td>
-            <%= link_to 'View changed submissions', changed_submissions_user_path(@user, problem_id: problem.id), class: 'btn btn-success btn-sm text-nowrap' %>
+            <%= link_to 'View changed submissions', changed_submissions_user_path(@user, problem_id: problem.id), class: 'btn btn-success btn-xs text-nowrap' %>
           </td>
         </tr>
       <% end %>

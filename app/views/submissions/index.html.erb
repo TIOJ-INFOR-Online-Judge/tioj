@@ -27,7 +27,7 @@
 
 <% if @problem %>
   <% submit_link = contest_adaptive_polymorphic_path([@problem, :submission], action: :new) %>
-  <%= link_to 'Submit to Problem', submit_link, class: "btn btn-success btn-sm" %>
+  <%= link_to 'Submit to Problem', submit_link, class: "btn btn-success btn-xs" %>
 <% else %>
   <div class="row align-items-center gap-1 mb-3 mb-lg-1">
     <div class="col-lg-auto">
@@ -39,7 +39,7 @@
     </div>
 
     <div class="col-lg-auto">
-      <a href="#" id="quick_submit" class="btn btn-success btn-sm">Submit</a>
+      <a href="#" id="quick_submit" class="btn btn-success btn-xs">Submit</a>
     </div>
   </div>
 <% end %>
@@ -79,7 +79,7 @@
   </div>
 
   <div class="col-lg-auto">
-    <button type="submit" id="quick_filter" class="btn btn-dark btn-sm">Filter</button>
+    <button type="submit" id="quick_filter" class="btn btn-dark btn-xs">Filter</button>
   </div>
 </form>
 
@@ -136,7 +136,7 @@
         <% if effective_admin? %>
           <td>
             <%= form_with url: rejudge_submission_path(submission) do |f| %>
-              <%= f.submit 'Rejudge', class: 'btn btn-sm btn-primary' %>
+              <%= f.submit 'Rejudge', class: 'btn btn-xs btn-primary' %>
             <% end %>
           </td>
         <% end %>

@@ -22,14 +22,14 @@
 
     <% if effective_admin? or @team.users.include?(current_user) %>
       <div class="copy-group mb-1">
-        <button class="btn btn-success btn-sm copy-group-btn">Copy invitation link</button>
+        <button class="btn btn-success btn-xs copy-group-btn">Copy invitation link</button>
         <span class="d-none copy-group-code"><%= invite_team_url(@team, token: @team.token) %></span>
-        <%= link_to 'Edit', edit_team_path(@team), class: 'btn btn-info btn-sm' %>
-        <%= link_to 'Destroy', @team, method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-danger btn-sm' %>
+        <%= link_to 'Edit', edit_team_path(@team), class: 'btn btn-info btn-xs' %>
+        <%= link_to 'Destroy', @team, method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-danger btn-xs' %>
       </div>
     <% end %>
     <div>
-      <%= link_to 'Back to teams List', teams_path, class: 'btn btn-secondary btn-sm' %>
+      <%= link_to 'Back to teams List', teams_path, class: 'btn btn-secondary btn-xs' %>
     </div>
   </div>
 
@@ -44,7 +44,7 @@
             <%= f.text_field :username, class: 'form-control form-control-sm' %>
           </div>
           <div class="col-md-auto">
-            <%= f.submit 'Submit', class: 'btn btn-success btn-sm' %>
+            <%= f.submit 'Submit', class: 'btn btn-success btn-xs' %>
           </div>
         </div>
       <% end %>
@@ -72,7 +72,7 @@
             <% if effective_admin? or @team.users.include?(current_user) %>
               <td>
                 <% if @team.users.count > 1 %>
-                  <%= link_to "Remove", remove_user_team_path(@team, user_id: user.id), method: :delete, data: { confirm: "Are you sure you want to remove this user from the team?" }, class: "btn btn-danger btn-sm" %>
+                  <%= link_to "Remove", remove_user_team_path(@team, user_id: user.id), method: :delete, data: { confirm: "Are you sure you want to remove this user from the team?" }, class: "btn btn-danger btn-xs" %>
                 <% end %>
               </td>
             <% end %>

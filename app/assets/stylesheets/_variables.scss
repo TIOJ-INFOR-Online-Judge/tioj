@@ -116,13 +116,35 @@ $focus-ring-box-shadow: none;
 $focus-ring-width: 0;
 $enable-shadows: false;
 
+// Buttons
+
+// Flat UI button sizes, with 1px less padding to make room for the Bootstrap 5 border.
+$btn-font-size: 15px;
+$btn-line-height: 1.4;
+$btn-padding-y: 9px;
+$btn-padding-x: 14px;
+$btn-font-size-sm: 13px;
+$btn-padding-y-sm: 8px;
+$btn-padding-x-sm: 12px;
+$btn-font-size-lg: 17px;
+$btn-padding-y-lg: 10px;
+$btn-padding-x-lg: 18px;
+
 // Form
 
 $input-bg: #fff;
 $input-border-width: 2px;
 $input-focus-border-color: $primary;
+$input-font-size: 15px;
+$input-line-height: 1.467;
+$input-padding-y: 8px;
+$input-padding-x: 12px;
+$input-font-size-sm: 13px;
+$input-padding-y-sm: 6px;
+$input-padding-x-sm: 10px;
 
-$form-check-input-width: 1.25em;
+$form-check-input-width: 20px;
+$form-check-padding-start: 32px;
 $form-check-input-bg: $gray-500;
 
 // Links
