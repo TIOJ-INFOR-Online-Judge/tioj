@@ -139,18 +139,7 @@
 
       <div class="tab-pane fade" id="judge-settings-tab">
 
-        <div class="mb-3">
-          <%= f.label :compilers, "Banned compilers" %>
-          <%= hidden_field_tag "problem[compiler_ids][]", "" %>
-          <div class="d-flex flex-wrap gap-1">
-            <% Compiler.order(order: :asc).all.each do |c| %>
-              <span class="button-checkbox">
-                <%= button_tag c.name, type: "button", class: "btn", "data-color": "danger" %>
-                <%= check_box_tag "problem[compiler_ids][]", c.id, @ban_compiler_ids.include?(c.id), hidden: true %>
-              </span>
-            <% end %>
-          </div>
-        </div>
+        <%= render "shared/banned_compilers_field", f: f, banned_compiler_ids: @ban_compiler_ids %>
 
         <div class="row">
           <div class="col-md-4 mb-3">

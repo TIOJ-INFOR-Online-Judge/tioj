@@ -26,10 +26,8 @@ import './globals/users';
 // helpers
 import './helpers/ajax_upload';
 import { copyButtonSetup } from './helpers/copy_button_setup';
-import { buttonCheckboxSetup } from './helpers/button_checkbox_setup';
 import { renderUploadProgress, ajaxUploadFunc } from './helpers/ajax_upload';
 window.copyButtonSetup = copyButtonSetup;
-window.buttonCheckboxSetup = buttonCheckboxSetup;
 window.renderUploadProgress = renderUploadProgress;
 window.ajaxUploadFunc = ajaxUploadFunc;
 
