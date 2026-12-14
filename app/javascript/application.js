@@ -20,7 +20,6 @@ import './vendor/pager-custom-controls';
 
 // globals
 import './globals/problems';
-import './globals/submissions';
 import './globals/users';
 
 // helpers
