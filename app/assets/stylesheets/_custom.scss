@@ -241,3 +241,20 @@ pre.code-block[class*="language-"] {
     font-family: inherit;
   }
 }
+
+[data-bs-toggle="collapse"] {
+  cursor: pointer;
+
+  .indicator {
+    display: inline-block;
+    transition: transform 0.15s ease;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  &[aria-expanded="true"] .indicator {
+    transform: scaleY(-1);
+  }
+}
