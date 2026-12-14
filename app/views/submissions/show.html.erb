@@ -94,9 +94,9 @@
 
 <% unless no_task_verdicts.include? @submission.result %>
   <div id="subtask-results" class="submission-results card mb-4 overflow-hidden bg-light">
-    <h5 class="card-header" data-bs-toggle="collapse" href="#collapseSubtask">
+    <h5 class="card-header d-flex justify-content-between align-items-center" data-bs-toggle="collapse" data-bs-target="#collapseSubtask" aria-expanded="true">
       Subtask Results
-      <%= indicator_chevron_up_float_glyph %>
+      <%= collapse_indicator_glyph %>
     </h5>
     <div class="collapse show" id="collapseSubtask">
       <table class="table table-white table-sm align-middle mb-0">
@@ -145,9 +145,9 @@
   </div>
 
   <div id="testdata-results" class="submission-results card mb-4 overflow-hidden bg-light">
-    <h5 class="card-header" data-bs-toggle="collapse" href="#collapseTestdata">
+    <h5 class="card-header d-flex justify-content-between align-items-center" data-bs-toggle="collapse" data-bs-target="#collapseTestdata" aria-expanded="true">
       Testdata Results
-      <%= indicator_chevron_up_float_glyph %>
+      <%= collapse_indicator_glyph %>
     </h5>
     <% if @show_detail %>
       <div class="collapse show table-responsive" id="collapseTestdata">
@@ -205,7 +205,7 @@
                   <td id="td-score-<%= i %>"></td>
                 <% end %>
                 <td>
-                  <%= indicator_chevron_down_glyph(hidden: !(task&.message_type and (effective_admin? or current_user&.id == @submission.user_id))) %>
+                  <%= collapse_indicator_glyph(hidden: !(task&.message_type and (effective_admin? or current_user&.id == @submission.user_id))) %>
                 </td>
               <% end %> <%# tr %>
               <tr id="<%= collapse_id %>" class="collapse collapse-no-anim<% unless task&.message_type and (effective_admin? or current_user&.id == @submission.user_id) %> d-none <% end %>">
