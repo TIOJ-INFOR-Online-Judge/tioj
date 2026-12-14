@@ -2,7 +2,7 @@
 // Colors
 //
 
-$white:    #fff !default;
+$white: #fff !default;
 $gray-100: #f8f9fa !default;
 $gray-200: #ecf0f1 !default;
 $gray-300: #dee2e6 !default;
@@ -12,27 +12,27 @@ $gray-600: #95a5a6 !default;
 $gray-700: #7b8a8b !default;
 $gray-800: #343a40 !default;
 $gray-900: #212529 !default;
-$black:    #000 !default;
+$black: #000 !default;
 
-$blue:    #2c3e50 !default;
-$indigo:  #6610f2 !default;
-$purple:  #6f42c1 !default;
-$pink:    #e83e8c !default;
-$red:     #e74c3c !default;
-$orange:  #fd7e14 !default;
-$yellow:  #f1c40f !default;
-$green:   #2ecc71 !default;
-$teal:    #1abc9c !default;
-$cyan:    #3498db !default;
+$blue: #2c3e50 !default;
+$indigo: #6610f2 !default;
+$purple: #6f42c1 !default;
+$pink: #e83e8c !default;
+$red: #e74c3c !default;
+$orange: #fd7e14 !default;
+$yellow: #f1c40f !default;
+$green: #2ecc71 !default;
+$teal: #1abc9c !default;
+$cyan: #3498db !default;
 
-$primary:       $teal !default;
-$secondary:     $gray-500 !default;
-$success:       $green !default;
-$info:          $cyan !default;
-$warning:       $yellow !default;
-$danger:        $red !default;
-$light:         $gray-100 !default;
-$dark:          $gray-800 !default;
+$primary: $teal !default;
+$secondary: $gray-500 !default;
+$success: $green !default;
+$info: $cyan !default;
+$warning: $yellow !default;
+$danger: $red !default;
+$light: $gray-100 !default;
+$dark: $gray-800 !default;
 
 // Bootstrap 3 state tints, shared by Bootstrap components and verdicts.
 $success-text-emphasis: #3c763d;
@@ -48,59 +48,64 @@ $warning-text-emphasis: #8a6d3b;
 $warning-bg-subtle: #fcf8e3;
 $warning-border-subtle: #faebcc;
 
-$min-contrast-ratio:   1.65 !default;
+$min-contrast-ratio: 1.65 !default;
 
 $body-bg: #E6EBF0;
+$body-color: #34495e;
+// Keep auto-contrast dark text (e.g. contextual table rows) in the body color instead of black.
+$color-contrast-dark: $body-color;
 
 // Fonts
 
 // stylelint-disable-next-line value-keyword-case
-$font-family-sans-serif:      Lato, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol" !default;
+$font-family-sans-serif: Lato, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol" !default;
 // $font-size-base: 1.125rem;
 $headings-font-weight: 700;
 
 // Navbar
 
 // Match the previous 53px desktop navbar with 40px navigation links.
-$navbar-padding-y:                 .40625rem;
-$navbar-nav-link-padding-x:        .875rem;
-$navbar-dark-color:                $white;
-$navbar-dark-hover-color:          $primary;
-$navbar-dark-active-color:         $primary;
-$navbar-dark-brand-color:          $white;
-$navbar-dark-brand-hover-color:    $primary;
+$navbar-padding-y: .40625rem;
+$navbar-nav-link-padding-x: .875rem;
+$navbar-dark-color: $white;
+$navbar-dark-hover-color: $primary;
+$navbar-dark-active-color: $primary;
+$navbar-dark-brand-color: $white;
+$navbar-dark-brand-hover-color: $primary;
 
 // Keep panel-like cards visually close to the previous Bootstrap 3 theme.
-$card-border-color:                #ddd;
-$card-border-radius:               4px;
-$card-spacer-y:                    15px;
-$card-spacer-x:                    15px;
-$card-cap-padding-y:               10px;
-$card-cap-padding-x:               15px;
-$card-cap-bg:                      #f5f5f5;
-$toast-box-shadow:                  none;
+$card-border-color: #ddd;
+$card-border-radius: 4px;
+$card-spacer-y: 15px;
+$card-spacer-x: 15px;
+$card-cap-padding-y: 10px;
+$card-cap-padding-x: 15px;
+$card-cap-bg: #f5f5f5;
+$toast-box-shadow: none;
 
-// Pagination
+// Pagination: a light tint of the primary color, with separators between pages.
 
-$pagination-color:                 $white !default;
-$pagination-bg:                    $success !default;
-$pagination-border-width:          0 !default;
-$pagination-border-color:          transparent !default;
-$pagination-hover-color:           $white !default;
-$pagination-hover-bg:              darken($pagination-bg, 5%) !default;
-$pagination-hover-border-color:    transparent !default;
-$pagination-active-bg:             darken($pagination-bg, 10%) !default;
-$pagination-active-border-color:   transparent !default;
-$pagination-disabled-color:        $gray-200 !default;
-$pagination-disabled-bg:           lighten($pagination-bg, 25%) !default;
-$pagination-disabled-border-color: transparent !default;
-$pagination-focus-color:           $pagination-color !default;
-$pagination-focus-bg:              $pagination-active-bg !default;
+$pagination-padding-y: .25rem;
+$pagination-padding-x: .625rem;
+$pagination-font-size: .875rem;
+$pagination-color: shade-color($primary, 50%);
+$pagination-bg: tint-color($primary, 88%);
+$pagination-border-color: tint-color($primary, 65%);
+$pagination-hover-color: $pagination-color;
+$pagination-hover-bg: tint-color($primary, 70%);
+$pagination-hover-border-color: $pagination-border-color;
+$pagination-focus-color: $pagination-color;
+$pagination-focus-bg: $pagination-hover-bg;
+$pagination-active-bg: $primary;
+$pagination-active-border-color: $primary;
+$pagination-disabled-color: tint-color($primary, 45%);
+$pagination-disabled-bg: $pagination-bg;
+$pagination-disabled-border-color: $pagination-border-color;
 
 // Close
 
-$btn-close-color:         $gray-700 !default;
-$btn-close-opacity:       .4 !default;
+$btn-close-color: $gray-700 !default;
+$btn-close-opacity: .4 !default;
 $btn-close-hover-opacity: 1 !default;
 
 // focus ring (btn, input)
@@ -125,9 +130,14 @@ $link-color: shift-color($primary, 20%);
 
 // Tables
 
-$table-striped-bg: #f8f8f8;
+$table-color: $body-color;
+$table-cell-vertical-align: middle;
+// Full-page tables share the homepage card table colors.
+$table-bg: #f5f5f5;
+$table-striped-bg: #f9f9f9;
 $table-cell-padding-y-sm: .3125rem;
-$table-hover-bg: #f5f5f5;
+$table-cell-padding-x-sm: .5rem;
+$table-hover-bg: #ebebeb;
 $table-striped-bg-factor: .02;
 $table-hover-bg-factor: .03;
 $table-border-color: #ddd;
@@ -135,23 +145,22 @@ $table-border-width: 1px;
 
 // Preserve Bootstrap's other variants while using the legacy state backgrounds.
 $table-bg-scale: -80% !default;
-$table-variants: (
-  "primary": shift-color($primary, $table-bg-scale),
-  "secondary": shift-color($secondary, $table-bg-scale),
-  "success": $success-bg-subtle,
-  "info": $info-bg-subtle,
-  "warning": $warning-bg-subtle,
-  "danger": $danger-bg-subtle,
-  "light": $light,
-  "dark": $dark,
-);
+$table-variants: ("primary": shift-color($primary, $table-bg-scale),
+    "secondary": shift-color($secondary, $table-bg-scale),
+    "success": $success-bg-subtle,
+    "info": $info-bg-subtle,
+    "warning": $warning-bg-subtle,
+    "danger": $danger-bg-subtle,
+    "light": $light,
+    "dark": $dark,
+  );
 
 // Dropdowns
 
-$dropdown-border-color:             $gray-400 !default;
-$dropdown-link-color:               $gray-700 !default;
-$dropdown-link-hover-color:         $white;
-$dropdown-link-hover-bg:            $primary;
+$dropdown-border-color: $gray-400 !default;
+$dropdown-link-color: $gray-700 !default;
+$dropdown-link-hover-color: $white;
+$dropdown-link-hover-bg: $primary;
 
 // tom-select
 

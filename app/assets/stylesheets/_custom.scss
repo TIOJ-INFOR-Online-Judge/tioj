@@ -2,7 +2,6 @@
   padding-left: 40px;
   padding-right: 40px;
   padding-bottom: 40px;
-  color: #34495e;
   font-size: 18px;
   line-height: 31px;
 
@@ -16,18 +15,35 @@
     line-height: 1.1;
   }
 
-  h1 { font-size: 61px; }
-  h2 { font-size: 53px; }
-  h3 { font-size: 40px; }
-  h4 { font-size: 29px; }
-  h5 { font-size: 28px; }
-  h6 { font-size: 24px; font-weight: 400; }
+  h1 {
+    font-size: 61px;
+  }
+  h2 {
+    font-size: 53px;
+  }
+  h3 {
+    font-size: 40px;
+  }
+  h4 {
+    font-size: 29px;
+  }
+  h5 {
+    font-size: 28px;
+  }
+  h6 {
+    font-size: 24px;
+    font-weight: 400;
+  }
 
-  h1, h2, h3 { margin: 30px 0 15px; }
-  h4, h5, h6 { margin: 15px 0; }
+  h1, h2, h3 {
+    margin: 30px 0 15px;
+  }
+  h4, h5, h6 {
+    margin: 15px 0;
+  }
 
   .card > .card-header {
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 700;
     line-height: 1.1;
     margin: 0;
@@ -119,18 +135,36 @@
     font-size: 38px;
   }
 
-  &.bi-dash::before {
-    transform: scaleY(2);
-  }
-
   // Scale the glyph without changing the shared status icon box.
-  &.bi-hand-thumbs-down::before {
+  &.bi-hand-thumbs-down-fill::before {
     transform: scale(.78);
   }
 }
 
+// A status icon alone in a table cell: make it a block so the cell centers it exactly.
+.table td > .problem-status-icon {
+  display: flex;
+}
+
+// An avatar alone in a table cell: `middle` aligns it to the text baseline, slightly below the line's center.
+.table td > img:only-child,
+.table td > a:only-child > img:only-child {
+  vertical-align: top;
+}
+
+// Approximate the heavier Glyphicons strokes with a text outline.
+.contest-registration-status-icon::before,
+.problem-status-icon::before {
+  -webkit-text-stroke: .08em currentColor;
+}
+
 .contest-registration-status-icon {
-  font-size: 22px;
+  font-size: 1.2em;
+}
+
+// bi-x-lg is much larger than the other status glyphs; enlarge bi-x to match them instead.
+.contest-registration-status-icon.bi-x::before {
+  transform: scale(1.25);
 }
 
 /* pill-like element in submission subtask */
@@ -187,14 +221,61 @@ pre.code-block[class*="language-"] {
   border-top-width: 1px;
 }
 
-// Preserve the homepage well backgrounds and lighter striped rows.
+// Bootstrap 3 header rows: no row background, 2px bottom border.
+.table > thead {
+  --bs-table-bg: transparent;
+
+  > * > * {
+    border-bottom-width: 2px;
+  }
+}
+
+// Keep contextual rows on the same border color as normal rows.
+@each $variant in white, primary, secondary, success, info, warning, danger, light, dark {
+  .table-#{$variant} {
+    --bs-table-border-color: #{$table-border-color};
+  }
+}
+
+// Light tables (cards, homepage) hover like regular tables.
+.table-light {
+  --bs-table-hover-bg: #{$table-hover-bg};
+}
+
+// Preserve the homepage well backgrounds.
 .well-lg {
   background-color: #f5f5f5;
+}
 
-  .table {
-    --bs-table-bg: transparent;
-    --bs-table-striped-bg: #f9f9f9;
-    --bs-table-hover-bg: #f5f5f5;
+// Center checkboxes on the first line of their label, whatever its line height.
+.form-check-input {
+  margin-top: calc((1lh - #{$form-check-input-width}) / 2);
+}
+
+.pagination {
+  margin: 20px 0;
+  line-height: $line-height-base;
+}
+
+// Main and contest navbars: Bootstrap 3 offsets, and a brand as tall as the links
+// so the bar keeps its height whether or not the links wrap below the brand.
+.site-navbar {
+  margin-bottom: 30px;
+
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    min-height: $nav-link-height;
+  }
+
+  @include media-breakpoint-up(md) {
+    .navbar > .container-fluid {
+      --bs-gutter-x: 30px;
+    }
+
+    .nav-brand {
+      padding: 0 5px 0 15px;
+    }
   }
 }
 
