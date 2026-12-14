@@ -83,23 +83,25 @@ $card-cap-padding-x: 15px;
 $card-cap-bg: #f5f5f5;
 $toast-box-shadow: none;
 
-// Pagination: a light tint of the primary color, with separators between pages.
+// Pagination
 
 $pagination-padding-y: .25rem;
-$pagination-padding-x: .625rem;
+$pagination-padding-x: .5rem;
 $pagination-font-size: .875rem;
-$pagination-color: shade-color($primary, 50%);
-$pagination-bg: tint-color($primary, 88%);
-$pagination-border-color: tint-color($primary, 65%);
-$pagination-hover-color: $pagination-color;
-$pagination-hover-bg: tint-color($primary, 70%);
+$pagination-margin-start: 4px;
+$pagination-border-radius: 4px;
+$pagination-color: $body-color;
+$pagination-bg: $white;
+$pagination-border-color: #d6dbdf;
+$pagination-hover-color: $body-color;
+$pagination-hover-bg: $gray-200;
 $pagination-hover-border-color: $pagination-border-color;
-$pagination-focus-color: $pagination-color;
-$pagination-focus-bg: $pagination-hover-bg;
+$pagination-focus-color: $body-color;
+$pagination-focus-bg: $gray-200;
 $pagination-active-bg: $primary;
-$pagination-active-border-color: $primary;
-$pagination-disabled-color: tint-color($primary, 45%);
-$pagination-disabled-bg: $pagination-bg;
+$pagination-active-border-color: shade-color($pagination-border-color, 20%);
+$pagination-disabled-color: $gray-500;
+$pagination-disabled-bg: $white;
 $pagination-disabled-border-color: $pagination-border-color;
 
 // Close
