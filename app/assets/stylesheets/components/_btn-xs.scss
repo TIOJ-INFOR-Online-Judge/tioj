@@ -1,10 +1,7 @@
-$btn-padding-x-xs: $btn-padding-x * .75;
-$btn-padding-y-xs: $btn-padding-y * .75;
-$btn-font-size-xs: $btn-font-size * .75;
-
+// Bootstrap 3 / Flat UI extra-small buttons (25px tall including the 1px border).
 .btn-xs {
-  padding:       $btn-padding-y-xs $btn-padding-x-xs;
-  font-size:     $btn-font-size-xs;
-  line-height:   0.875;
-  border-radius: .25rem;
+  padding: 5px 8px;
+  font-size: 12px;
+  line-height: 1.083;
+  border-radius: 3px;
 }

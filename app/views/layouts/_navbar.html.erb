@@ -1,0 +1,25 @@
+<div class="site-navbar" style="background-color:<%= color %>">
+  <nav class="navbar navbar-dark navbar-expand-md fw-bold">
+    <div class="container-fluid d-flex flex-wrap row-gap-3 row-gap-md-0">
+      <%= link_to image_tag(banner, alt: alt, skip_pipeline: true), brand_path, class: "nav-brand" %>
+
+      <button class="navbar-toggler border-0 rounded-0 py-2 px-2 px-sm-3" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarSupportedContent">
+        <ul class="navbar-nav d-flex flex-wrap">
+          <%= yield %>
+          <% if current_user %>
+            <li class="nav-item"><%= link_to "Sign out", destroy_user_session_path, method: :delete, class: "nav-link" %></li>
+          <% else %>
+            <li class="nav-item"><%= link_to "Sign in", new_session_path(:user), class: "nav-link" %></li>
+            <% unless Rails.configuration.x.settings.dig(:disable_registration) %>
+              <li class="nav-item"><%= link_to "Sign up", new_registration_path(:user), class: "nav-link" %></li>
+            <% end %>
+          <% end %>
+        </ul>
+      </div><%# /.navbar-collapse %>
+    </div>
+  </nav><%# /navbar %>
+</div>

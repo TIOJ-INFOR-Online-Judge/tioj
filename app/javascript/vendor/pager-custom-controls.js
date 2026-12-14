@@ -26,6 +26,7 @@ $.tablesorter.customPagerControls = function(settings) {
 		pager          : '.pager',
 		pageSize       : '.left a',
 		currentPage    : '.right a',
+		next           : '.next',                  // page items are inserted before this element
 		ends           : 2,                        // number of pages to show of either end
 		aroundCurrent  : 1,                        // number of pages surrounding the current page
 		link           : '<a href="#">{page}</a>', // page element; use {page} to include the page number
@@ -38,7 +39,7 @@ $.tablesorter.customPagerControls = function(settings) {
 	options = $.extend({}, defaults, settings),
 	$table = $(options.table),
 	$pager = $(options.pager),
-	focusOnPager = false;
+	focusOnPager = false; // the pager to refocus (one of several), or false
 
 	$table
 		.on('filterStart', function() {
@@ -90,10 +91,13 @@ $.tablesorter.customPagerControls = function(settings) {
 					});
 				}
 			}
-			$pager.find('.pagecount').html(pages.html());
+			// render page items between the prev and next controls
+			$pager.find('.pagecount-item').remove();
+			$pager.find(options.next).before(pages.children().addClass('pagecount-item'));
 			if (focusOnPager) {
 				// don't focus on pager when using filter - fixes #1296
-				$pager.find('.' + options.currentClass).focus();
+				focusOnPager.find('.' + options.currentClass).find('a').addBack('a').focus();
+				focusOnPager = false;
 			}
 		});
 
@@ -110,8 +114,8 @@ $.tablesorter.customPagerControls = function(settings) {
 		})
 		.end()
 		.on('click', options.currentPage, function() {
-			focusOnPager = true;
 			var $el = $(this);
+			focusOnPager = $el.closest($pager);
 			$el
 				.addClass(options.currentClass)
 				.siblings()
@@ -132,7 +136,7 @@ $.tablesorter.customPagerControls = function(settings) {
 			// only allow keyboard use if element inside of pager is focused
 			if ($(document.activeElement).closest(options.pager).is($pager)) {
 				events.preventDefault();
-				focusOnPager = true;
+				focusOnPager = $(document.activeElement).closest($pager);
 				var key = events.which,
 					max = $table[0].config.totalRows,
 					$el = $pager.find(options.currentPage).filter('.' + options.currentClass),
