@@ -133,7 +133,7 @@ module ContestsHelper
   def contest_registration_page_button(contest, status, standalone)
     if contest.can_register?
       btn_class = "btn "
-      btn_class += standalone ? 'btn-lg' : 'btn-sm'
+      btn_class += standalone ? 'btn-lg' : 'btn-xs'
 
       if contest.allow_team_register? then
         if status.nil?
@@ -198,6 +198,6 @@ module ContestsHelper
     color = is_running ? 'btn-danger' : 'btn-primary'
 
     dest = contest.default_single_contest && !current_user&.admin? ? single_contest_path(contest) : contest
-    link_to(text, dest, class: 'btn btn-sm ' + color, target: '_blank')
+    link_to(text, dest, class: 'btn btn-xs ' + color, target: '_blank')
   end
 end
