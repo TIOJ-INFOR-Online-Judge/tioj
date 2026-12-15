@@ -86,7 +86,7 @@ module ApplicationHelper
     link_to(
       '',
       href,
-      class: "bi bi-question-circle-fill text-reset link-primary",
+      class: "bi bi-question-circle-fill help-icon text-reset link-primary",
       target: new_window ? "_blank" : nil,
       rel: new_window ? "noopener noreferrer" : nil
     )
@@ -99,7 +99,7 @@ module ApplicationHelper
       concat link_to(
         '',
         href,
-        class: "bi bi-question-circle-fill text-reset link-primary",
+        class: "bi bi-question-circle-fill help-icon text-reset link-primary",
         'data-bs-toggle': "collapse",
         role: "button",
         'aria-expanded': false,

@@ -45,9 +45,9 @@
 
   <div class="mb-3">
     <%= f.label :description, help_collapse_toggle('Description in contest', 'contestDescription') %>
-    <div class="collapse" id="contestDescription">
+    <div class="collapse help-collapse" id="contestDescription">
       <div class="card bg-white mb-3">
-        <div class="card-body small" style="line-height: 1.4;">
+        <div class="card-body small">
           This description will be shown to users that are able to submit to this contest after the contest is started (also after the contest is ended).<br>
           For unregistered users (only if registration is required) or guest users, "Description before contest" is shown even after the contest is started.
         </div>
@@ -73,9 +73,9 @@
 
   <div class="mb-3">
     <%= f.label :max_team_size, help_collapse_toggle('Maximum team size', 'maxTeamSizeDescription') %>
-    <div class="collapse" id="maxTeamSizeDescription">
+    <div class="collapse help-collapse" id="maxTeamSizeDescription">
       <div class="card bg-white mb-3">
-        <div class="card-body small" style="line-height: 1.4;">
+        <div class="card-body small">
           Set to -1 for unlimited team size, and 0 to disable team registration.<br>
           Teams with member count over the limit can still participate, but the number of members that can register into the contest is limited to the maximum team size.<br>
           Only affects future registrations; existing teams are not affected.
@@ -117,13 +117,12 @@
   </div>
 
   <div class="mb-3">
-    <%= f.label :compilers, "Banned compilers" %>
+    <%= f.label :compilers, "Allowed compilers" %>
     <div class="d-flex flex-wrap gap-1">
       <%= hidden_field_tag "contest[compiler_ids][]", "" %>
       <% Compiler.order(order: :asc).all.each do |c| %>
         <span class="button-checkbox">
-
-          <%= button_tag c.name, type: "button", class: "btn", "data-color": "danger" %>
+          <%= button_tag c.name, type: "button", class: "btn" %>
           <%= check_box_tag "contest[compiler_ids][]", c.id, @ban_compiler_ids.include?(c.id), hidden: true %> 
         </span>
       <% end %>
