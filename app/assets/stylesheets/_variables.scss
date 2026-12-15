@@ -51,6 +51,7 @@ $warning-border-subtle: #faebcc;
 $min-contrast-ratio: 1.65 !default;
 
 $body-bg: #E6EBF0;
+$tab-panel-bg: #f0f3f5;
 $body-color: #34495e;
 // Keep auto-contrast dark text (e.g. contextual table rows) in the body color instead of black.
 $color-contrast-dark: $body-color;
@@ -88,7 +89,7 @@ $toast-box-shadow: none;
 $pagination-padding-y: .25rem;
 $pagination-padding-x: .5rem;
 $pagination-font-size: .875rem;
-$pagination-margin-start: 4px;
+$pagination-margin-start: 0;
 $pagination-border-radius: 4px;
 $pagination-color: $body-color;
 $pagination-bg: $white;
@@ -146,6 +147,7 @@ $input-padding-x-sm: 10px;
 $form-check-input-width: 20px;
 $form-check-padding-start: 32px;
 $form-check-input-bg: $gray-500;
+$form-check-input-focus-border: var(--bs-border-color);
 
 // Links
 

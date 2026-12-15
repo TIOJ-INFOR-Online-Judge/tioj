@@ -265,7 +265,28 @@ label {
   margin-top: calc((1lh - #{$form-check-input-width}) / 2);
 }
 
+// Flat UI previews the check mark while an unchecked box or its label is hovered.
+.form-check-input[type="checkbox"]:not(:checked, :disabled, .form-switch > *):is(:hover, .form-check:hover > *, :has(+ .form-check-label:hover)) {
+  --bs-form-check-bg-image: #{escape-svg($form-check-input-checked-bg-image)};
+}
+
+.help-icon {
+  position: relative;
+  top: 1px;
+}
+
+.help-collapse .card-body {
+  line-height: 1.4;
+}
+
+.banned-compiler-toggle {
+  --bs-btn-padding-y: 6px;
+  --bs-btn-padding-x: 10px;
+}
+
 .pagination {
+  flex-wrap: wrap;
+  gap: 4px;
   margin: 20px 0;
   line-height: $line-height-base;
 
@@ -284,6 +305,21 @@ label {
     display: flex;
     align-items: center;
     min-height: $nav-link-height;
+    color: var(--bs-navbar-brand-color);
+    @include transition($nav-link-transition);
+
+    &:hover,
+    &:focus {
+      color: var(--bs-navbar-brand-hover-color);
+    }
+  }
+
+  // Paint the logo with the link color so it follows the hover color like text.
+  .nav-brand-logo {
+    width: 293px;
+    height: 29px;
+    background-color: currentColor;
+    mask: url("/images/banner.svg") no-repeat center / contain;
   }
 
   @include media-breakpoint-up(md) {
@@ -295,6 +331,29 @@ label {
       padding: 0 5px 0 15px;
     }
   }
+}
+
+@mixin navbar-colors($bg, $hover) {
+  background-color: $bg;
+
+  .navbar {
+    --bs-navbar-hover-color: #{$hover};
+    --bs-navbar-active-color: #{$hover};
+    --bs-navbar-brand-hover-color: #{$hover};
+    --bs-navbar-brand-focus-color: #{$hover};
+  }
+}
+
+.main-navbar {
+  @include navbar-colors(#003365, tint-color(#003365, 70%));
+}
+
+.contest-navbar {
+  @include navbar-colors(#32cd32, shade-color(#32cd32, 40%));
+}
+
+.single-contest-navbar {
+  @include navbar-colors(#402030, tint-color(#402030, 70%));
 }
 
 .submission-filters {
@@ -384,4 +443,8 @@ label {
   &[aria-expanded="true"] .indicator {
     transform: scaleY(-1);
   }
+}
+
+.sample-testdatum-card {
+  --bs-card-bg: #{tint-color($tab-panel-bg, 50%)};
 }

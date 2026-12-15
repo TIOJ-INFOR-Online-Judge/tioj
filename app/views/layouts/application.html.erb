@@ -5,7 +5,7 @@
 <% end %>
 
 <% content_for :navbar do %>
-<%= render layout: "layouts/navbar", locals: {color: "#003365", banner: "banner.png", alt: "TIOJ", brand_path: root_path} do %>
+<%= render layout: "layouts/navbar", locals: {navbar_class: "main-navbar", alt: "TIOJ", brand_path: root_path} do %>
   <li class="nav-item"><%= link_to "Bulletin", articles_path, class: "nav-link" %></li>
   <li class="nav-item"><%= link_to "Problems", problems_path, class: "nav-link" %></li>
   <li class="nav-item"><%= link_to "Submissions", submissions_path, class: "nav-link" %></li>
