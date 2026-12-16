@@ -60,16 +60,19 @@ function updateTestdata(data) {
     if (td['message_type'] && td['message']) {
       if (!row.attr('data-bs-toggle')) {
         row.attr({ 'data-bs-toggle': 'collapse', 'aria-expanded': 'false' });
+        $('#td-message-collapse-' + pos).removeClass('show');
       }
       $('#td-message-row-' + pos).removeClass('d-none');
       row.find('.indicator').removeClass('d-none');
       if (td['message_type'] == 'html') {
         $('#td-message-' + pos).html(td['message']);
       } else {
-        $('#td-message-' + pos).html('<pre class="overflow-auto m-0" style="max-height: 340px;"><code></code></pre>');
-        $('#td-message-' + pos + ' code').text(td['message']);
+        const pre = $('<pre>', { class: 'overflow-auto m-0', css: { maxHeight: '340px' } })
+          .append($('<code>').text(td['message']));
+        $('#td-message-' + pos).empty().append(pre);
       }
     } else {
+      // Reset stale collapse state and content if an earlier update had a message.
       $('#td-message-row-' + pos).addClass('d-none');
       $('#td-message-collapse-' + pos).removeClass('show');
       row.removeAttr('data-bs-toggle aria-expanded');
