@@ -46,6 +46,7 @@ function updateSubtask(data) {
 }
 
 function updateTestdata(data) {
+  const rowClasses = Object.values(row_class_map).join(' ');
   for (let td of data['testdata']) {
     let pos = td['position'];
     $('#td-time-' + pos).html(time_str(td['time']));
@@ -54,6 +55,7 @@ function updateTestdata(data) {
     $('#td-score-' + pos).text(score_str(td['score']));
     $('#td-verdict-' + pos).text(verdict[td['result']]);
     const row = $('#td-row-' + pos);
+    row.removeClass(rowClasses);
     if (row_class_map[td['result']]) row.addClass(row_class_map[td['result']]);
     if (td['message_type'] && td['message']) {
       if (!row.attr('data-bs-toggle')) {
@@ -64,9 +66,15 @@ function updateTestdata(data) {
       if (td['message_type'] == 'html') {
         $('#td-message-' + pos).html(td['message']);
       } else {
-        $('#td-message-' + pos).html('<pre class="overflow-auto m-0" style="max-height: 340px;"><code class=""></code></pre>');
+        $('#td-message-' + pos).html('<pre class="overflow-auto m-0" style="max-height: 340px;"><code></code></pre>');
         $('#td-message-' + pos + ' code').text(td['message']);
       }
+    } else {
+      $('#td-message-row-' + pos).addClass('d-none');
+      $('#td-message-collapse-' + pos).removeClass('show');
+      row.removeAttr('data-bs-toggle aria-expanded');
+      row.find('.indicator').addClass('d-none');
+      $('#td-message-' + pos).empty();
     }
   }
 }
@@ -88,9 +96,9 @@ function updateResult(data, cable) {
     $('#ce-message-none').addClass('d-none');
     $('#ce-message-content code').text(data['message']);
   }
-  if (data['total_time']) $('#total-time').text(data['total_time'])
-  if (data['total_memory']) $('#total-memory').text(data['total_memory'])
-  if ('score' in data) $('#total-score').text(score_str(data['score']));
+  if (data['total_time'] != null) $('#total-time').text(data['total_time']);
+  if (data['total_memory'] != null) $('#total-memory').text(data['total_memory']);
+  if (data['score'] != null) $('#total-score').text(score_str(data['score']));
   // cable message may not always be in order, so delay disconnect to avoid race
   if (!to_wait) setTimeout(() => cable.disconnect(), 1000);
 }
@@ -108,7 +116,7 @@ export function updateSubmissionDetail(data, cable) {
 export function updateMultipleSubmissions(data, cable) {
   let id = data['id'];
   $('#verdict-' + id).attr('class', verdict_class_map[data['result']] || '').text(data['result']);
-  if (data['total_time']) $('#time-' + id).text(data['total_time']);
-  if (data['total_memory']) $('#memory-' + id).text(data['total_memory']);
-  if ('score' in data) $('#score-' + id).text(score_str(data['score']));
+  if (data['total_time'] != null) $('#time-' + id).text(data['total_time']);
+  if (data['total_memory'] != null) $('#memory-' + id).text(data['total_memory']);
+  if (data['score'] != null) $('#score-' + id).text(score_str(data['score']));
 }
