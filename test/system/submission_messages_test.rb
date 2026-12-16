@@ -157,17 +157,19 @@ class SubmissionMessagesTest < ApplicationSystemTestCase
 
   test "live updates render zero time and memory on the submission detail page" do
     submission = submissions(:ac)
-    submission.update_self_with_subtask_result(result: "queued", total_time: 123, total_memory: 456)
+    submission.update_self_with_subtask_result(result: "queued", total_time: 123, total_memory: 456, score: 87)
     sign_in users(:userOne)
     visit submission_path(submission)
     assert_selector "#total-time", exact_text: "123"
     assert_selector "#total-memory", exact_text: "456"
+    assert_selector "#total-score", exact_text: "87"
 
     page.execute_script(<<~JS)
       updateSubmissionDetail({result: "Validating", total_time: null, total_memory: null, score: null}, {disconnect() {}});
     JS
     assert_selector "#total-time", exact_text: "123"
     assert_selector "#total-memory", exact_text: "456"
+    assert_selector "#total-score", exact_text: "87"
 
     page.execute_script(<<~JS)
       updateSubmissionDetail({result: "CE", total_time: 0, total_memory: 0, score: 0}, {disconnect() {}});
@@ -179,17 +181,19 @@ class SubmissionMessagesTest < ApplicationSystemTestCase
 
   test "live updates render zero time and memory on the submissions list" do
     submission = submissions(:ac)
-    submission.update_self_with_subtask_result(result: "queued", total_time: 123, total_memory: 456)
+    submission.update_self_with_subtask_result(result: "queued", total_time: 123, total_memory: 456, score: 87)
     sign_in users(:userOne)
     visit submissions_path
     assert_selector "#time-#{submission.id}", exact_text: "123"
     assert_selector "#memory-#{submission.id}", exact_text: "456"
+    assert_selector "#score-#{submission.id}", exact_text: "87"
 
     page.execute_script(<<~JS, submission.id)
       updateMultipleSubmissions({id: arguments[0], result: "Validating", total_time: null, total_memory: null, score: null});
     JS
     assert_selector "#time-#{submission.id}", exact_text: "123"
     assert_selector "#memory-#{submission.id}", exact_text: "456"
+    assert_selector "#score-#{submission.id}", exact_text: "87"
 
     page.execute_script(<<~JS, submission.id)
       updateMultipleSubmissions({id: arguments[0], result: "CE", total_time: 0, total_memory: 0, score: 0});
