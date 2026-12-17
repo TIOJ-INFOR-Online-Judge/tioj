@@ -84,6 +84,56 @@ class FetchChannelTest < ActionCable::Channel::TestCase
     end
   end
 
+  test "fetch_submission skips a submission claimed before the advisory lock is acquired" do
+    judge_server = JudgeServer.create!(name: "Fetch race test judge", key: "fetch-race-test-key", online: true)
+    stub_connection judge_server: judge_server
+    subscribe
+
+    Submission.where(result: "waiting").update_all(result: "AC")
+    submission = submissions(:ac)
+    submission.update!(result: "waiting", priority: 1_000_000)
+
+    original_lock = Submission.method(:with_advisory_lock)
+    Submission.singleton_class.define_method(:with_advisory_lock) do |name, &block|
+      Submission.where(id: submission.id).update_all(result: "received")
+      original_lock.call(name, &block)
+    end
+
+    begin
+      perform :fetch_submission
+    ensure
+      Submission.singleton_class.remove_method(:with_advisory_lock)
+    end
+
+    assert_empty broadcasts("fetch_#{judge_server.id}")
+  end
+
+  test "td_result does not broadcast nil subtask_scores on custom-summary problems" do
+    judge_server = JudgeServer.create!(name: "Fetch custom summary judge", key: "fetch-custom-summary-key", online: true)
+    stub_connection judge_server: judge_server
+    subscribe
+
+    submission = submissions(:ac)
+    submission.problem.update!(summary_type: :custom, summary_compiler: compilers(:c99))
+    submission.update!(result: "Validating")
+
+    perform :td_result,
+      submission_id: submission.id,
+      results: [{
+        position: 0,
+        verdict: "AC",
+        time: "100",
+        rss: 1024,
+        vss: 2048,
+        score: 1_000_000,
+        message_type: nil,
+        message: nil
+      }]
+
+    assert_empty broadcasts("submission_#{submission.id}_subtasks")
+    assert_equal 1, broadcasts("submission_#{submission.id}_overall").size
+  end
+
   private
 
   def no_key_connection
