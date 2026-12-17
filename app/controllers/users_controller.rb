@@ -28,6 +28,8 @@ class UsersController < ApplicationController
   end
 
   def changed_submissions
+    @filter_status = normalize_filter_values(params[:filter_status])
+
     if current_user&.admin? and params[:all_user] == '1'
       @submissions = Submission
     else
@@ -38,7 +40,7 @@ class UsersController < ApplicationController
       @problem = Problem.find(params[:problem_id])
       @submissions = @submissions.where(problem_id: params[:problem_id])
     end
-    @submissions = @submissions.where(result: params[:filter_status]) if not params[:filter_status].blank?
+    @submissions = @submissions.where(result: @filter_status) if @filter_status.present?
     @submissions = @submissions.order(id: :desc).page(params[:page]).preload(:user, :compiler, :problem)
   end
 

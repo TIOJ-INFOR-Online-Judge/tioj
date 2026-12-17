@@ -1,0 +1,86 @@
+$verdicts-raw: (
+  "ac": ($success, $success-text-emphasis, $success-bg-subtle, $success-border-subtle),
+  "wa": ($danger, $danger-text-emphasis, $danger-bg-subtle, $danger-border-subtle),
+  "tle": ($info, $info-text-emphasis, $info-bg-subtle, $info-border-subtle),
+  "re": ($warning, $warning-text-emphasis, $warning-bg-subtle, $warning-border-subtle),
+  "ole":   (#7c18c4, #4e2a69, #f3e6fc, #e4c5fc),
+  "sig":   (#f08a05, #805926, #fce9cf, #f0d4ad),
+  "mle":   (#a4a832, #6f7301, #f1f2d0, #d9db93),
+  "muted": (null,    null,    #e0e0e0, #c0c0c0)
+);
+
+$verdicts: ();
+
+@each $key, $values in $verdicts-raw {
+  $verdicts: map-merge($verdicts, (
+    $key: (
+      "saturated": nth($values, 1),
+      "text":      nth($values, 2),
+      "bg":        nth($values, 3),
+      "border":    nth($values, 4)
+    )
+  ));
+}
+
+/* styles derived from $verdicts */
+@each $name, $values in $verdicts {
+  $saturated: map-get($values, "saturated");
+  $text:      map-get($values, "text");
+  $bg:        map-get($values, "bg");
+  $border:    map-get($values, "border");
+
+  @if $saturated != null {
+    .text-#{$name} {
+      color: $saturated !important;
+    }
+  }
+
+  @include table-variant($name, $bg);
+
+  .verdict-panel-#{$name}  {
+    .card-header {
+      @if $text != null {
+        color: $text;
+      }
+      background-color: $bg;
+      border-color: $border;
+    }
+
+    .card-body {
+      background-color: $white;
+    }
+
+    border-color: $border;
+  }
+}
+
+// The dashboard uses OLE's palette to highlight the current participant.
+$self-bg: map-get(map-get($verdicts, "ole"), "bg");
+@include table-variant("self", $self-bg);
+
+// Keep the legacy hover tint; Bootstrap generates the rest of each state variant.
+@each $state in ("success", "danger", "info", "warning") {
+  .table-#{$state} {
+    --bs-table-hover-bg: #{darken(map-get($table-variants, $state), 5%)};
+  }
+}
+.table-self {
+  --bs-table-hover-bg: #{darken($self-bg, 5%)};
+}
+
+/* dashboard self */
+.table-self td.highlight-if-self {
+  font-weight: bold;
+  color: map-get(map-get($verdicts, "ole"), "text");
+}
+
+// Preserve legacy text and table border colors without changing verdict backgrounds.
+.submission-results {
+  color: #34495e;
+
+  .table,
+  .table > :not(caption) > tr {
+    --bs-table-color: #34495e;
+    --bs-table-border-color: #ddd;
+  }
+}

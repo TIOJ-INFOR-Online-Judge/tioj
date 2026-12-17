@@ -16,7 +16,7 @@ function acmCellText(current, user_state, first_ac) {
     text = current.state[0];
     if (current.state[1] !== null) {
       if (!first_ac) {
-        text = '<span class="text-success"><strong>' + text + '</strong></span>'
+        text = '<span class="text-ac"><strong>' + text + '</strong></span>'
       }
       let penalty = Math.floor(current.state[1] / 60000000);
       text += '<small>/' + penalty + '</small>';
@@ -29,7 +29,7 @@ function acmCellText(current, user_state, first_ac) {
       if (current.state[1] > user_state.last_solved) user_state.last_solved = current.state[1];
     } else {
       if (current.state[0]) {
-        text = '<span class="text-danger"><strong>' + text + '</strong></span>';
+        text = '<span class="text-wa"><strong>' + text + '</strong></span>';
       }
       if (current.state[2]) {
         text += '+<span style="color:#888;"><strong>' + current.state[2] + '</strong></span>';
@@ -110,7 +110,7 @@ function reorderTableInternal(data, timestamp, initUserState, cellText, rowSumma
   if (children.length === 0) return;
   let rank = 0;
   let color = 0;
-  let color_map = ['warning', 'success', 'info'];
+  let color_map = ['table-warning', 'table-success', 'table-info'];
   let prev_value = compare_keys[children[0].id][0];
   for (let i = 0; i < children.length; i++) {
     const cur_value = compare_keys[children[i].id];
@@ -124,7 +124,7 @@ function reorderTableInternal(data, timestamp, initUserState, cellText, rowSumma
     }
     row.removeClass();
     if (rowUserID(children[i]) === data.user_id) {
-      row.addClass('ole');
+      row.addClass('table-self');
     } else if (color < 3) {
       row.addClass(color_map[color]);
     }

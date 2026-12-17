@@ -1,0 +1,16 @@
+<% label_id = "#{f.object_name}_banned_compilers_label" %>
+<div class="mb-3" role="group" aria-labelledby="<%= label_id %>">
+  <div id="<%= label_id %>" class="form-label">Banned compilers</div>
+  <%= hidden_field_tag "#{f.object_name}[compiler_ids][]", "", id: nil %>
+  <div class="d-flex flex-wrap gap-1">
+    <% Compiler.order(order: :asc).each do |c| %>
+      <% input_id = "#{f.object_name}_compiler_ids_#{c.id}" %>
+      <%= check_box_tag "#{f.object_name}[compiler_ids][]", c.id, banned_compiler_ids.include?(c.id), id: input_id, class: "btn-check", autocomplete: "off" %>
+      <%= label_tag input_id, class: "btn btn-secondary banned-compiler-toggle" do %>
+        <i class="bi bi-square" aria-hidden="true"></i>
+        <i class="bi bi-check-square" aria-hidden="true"></i>
+        <%= c.name %>
+      <% end %>
+    <% end %>
+  </div>
+</div>

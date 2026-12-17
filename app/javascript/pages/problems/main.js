@@ -1,5 +1,3 @@
-import { buttonCheckboxSetup } from '../../helpers/button_checkbox_setup';
-
 function setGroupVisibility(type, val) {
   $('.visibility-' + type).hide();
   $('.visibility-' + type + '-' + val).show();
@@ -9,7 +7,6 @@ export function initProblemForm() {
   $(document).on('nested:fieldRemoved',function(event){
     event.field.find("input").removeAttr("min max required");
   });
-  buttonCheckboxSetup();
 
   let prog_stage_list = $('#problem_problem_prog_stage_list').val();
 
