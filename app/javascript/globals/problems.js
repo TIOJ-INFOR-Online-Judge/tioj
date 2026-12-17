@@ -1,4 +1,3 @@
-// Bottom menu in Problems#Show
 function updateQuickSubmit() {
   var prob_id = $(this).val();
   var link = '#';
@@ -12,15 +11,6 @@ function updateQuickSubmit() {
 }
 
 $(() => {
-  $('#lmenu').hide();
-  $('#unfold').on('click', function() {
-    $('#unfold').hide();
-    $('#lmenu').show();
-  });
-  $('#fold').on('click', function() {
-    $('#lmenu').hide();
-    $('#unfold').show();
-  });
   $('#quick_prob_id').on('input', updateQuickSubmit);
   $('#quick_prob_id').trigger('input');
   $('#toggle-solution-tag').on('click', function() {
