@@ -21,23 +21,36 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
-      - name: Install dependencies
-        # runner is amd64v3 which mise PPA does not provide natively
+      - name: Install system dependencies
         run: |
           sudo apt update -y
           sudo apt autoremove mysql-server -y
           sudo apt install --no-install-recommends -y \
-            software-properties-common build-essential curl rsync netcat-openbsd \
-            redis-server cron extrepo libmysqlclient-dev imagemagick
-          sudo add-apt-repository -y ppa:jdxcode/mise
-          sudo sed -i '/^Types:/a Architectures: amd64' /etc/apt/sources.list.d/jdxcode-ubuntu-mise-resolute.sources
-          sudo apt update -y
-          sudo apt install -y mise
-          mise use -g node@26 yarn@4 ruby@4.0 gem:rubocop@1.92
-          eval $(mise activate bash)
-          echo "PATH=$PATH" >> $GITHUB_ENV
+            build-essential curl rsync netcat-openbsd \
+            redis-server cron libmysqlclient-dev imagemagick
+
+      - name: Set up runtimes with mise
+        uses: jdx/mise-action@v5
+        with:
+          mise_toml: |
+            [tools]
+            node = "26"
+            yarn = "4"
+            ruby = "4.0"
+
+      - name: Cache Bundler gems
+        uses: actions/cache@v6
+        with:
+          path: vendor/bundle
+          key: ${{ runner.os }}-gems-${{ hashFiles('Gemfile.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-gems-
+
+      - name: Install Ruby gems
+        run: |
+          bundle config set --local path vendor/bundle
           MAKEFLAGS="-j$(nproc)" bundle install --retry 3
 
       - name: Run Tests
