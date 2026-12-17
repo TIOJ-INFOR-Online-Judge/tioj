@@ -65,7 +65,8 @@ class ApplicationController < ActionController::Base
 
   def authenticate_admin!
     authenticate_user!
-    if not current_user.admin?
+    return if performed?
+    if not effective_admin?
       flash[:alert] = 'Insufficient User Permissions.'
       redirect_to admin_denied_path
       return

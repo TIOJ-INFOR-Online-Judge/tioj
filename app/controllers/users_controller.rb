@@ -8,9 +8,10 @@ class UsersController < ApplicationController
 
   def show
     @problems = Problem.select(:id).order(id: :asc)
+    @problems = @problems.where(visible_state: :public) unless current_user&.admin?
     tried = @user.submissions.select(:problem_id).group(:problem_id)
     ac = @user.submissions.select(:problem_id).where(result: 'AC').group(:problem_id)
-    @tried = Array.new(@problems.count + 1)
+    @tried = {}
     tried.each do |t|
       @tried[t.problem_id] = 2
     end
