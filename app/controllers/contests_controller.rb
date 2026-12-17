@@ -95,8 +95,11 @@ class ContestsController < ApplicationController
 
   def index
     @contests = Contest.order(id: :desc).page(params[:page])
-    @registrations = @contests.map { |contest| contest.find_registration(current_user) }.compact
-    @registrations = @registrations.map{|x| [x.contest_id, x.approved]}.to_h
+    @registrations = if current_user
+      ContestRegistration.where(contest_id: @contests.map(&:id), user_id: current_user.id).pluck(:contest_id, :approved).to_h
+    else
+      {}
+    end
   end
 
   def show
