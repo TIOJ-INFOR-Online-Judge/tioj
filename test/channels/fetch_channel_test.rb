@@ -1,4 +1,5 @@
 require "test_helper"
+require "minitest/mock"
 
 class FetchChannelTest < ActionCable::Channel::TestCase
   class CallbackFailingFetchChannel < FetchChannel
@@ -82,6 +83,87 @@ class FetchChannelTest < ActionCable::Channel::TestCase
     assert_no_changes -> { submission.reload.result } do
       perform_action(connection, identifier, action: "fetch_submission")
     end
+  end
+
+  test "fetch_submission skips a claimed submission and retries the next waiting submission" do
+    judge_server = JudgeServer.create!(name: "Fetch race test judge", key: "fetch-race-test-key", online: true)
+    stub_connection judge_server: judge_server
+    subscribe
+
+    Submission.where(result: "waiting").update_all(result: "AC")
+    first_submission = submissions(:ac)
+    first_submission.update!(result: "waiting", priority: 1_000_000)
+    second_submission = submissions(:invisible)
+    second_submission.update!(result: "waiting", priority: 500_000)
+
+    original_lock = Submission.method(:with_advisory_lock)
+    intercepted = false
+    lock_stub = lambda do |name, *args, **kwargs, &block|
+      if !intercepted && name == first_submission.id.to_s
+        intercepted = true
+        Submission.where(id: first_submission.id).update_all(result: "Validating")
+      end
+      original_lock.call(name, *args, **kwargs, &block)
+    end
+
+    Submission.stub(:with_advisory_lock, lock_stub) do
+      perform :fetch_submission
+    end
+
+    assert_equal "Validating", first_submission.reload.result
+    assert_empty broadcasts("submission_#{first_submission.id}_overall")
+    assert_equal "received", second_submission.reload.result
+    fetched = broadcasts("fetch_#{judge_server.id}").map { |b| JSON.parse(b) }
+    assert_equal [second_submission.id], fetched.map { |msg| msg.dig("data", "submission_id") }
+  end
+
+  test "fetch_submission skips a submission deleted before the advisory lock is acquired" do
+    judge_server = JudgeServer.create!(name: "Fetch delete race judge", key: "fetch-delete-race-key", online: true)
+    stub_connection judge_server: judge_server
+    subscribe
+
+    Submission.where(result: "waiting").update_all(result: "AC")
+    submission = submissions(:ac)
+    submission.update!(result: "waiting", priority: 1_000_000)
+
+    original_lock = Submission.method(:with_advisory_lock)
+    lock_stub = lambda do |name, *args, **kwargs, &block|
+      Submission.where(id: submission.id).delete_all if name == submission.id.to_s
+      original_lock.call(name, *args, **kwargs, &block)
+    end
+
+    Submission.stub(:with_advisory_lock, lock_stub) do
+      perform :fetch_submission
+    end
+
+    assert_empty broadcasts("fetch_#{judge_server.id}")
+  end
+
+  test "td_result does not broadcast nil subtask_scores on custom-summary problems" do
+    judge_server = JudgeServer.create!(name: "Fetch custom summary judge", key: "fetch-custom-summary-key", online: true)
+    stub_connection judge_server: judge_server
+    subscribe
+
+    submission = submissions(:ac)
+    submission.problem.update!(summary_type: :custom, summary_compiler: compilers(:c99))
+    submission.update!(result: "Validating")
+
+    perform :td_result,
+      submission_id: submission.id,
+      results: [{
+        position: 0,
+        verdict: "AC",
+        time: "100",
+        rss: 1024,
+        vss: 2048,
+        score: 1_000_000,
+        message_type: nil,
+        message: nil
+      }]
+
+    assert_empty broadcasts("submission_#{submission.id}_subtasks")
+    assert_equal 1, broadcasts("submission_#{submission.id}_testdata").size
+    assert_equal 1, broadcasts("submission_#{submission.id}_overall").size
   end
 
   private
