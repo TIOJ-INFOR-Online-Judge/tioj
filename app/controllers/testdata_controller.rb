@@ -78,19 +78,9 @@ class TestdataController < ApplicationController
       end
     rescue ArgumentError => e
       @testdata_errors.add(:base, e.message)
-      respond_to do |format|
-        format.html { render action: 'batch_new' }
-        format.json { render json: e.message, status: :unprocessable_entity }
-      end
-      return
     rescue StandardError
       # invalid zip file
       @testdata_errors.add(:base, 'Invalid request')
-      respond_to do |format|
-        format.html { render action: 'batch_new' }
-        format.json { render json: message, status: :unprocessable_entity }
-      end
-      return
     end
 
     respond_to do |format|
@@ -99,7 +89,7 @@ class TestdataController < ApplicationController
         format.json { head :no_content }
       else
         format.html { render action: 'batch_new' }
-        format.json { render json: testdata_errors, status: :unprocessable_entity }
+        format.json { render json: @testdata_errors, status: :unprocessable_entity }
       end
     end
   end

@@ -19,4 +19,23 @@ class TestdataUploadTest < ApplicationSystemTestCase
     page.execute_script("window.reportUploadProgress(true)")
     assert_selector "#progress-text", text: "Processing..."
   end
+
+  test "batch upload validation failure keeps submit button enabled and stops jquery-ujs" do
+    sign_in users(:adminOne)
+    visit batch_new_problem_testdata_path(problems(:one))
+
+    page.execute_script(<<~JS)
+      window.remoteSubmitTriggered = false;
+      $("#testdata-form").on("ajax:beforeSend", () => { window.remoteSubmitTriggered = true; });
+    JS
+
+    accept_alert "No input files." do
+      find("#submit-button").click
+    end
+
+    # Wait past jquery-ujs's 13ms setTimeout that disables form elements on submit.
+    sleep 0.05
+    assert_selector "#submit-button:not([disabled])"
+    assert_equal false, page.evaluate_script("window.remoteSubmitTriggered")
+  end
 end
