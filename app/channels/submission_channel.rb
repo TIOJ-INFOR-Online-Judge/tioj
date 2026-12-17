@@ -3,15 +3,16 @@ class SubmissionChannel < ApplicationCable::Channel
     # reject() will return true
     if params[:id].is_a? Integer
       submission = Submission.find_by_id(params[:id])
+      reject && return unless submission
       reject && return if single_contest && submission.contest_id != single_contest.id
-      reject && return unless submission&.allowed_for(current_user, effective_admin?)
-      with_detail = submission&.tasks_allowed_for(current_user, effective_admin?)
+      reject && return unless submission.allowed_for(current_user, effective_admin?)
+      with_detail = submission.tasks_allowed_for(current_user, effective_admin?)
       stream_from "submission_#{submission.id}_subtasks"
       full = with_detail && (effective_admin? || (current_user && current_user.id == submission.user_id))
       stream_from "submission_#{submission.id}_testdata#{full ? '_full' : ''}" if with_detail
       stream_from "submission_#{submission.id}_overall#{effective_admin? ? '' : '_nojce'}"
       init_data(submission, with_detail: with_detail, with_jce: effective_admin?, full: full)
-    else
+    elsif params[:id].is_a? Array
       reject && return if params[:id].size > 20
       submissions = Submission.where(id: params[:id])
       submissions = submissions.where(contest_id: single_contest.id) if single_contest
@@ -21,6 +22,8 @@ class SubmissionChannel < ApplicationCable::Channel
         stream_from "submission_#{s.id}_overall_nojce"
         init_data(s, overall_only: true)
       end
+    else
+      reject && return
     end
   end
 
@@ -36,17 +39,21 @@ class SubmissionChannel < ApplicationCable::Channel
 
   def init_data(submission, with_detail: false, with_jce: false, full: false, overall_only: false)
     unless overall_only
-      ActionCable.server.broadcast("submission_#{submission.id}_subtasks", {subtask_scores: submission.get_subtask_result})
-      self.class.broadcast_testdata(submission.id, submission.submission_testdata_results.map{|t|
-        [:position, :result, :time, :rss, :vss, :score, :message_type, :message].map{|attr|
-          [attr, t.read_attribute(attr)]
-        }.to_h
-      }, full) if with_detail
+      transmit({subtask_scores: submission.get_subtask_result})
+      if with_detail
+        results = submission.submission_testdata_results.map{|t|
+          [:position, :result, :time, :rss, :vss, :score, :message_type, :message].map{|attr|
+            [attr, t.read_attribute(attr)]
+          }.to_h
+        }
+        results = results.map{|t| t.except(:message_type, :message)} unless full
+        transmit({testdata: results})
+      end
     end
     msg = [:id, :score, :result, :total_time, :total_memory].map{|attr|
       [attr, submission.read_attribute(attr)]
     }.to_h
     msg[:message] = submission.read_attribute(:message) if with_jce or submission.result != 'JCE'
-    ActionCable.server.broadcast("submission_#{submission.id}_overall#{with_jce ? '' : '_nojce'}", msg)
+    transmit(msg)
   end
 end

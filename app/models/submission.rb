@@ -81,8 +81,9 @@ class Submission < ApplicationRecord
     return false if problem.visible_invisible?
     return false if problem.visible_contest? && !contest&.is_started?
     return true unless contest?
-    return false if created_at >= contest.freeze_after && cur_user&.id != user_id
-    return false unless contest.is_ended? || cur_user&.id == user_id
+    owner_or_teammate = cur_user && (cur_user.id == user_id || contest.team_member_ids(cur_user).include?(user_id))
+    return false if created_at >= contest.freeze_after && !owner_or_teammate
+    return false unless contest.is_ended? || owner_or_teammate
     true
   end
 
