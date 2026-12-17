@@ -1,0 +1,432 @@
+.page-content {
+  padding-left: 40px;
+  padding-right: 40px;
+  padding-bottom: 40px;
+  font-size: 18px;
+  line-height: 31px;
+
+  // Preserve Flat UI gray for untried problems and pending verdicts.
+  .text-muted {
+    --bs-secondary-color: #bdc3c7;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    color: inherit;
+    line-height: 1.1;
+  }
+
+  h1 {
+    font-size: 61px;
+  }
+  h2 {
+    font-size: 53px;
+  }
+  h3 {
+    font-size: 40px;
+  }
+  h4 {
+    font-size: 29px;
+  }
+  h5 {
+    font-size: 28px;
+  }
+  h6 {
+    font-size: 24px;
+    font-weight: 400;
+  }
+
+  h1, h2, h3 {
+    margin: 30px 0 15px;
+  }
+  h4, h5, h6 {
+    margin: 15px 0;
+  }
+
+  .card > .card-header {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.1;
+    margin: 0;
+
+    .card-title {
+      font-size: inherit;
+      font-weight: inherit;
+      line-height: inherit;
+      margin: 0;
+    }
+  }
+
+  .well-lg .card-title {
+    font-size: 28px;
+    line-height: 1.1;
+    margin: 15px 0;
+
+    small {
+      font-size: 75%;
+      font-weight: 400;
+      line-height: 1;
+    }
+  }
+
+  .page-header {
+    border-bottom: 1px solid #eeeeee;
+    margin: 10px 0 15px;
+    padding-bottom: 14px;
+  }
+
+  .page-header small {
+    color: #30617C;
+    font-size: 75%;
+    font-weight: 400;
+  }
+}
+
+.well-card {
+  background-color: #f5f5f5;
+  border-color: #e3e3e3;
+  margin-bottom: 20px;
+
+  > .card-body {
+    padding: 19px;
+  }
+}
+
+.motto {
+  max-width: 50rem;
+  max-height: 10rem;
+  overflow: hidden;
+}
+
+/* monospace form inputs */
+.code-input {
+  font-family: "monofont";
+}
+
+/* circle icon in problem page */
+.subtask-icon {
+  background-color: #808080;
+  border-radius: 50%;
+  color: #ffffff;
+  font-size: 13px;
+  height: 18px;
+  min-width: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  bottom: 2px;
+  position: relative;
+  vertical-align: middle;
+  line-height: 1;
+}
+
+.problem-status-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+  font-size: 26px;
+  line-height: 1;
+  vertical-align: middle;
+
+  .page-header & {
+    font-size: 38px;
+  }
+
+  // Scale the glyph without changing the shared status icon box.
+  &.bi-hand-thumbs-down-fill::before {
+    transform: scale(.78);
+  }
+}
+
+// A status icon alone in a table cell: make it a block so the cell centers it exactly.
+.table td > .problem-status-icon {
+  display: flex;
+}
+
+// An avatar alone in a table cell: `middle` aligns it to the text baseline, slightly below the line's center.
+.table td > img:only-child,
+.table td > a:only-child > img:only-child {
+  vertical-align: top;
+}
+
+// Approximate the heavier Glyphicons strokes with a text outline.
+.contest-registration-status-icon::before,
+.problem-status-icon::before {
+  -webkit-text-stroke: .08em currentColor;
+}
+
+.contest-registration-status-icon {
+  font-size: 1.2em;
+  line-height: 1;
+}
+
+// bi-x-lg is much larger than the other status glyphs; enlarge bi-x to match them instead.
+.contest-registration-status-icon.bi-x::before {
+  transform: scale(1.25);
+}
+
+/* pill-like element in submission subtask */
+.subtask-display {
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 18px;
+  line-height: 30px;
+  min-width: 100px;
+  padding-left: 10px;
+  padding-right: 10px;
+  display: inline-block;
+  text-align: center;
+  height: 100%;
+  width: 100%;
+  white-space: nowrap;
+}
+
+/* Prism fix */
+.line-numbers span.line-numbers-rows {
+  top: -2.2px;
+}
+div.code-toolbar > .toolbar > .toolbar-item > button.copy-to-clipboard-button {
+  background-color: #3498db;
+  color: #ffffff;
+  padding: 3px 10px;
+  font-size: 18px;
+  margin: 6px 6px 0 0;
+}
+pre.code-block[class*="language-"] {
+  font-size: 14px;
+}
+
+.sample-testdata {
+  font-family: "monofont";
+  font-size: 15px;
+  line-height: 18px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+@include table-variant("white", $white);
+
+// Bootstrap 3 table cell line height.
+.table {
+  line-height: 1.42857143;
+}
+
+// bootstrap table patch
+
+.table > tbody > * > * {
+  border-bottom-width: 0px;
+  border-top-width: 1px;
+}
+
+// Bootstrap 3 header rows: no row background, 2px bottom border.
+.table > thead {
+  --bs-table-bg: transparent;
+
+  > * > * {
+    border-bottom-width: 2px;
+  }
+}
+
+// Keep contextual rows on the same border color as normal rows.
+@each $variant in white, primary, secondary, success, info, warning, danger, light, dark {
+  .table-#{$variant} {
+    --bs-table-border-color: #{$table-border-color};
+  }
+}
+
+// Light tables (cards, homepage) hover like regular tables.
+.table-light {
+  --bs-table-hover-bg: #{$table-hover-bg};
+}
+
+// Preserve the homepage well backgrounds.
+.well-lg {
+  background-color: #f5f5f5;
+}
+
+// Flat UI form and checkbox labels.
+label {
+  font-size: 15px;
+  line-height: 2.4;
+}
+
+.form-check,
+.form-check-label {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+// Center checkboxes on the first line of their label, whatever its line height.
+.form-check-input {
+  margin-top: calc((1lh - #{$form-check-input-width}) / 2);
+}
+
+// Flat UI previews the check mark while an unchecked box or its label is hovered.
+.form-check-input[type="checkbox"]:not(:checked, :disabled, .form-switch > *):is(:hover, .form-check:hover > *, :has(+ .form-check-label:hover)) {
+  --bs-form-check-bg-image: #{escape-svg($form-check-input-checked-bg-image)};
+}
+
+.help-icon {
+  position: relative;
+  top: 1px;
+}
+
+.help-collapse .card-body {
+  line-height: 1.4;
+}
+
+.button-checkbox .btn {
+  --bs-btn-padding-y: 6px;
+  --bs-btn-padding-x: 10px;
+}
+
+.pagination {
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 20px 0;
+  line-height: $line-height-base;
+
+  .page-link {
+    min-width: 32px;
+    text-align: center;
+  }
+}
+
+// Main and contest navbars: Bootstrap 3 offsets, and a brand as tall as the links
+// so the bar keeps its height whether or not the links wrap below the brand.
+.site-navbar {
+  margin-bottom: 30px;
+
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    min-height: $nav-link-height;
+    color: var(--bs-navbar-brand-color);
+    @include transition($nav-link-transition);
+
+    &:hover,
+    &:focus {
+      color: var(--bs-navbar-brand-hover-color);
+    }
+  }
+
+  // Paint the logo with the link color so it follows the hover color like text.
+  .nav-brand-logo {
+    width: 293px;
+    height: 29px;
+    background-color: currentColor;
+    mask: url("/images/banner.svg") no-repeat center / contain;
+  }
+
+  @include media-breakpoint-up(md) {
+    .navbar > .container-fluid {
+      --bs-gutter-x: 30px;
+    }
+
+    .nav-brand {
+      padding: 0 5px 0 15px;
+    }
+  }
+}
+
+@mixin navbar-colors($bg, $hover) {
+  background-color: $bg;
+
+  .navbar {
+    --bs-navbar-hover-color: #{$hover};
+    --bs-navbar-active-color: #{$hover};
+    --bs-navbar-brand-hover-color: #{$hover};
+    --bs-navbar-brand-focus-color: #{$hover};
+  }
+}
+
+.main-navbar {
+  @include navbar-colors(#003365, tint-color(#003365, 70%));
+}
+
+.contest-navbar {
+  @include navbar-colors(#32cd32, shade-color(#32cd32, 40%));
+}
+
+.single-contest-navbar {
+  @include navbar-colors(#402030, tint-color(#402030, 70%));
+}
+
+.submission-filters {
+  // Top-align the row so wrapping Tom Select chips don't shift other fields;
+  // keep labels/checkboxes/button centered against the first input line.
+  // Compute in rem+px because Bootstrap's $input-height-sm uses em and would
+  // scale against .col-lg-auto's inherited font-size instead of $input-font-size-sm.
+  > .col-lg-auto {
+    display: flex;
+    align-items: center;
+    min-height: calc(#{$input-font-size-sm * $input-line-height + $input-padding-y-sm * 2} + #{$input-border-width * 2});
+  }
+
+  .ts-dropdown {
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  }
+}
+
+// Tom Select only shrinks the padding of small controls once they have items.
+.ts-wrapper.form-select-sm .ts-control,
+.ts-wrapper.form-control-sm .ts-control {
+  padding-top: $input-padding-y-sm;
+  padding-bottom: $input-padding-y-sm;
+}
+
+// The border is on the wrapper, so highlight it like a focused input; the inner control
+// has no visible border and must not show the browser's focus ring.
+.ts-wrapper.focus {
+  border-color: $input-focus-border-color;
+}
+
+.ts-wrapper .ts-control {
+  outline: 0;
+}
+
+// Single selects never type into the control (plain ones have no input; searchable ones search in the list).
+.ts-wrapper.single .ts-control,
+.ts-wrapper.single.input-active .ts-control {
+  cursor: pointer;
+}
+
+// Taller than Tom Select's 200px default, closer to a native select list.
+.ts-wrapper.single .ts-dropdown-content {
+  max-height: min(320px, 50vh);
+}
+
+// Restore Flat UI's inline code styling, leaving preformatted and Prism code alone.
+.page-content code:not(pre code):not([class*="language-"]) {
+  font-family: Monaco, Menlo, Consolas, "Courier New", monospace;
+  font-size: 85%;
+  color: #c7254e;
+  background-color: #f9f2f4;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+// Preserve Flat UI's plain code blocks without changing Prism or sample I/O.
+.page-content :where(pre:not([class*="language-"]):not([class*="lang-"]):not(.sample-testdata)) {
+  font-family: Monaco, Menlo, Consolas, "Courier New", monospace;
+  font-size: 13px;
+  line-height: 1.72222;
+  color: #34495e;
+  background-color: #fff;
+  border: 2px solid #e7e9ec;
+  border-radius: 6px;
+  padding: 8px;
+  margin: 0 0 15px;
+  white-space: pre;
+
+  code {
+    font-family: inherit;
+  }
+}
+.sample-testdatum-card {
+  --bs-card-bg: #{tint-color($tab-panel-bg, 50%)};
+}

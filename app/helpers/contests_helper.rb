@@ -166,7 +166,7 @@ module ContestsHelper
       end
 
       if standalone
-        content_tag(:div, class: 'pull-right') do
+        content_tag(:div, class: 'float-end') do
           html
         end
       else
@@ -177,9 +177,9 @@ module ContestsHelper
 
   def contest_register_status(status, text)
     status_class = case
-      when status.nil? then 'glyphicon glyphicon-remove text-danger'
-      when status then 'glyphicon glyphicon-ok text-success'
-      else 'glyphicon glyphicon-play text-warning'
+      when status.nil? then 'bi bi-x text-danger contest-registration-status-icon'
+      when status then 'bi bi-check-lg text-success contest-registration-status-icon'
+      else 'bi bi-play-fill text-warning contest-registration-status-icon'
     end
     status_class += ' align-middle' unless text
     show_text = case

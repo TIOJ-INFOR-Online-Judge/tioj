@@ -1,67 +1,22 @@
+// A checked box bans the compiler: show it red with an X, and an allowed one green with a check mark.
 export function buttonCheckboxSetup() {
+  $('.button-checkbox').each(function () {
+    const $button = $(this).find('button');
+    const $checkbox = $(this).find('input:checkbox');
+    const $icon = $('<i class="state-icon"></i>');
+    $button.prepend($icon, ' ');
 
-$('.button-checkbox').each(function () {
+    function updateDisplay() {
+      const banned = $checkbox.is(':checked');
+      $icon.attr('class', 'state-icon bi ' + (banned ? 'bi-x-square' : 'bi-check-square'));
+      $button.toggleClass('btn-danger', banned).toggleClass('btn-success', !banned);
+    }
 
-	// Settings
-	var $widget = $(this),
-		$button = $widget.find('button'),
-		$checkbox = $widget.find('input:checkbox'),
-		color = $button.data('color'),
-		settings = {
-			on: {
-				icon: 'glyphicon glyphicon-check'
-			},
-			off: {
-				icon: 'glyphicon glyphicon-unchecked'
-			}
-		};
-
-	// Event Handlers
-	$button.on('click', function () {
-		$checkbox.prop('checked', !$checkbox.is(':checked'));
-		$checkbox.triggerHandler('change');
-		updateDisplay();
-	});
-	$checkbox.on('change', function () {
-		updateDisplay();
-	});
-
-	// Actions
-	function updateDisplay() {
-		var isChecked = $checkbox.is(':checked');
-
-		// Set the button's state
-		$button.data('state', (isChecked) ? "on" : "off");
-
-		// Set the button's icon
-		$button.find('.state-icon')
-			.removeClass()
-			.addClass('state-icon ' + settings[$button.data('state')].icon);
-
-		// Update the button's color
-		if (isChecked) {
-			$button
-				.removeClass('btn-default')
-				.addClass('btn-' + color + ' active');
-		}
-		else {
-			$button
-				.removeClass('btn-' + color + ' active')
-				.addClass('btn-default');
-		}
-	}
-
-	// Initialization
-	function init() {
-
-		updateDisplay();
-
-		// Inject the icon if applicable
-		if ($button.find('.state-icon').length == 0) {
-			$button.prepend('<i class="state-icon ' + settings[$button.data('state')].icon + '"></i> ');
-		}
-	}
-	init();
-});
-
+    $button.on('click', function () {
+      $checkbox.prop('checked', !$checkbox.is(':checked'));
+      $checkbox.triggerHandler('change');
+    });
+    $checkbox.on('change', updateDisplay);
+    updateDisplay();
+  });
 }

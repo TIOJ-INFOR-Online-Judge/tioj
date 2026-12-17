@@ -22,4 +22,5 @@
 
 one:
   compiler: c99
-  with_compiler: invisible (Problem)
+  with_compiler_type: Problem
+  with_compiler_id: 2

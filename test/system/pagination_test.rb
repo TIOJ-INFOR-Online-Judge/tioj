@@ -17,6 +17,30 @@ class PaginationTest < ApplicationSystemTestCase
       "the gap should be drawn on the pagination bar, not leave a hole in it"
   end
 
+  test "the problem ranklist pages with the shared pagination controls" do
+    template = submissions(:ac).attributes.except("id")
+    Submission.insert_all(Array.new(120) { template })
+    visit ranklist_problem_path(problems(:one))
+
+    pager = first(".ranklist-pager")
+    assert_equal %w[1 2 3], pager.all(".pagination .page-item[data-page]").map(&:text)
+    assert_selector "tbody tr", visible: true, count: 50
+
+    pager.click_on "3"
+    assert_selector ".ranklist-pager .page-item.active", text: "3", count: 2
+    assert_selector "tbody tr", visible: true, count: 21
+    assert_selector ".ranklist-pager .next.disabled", count: 2
+    assert page.evaluate_script("document.activeElement.closest('.ranklist-pager') === document.querySelector('.ranklist-pager')"),
+      "focus should stay in the clicked pager instead of jumping to the other one"
+
+    first(".ranklist-pager .prev").click
+    assert_selector ".ranklist-pager .page-item.active", text: "2", count: 2
+    assert_equal "", URI(current_url).fragment.to_s
+
+    first(".ranklist-pager .page-item.active a").send_keys(:arrow_right)
+    assert_selector ".ranklist-pager .page-item.active", text: "3", count: 2
+  end
+
   private
 
   def measure_label(text)

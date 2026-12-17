@@ -6,6 +6,7 @@
 
 *.swp
 .vscode/
+.claude/
 
 # Ignore bundler config.
 /.bundle

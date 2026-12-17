@@ -14,7 +14,7 @@
 #
 contest_four_problem_one:
   contest: four
-  problem: one
+  problem_id: 1
 
 contest_four_problem_contest_only:
   contest: four

@@ -4,7 +4,7 @@
 <%= link_to 'Batch Create Testdata', batch_new_problem_testdata_path, class: 'btn btn-success btn-sm'%>
 <%= link_to 'Batch Edit Testdata', batch_edit_problem_testdata_path, class: 'btn btn-success btn-sm' %>
 
-<table class="table table-hover table-striped table-condensed">
+<table class="table table-hover table-striped table-sm">
   <thead>
       <tr>
           <th>No.</th>
@@ -26,11 +26,11 @@
       <tr>
         <td><%= index %></td>
         <td><%= testdatum.test_input.blank? ? "Nil" : strip_uuid(testdatum.test_input_identifier) %></td>
-        <td style="text-align: right;">
+        <td class="text-end">
           <%= link_to 'Download' + (testdatum.input_compressed ? " (zstd)" : ""), testdatum_path(testdatum, type: 'input'), class: 'btn btn-success btn-xs' %>
         </td>
         <td><%= testdatum.test_output.blank? ? "Nil" : strip_uuid(testdatum.test_output_identifier) %></td>
-        <td style="text-align: right;">
+        <td class="text-end">
           <%= link_to 'Download' + (testdatum.output_compressed ? " (zstd)" : ""), testdatum_path(testdatum, type: 'output'), class: 'btn btn-success btn-xs' %>
         </td>
         <td><%= testdatum.time_limit %></td>
@@ -47,4 +47,4 @@
   </tbody>
 </table>
 
-<%= link_to 'Back to Problem', problem_path(@problem), class: 'btn btn-default btn-xs' %>
+<%= link_to 'Back to Problem', problem_path(@problem), class: 'btn btn-secondary btn-xs' %>
