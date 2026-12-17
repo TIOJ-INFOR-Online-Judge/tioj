@@ -101,16 +101,16 @@ function getZipFileAndFormData(form) {
 
   let totalSize = 0;
   const MAX_SIZE = 2 * 1024 * 1024 * 1024;
-  filtered_list.forEach((pair) => {
-    zipFile.file(file_list[pair[0]].name, file_list[pair[0]], {compression: "DEFLATE"});
-    zipFile.file(file_list[pair[1]].name, file_list[pair[1]], {compression: "DEFLATE"});
+  for (const pair of filtered_list) {
     if (file_list[pair[0]].size + file_list[pair[1]].size > MAX_SIZE) {
       alert('Individual testdatum should not exceed 2 GiB.');
       return null;
     }
+    zipFile.file(file_list[pair[0]].name, file_list[pair[0]], {compression: "DEFLATE"});
+    zipFile.file(file_list[pair[1]].name, file_list[pair[1]], {compression: "DEFLATE"});
     totalSize += file_list[pair[0]].size + file_list[pair[1]].size;
     td_pairs.push([file_list[pair[0]].name, file_list[pair[1]].name]);
-  });
+  }
   formData.append('testdatum[testdata_pairs]', JSON.stringify(td_pairs));
   return [zipFile, formData];
 }
@@ -126,11 +126,12 @@ export function initTestdataBatchUpload() {
   $('#testdata-form').on('submit', function (event) {
     event.preventDefault();
 
-    const [zipFile, formData] = getZipFileAndFormData(this);
-    if (zipFile === null) {
+    const result = getZipFileAndFormData(this);
+    if (!result) {
       $('#submit-button').removeAttr('disabled');
       return;
     }
+    const [zipFile, formData] = result;
 
     let url = $(this).attr('action');
     zipFile.generateAsync({type: "blob"}, function updateCallback(progress) {

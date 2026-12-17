@@ -88,7 +88,7 @@ class TestdataController < ApplicationController
       @testdata_errors.add(:base, 'Invalid request')
       respond_to do |format|
         format.html { render action: 'batch_new' }
-        format.json { render json: message, status: :unprocessable_entity }
+        format.json { render json: @testdata_errors, status: :unprocessable_entity }
       end
       return
     end
@@ -99,7 +99,7 @@ class TestdataController < ApplicationController
         format.json { head :no_content }
       else
         format.html { render action: 'batch_new' }
-        format.json { render json: testdata_errors, status: :unprocessable_entity }
+        format.json { render json: @testdata_errors, status: :unprocessable_entity }
       end
     end
   end
