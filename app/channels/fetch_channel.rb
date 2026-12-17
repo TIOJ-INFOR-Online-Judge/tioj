@@ -69,7 +69,8 @@ class FetchChannel < ApplicationCable::Channel
       flag = false
       if submission
         Submission.with_advisory_lock("#{submission.id}") do
-          if submission.result != "waiting"
+          submission = Submission.find_by(id: submission.id)
+          if submission.nil? || submission.result != "waiting"
             if i != n_retry
               flag = true
               next # breaks with_lock
@@ -197,7 +198,7 @@ class FetchChannel < ApplicationCable::Channel
     Submission.with_advisory_lock("#{submission.id}") do
       submission.update_self_with_subtask_result(update_hash, subtask_scores)
     end
-    ActionCable.server.broadcast("submission_#{submission.id}_subtasks", {subtask_scores: subtask_scores})
+    ActionCable.server.broadcast("submission_#{submission.id}_subtasks", {subtask_scores: subtask_scores}) if subtask_scores
     [true, false].each{|full| SubmissionChannel.broadcast_testdata(submission.id, results, full)}
     broadcast_overall(submission, update_hash.merge({result: submission.result, id: submission.id}))
   end
