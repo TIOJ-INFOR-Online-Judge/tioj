@@ -16,6 +16,10 @@
 #  input_compressed  :boolean          default(FALSE)
 #  output_compressed :boolean          default(FALSE)
 #
+# Indexes
+#
+#  index_testdata_on_problem_id_and_position  (problem_id,position)
+#
 
 one_1:
   problem: one

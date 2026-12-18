@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_002958) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_165000) do
   create_table "active_admin_comments", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "namespace"
     t.text "body", size: :medium
@@ -234,7 +234,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_002958) do
     t.integer "post_type", default: 0
     t.boolean "user_visible", default: false
     t.index ["postable_type", "post_type"], name: "index_post_post_type"
-    t.index ["postable_type", "postable_id"], name: "index_post_postable"
     t.index ["postable_type", "postable_id"], name: "index_posts_on_postable"
     t.index ["updated_at"], name: "index_posts_on_updated_at"
     t.index ["user_id"], name: "index_posts_on_user_id"
@@ -421,6 +420,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_002958) do
     t.integer "output_limit", default: 65536
     t.boolean "input_compressed", default: false
     t.boolean "output_compressed", default: false
+    t.index ["problem_id", "position"], name: "index_testdata_on_problem_id_and_position"
   end
 
   create_table "users", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
