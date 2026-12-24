@@ -23,13 +23,15 @@ class ContestsController < ApplicationController
   def calculate_ranking
     unless @contest.is_started?
       authenticate_admin!
+      return if performed?
     end
 
     self_only = false
     c_submissions = nil
     if not @contest.dashboard_during_contest and @contest.is_running?
       authenticate_user!
-      if not current_user.admin?
+      return if performed?
+      if not effective_admin?
         c_submissions = @contest.submissions.where("user_id = ?", current_user.id)
         flash[:notice] = "You can only see your own score."
         self_only = true
@@ -42,7 +44,7 @@ class ContestsController < ApplicationController
     c_submissions = c_submissions.includes(:submission_subtask_result) if @contest.type_ioi_new?
 
     freeze_start = (
-        (current_user&.admin? && !params[:with_freeze]) || self_only ?
+        (effective_admin? && !params[:with_freeze]) || self_only ?
         @contest.end_time : @contest.freeze_after)
     if freeze_start != @contest.end_time and Time.now >= freeze_start
       flash.now[:notice] = "Scoreboard is now frozen."
