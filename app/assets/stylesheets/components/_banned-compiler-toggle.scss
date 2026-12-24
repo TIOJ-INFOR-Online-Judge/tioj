@@ -1,0 +1,17 @@
+.banned-compiler-toggle {
+  .bi-check-square {
+    display: none;
+  }
+}
+
+.btn-check:checked + .banned-compiler-toggle {
+  @include button-variant($danger, $danger);
+
+  .bi-square {
+    display: none;
+  }
+
+  .bi-check-square {
+    display: inline;
+  }
+}

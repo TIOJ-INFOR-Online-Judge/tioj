@@ -37,7 +37,6 @@ en:
       first: "&lt;&lt;"
       next: "&gt;"
       last: "&gt;&gt;"
-      truncate: "........."
   errors:
     messages:
       wrong_size: "is the wrong size (should be %{file_size})"

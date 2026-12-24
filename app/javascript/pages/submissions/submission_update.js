@@ -46,6 +46,7 @@ function updateSubtask(data) {
 }
 
 function updateTestdata(data) {
+  const rowClasses = Object.values(row_class_map).join(' ');
   for (let td of data['testdata']) {
     let pos = td['position'];
     $('#td-time-' + pos).html(time_str(td['time']));
@@ -53,16 +54,30 @@ function updateTestdata(data) {
     $('#td-rss-' + pos).text(td['rss']);
     $('#td-score-' + pos).text(score_str(td['score']));
     $('#td-verdict-' + pos).text(verdict[td['result']]);
-    if (row_class_map[td['result']]) $('#td-row-' + pos).addClass(row_class_map[td['result']]);
+    const row = $('#td-row-' + pos);
+    row.removeClass(rowClasses);
+    if (row_class_map[td['result']]) row.addClass(row_class_map[td['result']]);
     if (td['message_type'] && td['message']) {
-      $('#td-message-row-' + pos).removeClass('no-display');
-      $('#td-row-' + pos + ' .indicator').removeClass('no-display');
+      if (!row.attr('data-bs-toggle')) {
+        row.attr({ 'data-bs-toggle': 'collapse', 'aria-expanded': 'false' });
+        $('#td-message-collapse-' + pos).removeClass('show');
+      }
+      $('#td-message-row-' + pos).removeClass('d-none');
+      row.find('.indicator').removeClass('d-none');
       if (td['message_type'] == 'html') {
         $('#td-message-' + pos).html(td['message']);
       } else {
-        $('#td-message-' + pos).html('<pre class="pre-scrollable" style="margin: 0;"><code class=""></code></pre>');
-        $('#td-message-' + pos + ' code').text(td['message']);
+        const pre = $('<pre>', { class: 'overflow-auto m-0', css: { maxHeight: '340px' } })
+          .append($('<code>').text(td['message']));
+        $('#td-message-' + pos).empty().append(pre);
       }
+    } else {
+      // Reset stale collapse state and content if an earlier update had a message.
+      $('#td-message-row-' + pos).addClass('d-none');
+      $('#td-message-collapse-' + pos).removeClass('show');
+      row.removeAttr('data-bs-toggle aria-expanded');
+      row.find('.indicator').addClass('d-none');
+      $('#td-message-' + pos).empty();
     }
   }
 }
@@ -70,23 +85,23 @@ function updateTestdata(data) {
 function updateResult(data, cable) {
   let to_wait = waiting_verdicts.includes(data['result']);
   $('#verdict').text(verdict[data['result']]);
-  $('#waiting-icon').toggleClass('no-display', !to_wait);
-  $('#overall-result').attr('class', 'panel ' + (panel_class_map[data['result']] || 'panel-default'));
+  $('#waiting-icon').toggleClass('d-none', !to_wait);
+  $('#overall-result').attr('class', panel_class_prefix + (panel_class_map[data['result']] || panel_class_map_default));
   if (['CE', 'CLE', 'JCE'].includes(data['result']) || data['message']) {
-    $('#ce-message').removeClass('no-display');
+    $('#ce-message').removeClass('d-none');
   }
   if (no_task_verdicts.includes(data['result'])) {
-    $('#subtask-results').addClass('no-display');
-    $('#testdata-results').addClass('no-display');
+    $('#subtask-results').addClass('d-none');
+    $('#testdata-results').addClass('d-none');
   }
   if (data['message']) {
-    $('#ce-message-content').removeClass('no-display');
-    $('#ce-message-none').addClass('no-display');
+    $('#ce-message-content').removeClass('d-none');
+    $('#ce-message-none').addClass('d-none');
     $('#ce-message-content code').text(data['message']);
   }
-  if (data['total_time']) $('#total-time').text(data['total_time'])
-  if (data['total_memory']) $('#total-memory').text(data['total_memory'])
-  if ('score' in data) $('#total-score').text(score_str(data['score']));
+  if (data['total_time'] != null) $('#total-time').text(data['total_time']);
+  if (data['total_memory'] != null) $('#total-memory').text(data['total_memory']);
+  if (data['score'] != null) $('#total-score').text(score_str(data['score']));
   // cable message may not always be in order, so delay disconnect to avoid race
   if (!to_wait) setTimeout(() => cable.disconnect(), 1000);
 }
@@ -104,7 +119,7 @@ export function updateSubmissionDetail(data, cable) {
 export function updateMultipleSubmissions(data, cable) {
   let id = data['id'];
   $('#verdict-' + id).attr('class', verdict_class_map[data['result']] || '').text(data['result']);
-  if (data['total_time']) $('#time-' + id).text(data['total_time']);
-  if (data['total_memory']) $('#memory-' + id).text(data['total_memory']);
-  if ('score' in data) $('#score-' + id).text(score_str(data['score']));
+  if (data['total_time'] != null) $('#time-' + id).text(data['total_time']);
+  if (data['total_memory'] != null) $('#memory-' + id).text(data['total_memory']);
+  if (data['score'] != null) $('#score-' + id).text(score_str(data['score']));
 }

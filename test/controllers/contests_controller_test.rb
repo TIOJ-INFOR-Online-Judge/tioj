@@ -135,4 +135,24 @@ class ContestsControllerTest < ActionDispatch::IntegrationTest
     delete sign_out_single_contest_url(@contest_one)
     assert_redirected_to single_contest_url(@contest_one)
   end
+
+  test "register page labels the team select before registration" do
+    sign_in @user_one
+    get register_contest_url(@contest_three)
+    assert_response :success
+    assert_select "label[for='team_id']", text: "Register as team"
+    assert_select "select#team_id[name='team_id']", count: 1
+    assert_select "#team_id", count: 1
+  end
+
+  test "register page keeps a unique team_id DOM ID and label when registered as a team" do
+    sign_in @user_one
+    get register_contest_url(contests(:four))
+    assert_response :success
+    assert_select "label[for='team_id']", text: "As team"
+    assert_select "#team_id", count: 1
+    assert_select "select#team_id[disabled]", count: 1
+    assert_select "input[type='hidden'][name='team_id'][value='#{@team_one.id}']", count: 1
+    assert_select "input[type='hidden'][name='team_id'][id]", count: 0
+  end
 end

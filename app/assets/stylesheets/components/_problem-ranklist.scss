@@ -1,0 +1,22 @@
+.problem-ranklist th {
+  white-space: nowrap;
+
+  span {
+    padding-left: 3px;
+  }
+
+  .icon-asc,
+  .icon-dsc {
+    display: none;
+  }
+
+  &.tablesorter-headerAsc .icon-asc,
+  &.tablesorter-headerDesc .icon-dsc {
+    display: inline;
+  }
+
+  &.tablesorter-headerAsc .icon-non,
+  &.tablesorter-headerDesc .icon-non {
+    display: none;
+  }
+}
