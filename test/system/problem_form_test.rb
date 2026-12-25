@@ -72,6 +72,14 @@ class ProblemFormTest < ApplicationSystemTestCase
       "the added sample input should be as wide as the existing one"
   end
 
+  test "a subtask list emptied before testdata upload does not block later edits" do
+    subtask = problems(:invisible).subtasks.create!(td_list: "0-4", score: 100)
+    assert_equal "", subtask.reload.td_list
+    visit edit_problem_path(problems(:invisible))
+    click_button "Update Problem"
+    assert_text "Problem was successfully updated."
+  end
+
   private
 
   # Chip text without the widget's remove control (an "x" link or a "×" button).

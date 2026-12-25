@@ -9,26 +9,22 @@ class ContestRegistrationsController < InheritedResources::Base
     include ActiveModel::Model
 
     attr_accessor :num_start, :num_end, :username_format, :nickname_format, :password_length, :account_file, :avatar
-    attr_accessor :account_table, :avatar_dir, :avatar_map, :n_start, :n_end
+    attr_accessor :account_table, :avatar_dir, :avatar_map
 
     validates_numericality_of :num_start, greater_than: 0, less_than_or_equal_to: 1024, if: ->{ !account_file }
     validates_numericality_of :num_end, greater_than: 0, less_than_or_equal_to: 1024, if: ->{ !account_file }
-    validates_numericality_of :num_end, greater_than_or_equal_to: :num_start, if: ->{ !account_file }
+    validates_numericality_of :num_end, greater_than_or_equal_to: :num_start, if: ->{ !account_file && !errors.include?(:num_start) }
     validates_presence_of :username_format, if: ->{ !account_file }
     validates_presence_of :nickname_format, if: ->{ !account_file }
     validates_numericality_of :password_length, greater_than_or_equal_to: 4, less_than_or_equal_to: 32, if: ->{ !account_file }
 
     validates_each :username_format, :nickname_format do |record, attr, value|
-      next if record.account_file
+      next if record.account_file || value.blank? || record.errors.include?(:num_start) || record.errors.include?(:num_end)
       begin
-        num_start = record.num_start.to_i
-        num_end = record.num_end.to_i
-        if (num_start..num_end).map{|x| value % x}.uniq.size != num_end - num_start + 1
-          record.errors.add(attr, 'produces duplicate values')
-          next
-        end
-        record.n_start = num_start
-        record.n_end = num_end
+        # only allow widths and precisions below 100
+        raise ArgumentError if value.length > 32 || value.gsub('%%', '').match?(/%[^a-zA-Z%]*\d{3}/)
+        range = record.num_start.to_i..record.num_end.to_i
+        record.errors.add(attr, 'produces duplicate values') if range.map{|x| value % x}.uniq.size != range.size
       rescue ArgumentError
         record.errors.add(attr, 'is not a valid format string')
       end
@@ -55,8 +51,8 @@ class ContestRegistrationsController < InheritedResources::Base
         }
         errors.add(:account_file, 'should contain 1 to 1024 users') unless (1..1024).cover?(@account_table.size)
       else
-        return unless @n_start
-        @account_table = (@n_start..@n_end).map {|x|
+        return if errors.any?
+        @account_table = (num_start.to_i..num_end.to_i).map {|x|
           [username_format % x, nickname_format % x, CHARSET.sample(password_length.to_i, random: SecureRandom).join]
         }
       end
@@ -235,13 +231,10 @@ class ContestRegistrationsController < InheritedResources::Base
   end
 
   def update
-    if @registration.approved
-      @registration.update(approved: false)
-      msg = 'User was successfully unregistered.'
-    else
-      @registration.update(approved: true)
-      msg = 'Registration was successfully approved.'
-    end
+    approved = ActiveModel::Type::Boolean.new.cast(params.expect(contest_registration: [:approved])[:approved])
+    return head :bad_request if approved.nil?
+    @registration.update(approved: approved)
+    msg = approved ? 'Registration was successfully approved.' : 'User was successfully unregistered.'
     helpers.notify_contest_channel @contest.id
     redirect_to contest_contest_registrations_path(@contest), notice: msg
   end

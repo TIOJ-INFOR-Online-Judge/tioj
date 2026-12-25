@@ -172,4 +172,57 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
       assert_select "#search_id[min='#{Problem.minimum(:id)}'][max='#{Problem.maximum(:id)}']", 1
     end
   end
+
+  test "invalid enum values are form errors" do
+    sign_in users(:adminOne)
+    fields = %w[visible_state specjudge_type interlib_type summary_type discussion_visibility]
+    assert_no_changes -> { [@problem.reload.attributes, SampleTestdatum.count] } do
+      patch problem_url(@problem), params: {problem: {**fields.index_with("bogus"), sample_testdata_attributes: [{input: "1", output: "1", display_type: "bogus"}]}}
+    end
+    assert_response :success
+    [*fields, "sample_testdata_display_type"].each { |field| assert_select ".alert-danger li", "#{field.humanize} is not included in the list" }
+  end
+
+  test "create without verdict_ignore_td_list" do
+    sign_in users(:adminOne)
+    assert_difference("Problem.count") do
+      post problems_url, params: {problem: {name: "P", specjudge_type: "none", interlib_type: "none", summary_type: "none"}}
+    end
+    assert_equal "", Problem.last.verdict_ignore_td_list
+  end
+
+  test "changing subtask lists recalculates scores" do
+    sign_in users(:adminOne)
+    submission = submissions(:ac)
+    submission.submission_testdata_results.find_by(position: 1).update!(score: 0)
+    submission.generate_subtask_result
+    submission.save!
+    subtask = subtasks(:one_1)
+    { "1,1-9" => ["1", 0], "5,0" => ["0", 50] }.each do |list, (saved, score)|
+      patch problem_url(@problem), params: {problem: {subtasks_attributes: [{id: subtask.id, td_list: list}]}}
+      assert_redirected_to problem_url(@problem)
+      assert_equal saved, subtask.reload.td_list
+      assert_equal score, submission.reload.score
+    end
+    assert_difference("@problem.subtasks.count") do
+      patch problem_url(@problem), params: {problem: {subtasks_attributes: [{constraints: "text", score: 0}]}}, as: :json
+    end
+    assert_equal "", @problem.subtasks.order(:id).last.td_list
+  end
+
+  {
+    "a blank subtask score" => [{ subtasks_attributes: [{ constraints: "text", score: "" }] }, "Subtasks score is not a number"],
+    "an unknown special judge compiler" => [{ specjudge_compiler_id: 0 }, "Specjudge compiler can't be blank"],
+    "an unknown summary compiler" => [{ summary_compiler_id: 0 }, "Summary compiler can't be blank"],
+    "an unknown problem program compiler" => [{ problem_prog_compiler_id: 0 }, "Problem prog compiler can't be blank"],
+  }.each do |name, (attributes, message)|
+    test "#{name} is a form error" do
+      sign_in users(:adminOne)
+      assert_no_changes -> { [@problem.reload.attributes, @problem.subtasks.count] } do
+        patch problem_url(@problem), params: { problem: { name: "New", **attributes } }
+      end
+      assert_response :success
+      assert_select ".alert-danger li", message
+    end
+  end
 end

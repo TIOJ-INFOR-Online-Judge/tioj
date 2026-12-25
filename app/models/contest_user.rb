@@ -45,5 +45,7 @@ class ContestUser < UserBase
   belongs_to :contest
   validates :username,
     uniqueness: {case_sensitive: false, scope: :contest_id}
+  validates :password, presence: true, on: :create
+  validates :password, confirmation: true
   validates_uniqueness_of :nickname, scope: :contest_id
 end
