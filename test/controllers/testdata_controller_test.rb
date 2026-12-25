@@ -1,4 +1,5 @@
 require "test_helper"
+require "minitest/mock"
 require "zip"
 require "minitest/mock"
 
@@ -226,11 +227,43 @@ class TestdataControllerTest < ActionDispatch::IntegrationTest
     Dir.glob("#{@tmp}/{store_dir,cache_dir}/*")
   end
 
+  test "batch_create blames the archive only for its own errors" do
+    names = ["#{@pre}a", "#{@pre}a/b", "#{@pre}a/b/c", "#{'d' * 256}/a"]
+    zip = make_raw_zip { |z| names.each { |n| z.get_output_stream(n) { |f| f.write('x') } } }
+    names.permutation(2).each do |pair|
+      assert_no_difference -> { Testdatum.count } do
+        batch_create_testdata(zip, [pair])
+      end
+      assert_match 'Invalid request', response.body
+    end
+    Zip::File.stub(:open, ->(*) { raise Errno::ENOSPC }) do
+      assert_raises(Errno::ENOSPC) { batch_create_testdata(zip, [names.first(2)]) }
+    end
+  end
+
   test "batch edit page lists testdata without files" do
     sign_in users(:adminOne)
     get batch_edit_problem_testdata_path(@problem)
     assert_response :success
     assert_select "input[name$='[time_limit]']", 2
+  end
+
+  test "invalid testdata leave no files behind" do
+    with_temporary_testdata do
+      td = create_datum(@problem)
+      large = upload("large.in", "0" * TestdataController::COMPRESS_THRESHOLD)
+      pairs = [["#{@pre}a.in", "#{@pre}a.out"]].to_json
+      [
+        [:post, problem_testdata_path(@problem), { test_input: large }], [:patch, problem_testdatum_path(@problem, td), { test_input: large }],
+        [:post, batch_new_problem_testdata_path(@problem), { testdata_file_list: make_zip("a.in" => "x", "a.out" => "y"), testdata_pairs: pairs }],
+      ].each do |verb, path, attributes|
+        assert_no_changes -> { [Testdatum.order(:id).map(&:attributes), stored_files.sort] }, path do
+          public_send(verb, path, params: { testdatum: { time_limit: -1, vss_limit: 65536, output_limit: 65536, **attributes } })
+        end
+        assert_response :success
+        assert_includes css_select(".alert-danger li").map(&:text), "Time limit must be greater than or equal to 0"
+      end
+    end
   end
 
   test "downloading a testdatum without a file is not found" do

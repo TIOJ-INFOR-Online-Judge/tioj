@@ -95,10 +95,10 @@ class SubmissionsController < ApplicationController
       redirect_to submissions_path, alert: 'CD time %d seconds.' % cd_time
       return
     end
-    current_user.update(last_compiler_id: @submission.compiler_id)
 
     respond_to do |format|
       if saved
+        current_user.update(last_compiler_id: @submission.compiler_id)
         redirect_url = helpers.contest_adaptive_polymorphic_path([@submission], strip_prefix: false)
         ActionCable.server.broadcast('fetch', {type: 'notify', action: 'new', submission_id: @submission.id})
         helpers.notify_contest_channel(@submission.contest_id, @submission.user_id)

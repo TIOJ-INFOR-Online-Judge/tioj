@@ -102,12 +102,11 @@ class ProblemsController < ApplicationController
   end
 
   def create
-    attributes = problem_params
-    @problem = Problem.new(attributes)
-    set_specjudge_attributes(attributes)
-    @ban_compiler_ids = ban_compiler_ids(@problem, attributes)
+    @problem = Problem.new
+    saved = save_problem
+    return if performed?
     respond_to do |format|
-      if @problem.save
+      if saved
         format.html { redirect_to @problem, notice: 'Problem was successfully created.' }
         format.json { render action: 'show', status: :created, location: @problem }
       else
@@ -118,19 +117,11 @@ class ProblemsController < ApplicationController
   end
 
   def update
-    attributes = problem_params
-    @ban_compiler_ids = ban_compiler_ids(@problem, attributes)
+    saved = save_problem
+    return if performed?
+    recalc_score if saved && @scores_changed
     respond_to do |format|
-      @problem.assign_attributes(attributes)
-      set_specjudge_attributes(attributes)
-      pre_ids = @problem.subtasks.collect(&:id)
-      changed = @problem.subtasks.any? {|x| x.score_changed? || x.td_list_changed?}
-      changed ||= @problem.score_precision_changed?
-      if @problem.save
-        changed ||= pre_ids.sort != @problem.subtasks.collect(&:id).sort
-        if changed
-          recalc_score
-        end
+      if saved
         format.html { redirect_to @problem, notice: 'Problem was successfully updated.' }
         format.json { head :no_content }
       else
@@ -163,6 +154,26 @@ class ProblemsController < ApplicationController
   def set_compiler
     @compiler = @contest ? Compiler.where.not(id: @contest.compilers.map{|x| x.id}) : Compiler.all
     @compiler = @compiler.order(order: :asc).to_a
+  end
+
+  def save_problem
+    attributes = problem_params
+    @ban_compiler_ids = ban_compiler_ids(@problem, attributes)
+    attributes[:compiler_ids] = @ban_compiler_ids.to_a if attributes.key?(:compiler_ids)
+    Problem.transaction do
+      begin
+        # assigning compiler_ids writes immediately
+        @problem.assign_attributes(attributes)
+      rescue ActiveRecord::RecordNotFound
+        redirect_back_or_to root_path, alert: 'Invalid compiler, sample testdatum or subtask.'
+        raise ActiveRecord::Rollback
+      end
+      set_specjudge_attributes(attributes)
+      @scores_changed = @problem.score_precision_changed? || @problem.subtasks.any? {|x|
+        x.new_record? || x.marked_for_destruction? || x.score_changed? || x.td_list_changed?
+      }
+      @problem.save or raise ActiveRecord::Rollback
+    end
   end
 
   def set_specjudge_attributes(attributes)

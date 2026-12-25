@@ -291,6 +291,17 @@ class SubmissionsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "anothercode", @submission.code_content.code
   end
 
+  test "last compiler changes only after a successful submission" do
+    @problem.update_column(:code_length_limit, 3)
+    sign_in @user_one
+    assert_no_changes -> { @user_one.reload.last_compiler_id } do
+      post problem_submissions_url(@problem), params: code_params
+    end
+    @problem.update_column(:code_length_limit, 100)
+    post problem_submissions_url(@problem), params: code_params
+    assert_equal compilers(:c99).id, @user_one.reload.last_compiler_id
+  end
+
   private
 
   def code_params
