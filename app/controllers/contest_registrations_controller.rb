@@ -64,6 +64,10 @@ class ContestRegistrationsController < InheritedResources::Base
 
     def validate_avatar
       return unless avatar && @account_table
+      unless avatar.is_a?(ActionDispatch::Http::UploadedFile)
+        errors.add(:avatar, 'is not an uploaded file')
+        return
+      end
       if avatar.size > 32.megabytes
         errors.add(:avatar, 'should not exceed 32 MiB')
       end

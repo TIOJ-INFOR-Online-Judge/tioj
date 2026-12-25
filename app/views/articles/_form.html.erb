@@ -34,7 +34,7 @@
   <label>Attachments</label>
   <%= f.fields_for :attachments do |a| %>
     <div class="form-group">
-      <%= a.text_field :path, disabled: true, class: 'form-control flat' %>
+      <%= a.text_field :path, value: a.object.original_name, disabled: true, class: 'form-control flat' %>
       <div class="row">
         <div class="col-md-4">
           <%= a.file_field :path, class: 'form-control flat' %>

@@ -64,7 +64,8 @@ class TeamsController < ApplicationController
   end
 
   def invite_accept
-    if @team.token != params[:token]
+    token = params[:token]
+    unless @team.token.present? && token.is_a?(String) && ActiveSupport::SecurityUtils.secure_compare(@team.token, token)
       redirect_to teams_path, alert: 'Invalid token'
       return
     end

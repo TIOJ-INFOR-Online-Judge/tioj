@@ -15,14 +15,7 @@ class FetchController < ApplicationController
 
 private
   def authenticate_key
-    if not params[:key]
-      head :unauthorized
-      return
-    end
-    @judge = JudgeServer.find_by(key: params[:key])
-    if not @judge or (not (@judge.ip || "").empty? and @judge.ip != request.remote_ip)
-      head :unauthorized
-      return
-    end
+    @judge = JudgeServer.authenticate(params[:key], request.remote_ip)
+    head :unauthorized unless @judge
   end
 end

@@ -83,4 +83,94 @@ class TestdataControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to batch_edit_problem_testdata_path(@other)
     assert_equal before, Testdatum.where(id: [a.id, b.id]).order(:id).map(&:attributes)
   end
+
+  def batch_create_testdata(file, pairs)
+    sign_in users(:adminOne)
+    post batch_new_problem_testdata_path(@problem), params: { testdatum: { testdata_file_list: file, testdata_pairs: pairs.to_json, time_limit: 1000, vss_limit: 65536, output_limit: 65536 } }
+  end
+
+  def make_raw_zip(&)
+    path = File.join(@tmp, 'raw.zip')
+    Zip::File.open(path, create: true, &)
+    Rack::Test::UploadedFile.new(path, 'application/zip')
+  end
+
+  test "batch_create never touches files outside the archive" do
+    files = { "#{@pre}small" => 'secret', "#{@pre}large" => '0' * TestdataController::COMPRESS_THRESHOLD }
+    files.each { |n, c| File.write(File.join(@tmp, n), c) }
+    names = files.keys.map { |n| "../#{File.basename(@tmp)}/#{n}" }
+    zip = make_raw_zip { |z| names.each { |n| z.get_output_stream(n) { |f| f.write('x') } } }
+    assert_no_difference -> { Testdatum.count } do
+      batch_create_testdata(zip, [names])
+    end
+    assert_match 'Invalid file name in the archive', response.body
+    files.each { |n, c| assert_equal c, File.read(File.join(@tmp, n)) }
+  end
+
+  test "batch_create rejects entries that are not plain files" do
+    File.write(File.join(@tmp, 'target'), 'secret')
+    File.symlink(File.join(@tmp, 'target'), File.join(@tmp, 'link'))
+    work = File.join(@tmp, 'work')
+    Dir.mkdir(work)
+    zip = make_raw_zip do |z|
+      z.get_output_stream('ok') { |f| f.write('x') }
+      z.get_output_stream('.') { |f| f.write('x') }
+      z.get_output_stream('..') { |f| f.write('x') }
+      z.get_output_stream('dir/../file') { |f| f.write('x') }
+      z.get_output_stream('dir/..') { |f| f.write('x') }
+      z.get_output_stream('+file') { |f| f.write('x') }
+      z.get_output_stream('') { |f| f.write('x') }
+      z.mkdir('dir')
+      z.add('link', File.join(@tmp, 'link'))
+    end
+    # rubyzip refuses to create absolute names
+    File.binwrite(zip.path, File.binread(zip.path).gsub('+file', '/file'))
+    tmpdir = ENV['TMPDIR']
+    ENV['TMPDIR'] = work
+    ['', '.', '..', 'dir/../file', 'dir/..', '/file', 'dir/', 'link'].each do |name|
+      assert_no_difference -> { Testdatum.count } do
+        batch_create_testdata(zip, [['ok', name]])
+      end
+      assert_match 'Invalid file name in the archive', response.body, name
+    end
+  ensure
+    ENV['TMPDIR'] = tmpdir
+  end
+
+  test "batch_create accepts files in directories" do
+    pairs = %w[1 2/3].map { |dir| %w[in out].map { |ext| "#{dir}/#{@pre}a.#{ext}" } }
+    zip = make_raw_zip { |z| pairs.flatten.each { |n| z.get_output_stream(n) { |f| f.write(n) } } }
+    assert_difference -> { @problem.testdata.count }, 2 do
+      batch_create_testdata(zip, pairs)
+    end
+    saved = @problem.testdata.order(:id).last(2)
+    assert_equal pairs, saved.map { |td| [td.test_input, td.test_output].map { |f| File.read(f.path) } }
+    saved.each { |td| assert_match(/\A#{@pre}a\.in-\h{8}/, td.test_input_identifier) }
+  end
+
+  test "create and update reject strings instead of uploaded files" do
+    sign_in users(:adminOne)
+    td = create_datum(@problem)
+    str = '0' * TestdataController::COMPRESS_THRESHOLD
+    assert_no_difference -> { Testdatum.count } do
+      post problem_testdata_path(@problem), params: { testdatum: { test_input: str, test_output: str, time_limit: 1000, vss_limit: 65536, output_limit: 65536 } }
+    end
+    assert_response :success
+    assert_match ERB::Util.html_escape("Test input can't be blank"), response.body
+
+    patch problem_testdatum_path(@problem, td), params: { testdatum: { test_input: str } }
+    assert_response :success
+    assert_equal 'x', File.read(td.reload.test_input.path)
+  end
+
+  test "update ignores problem_id param" do
+    sign_in users(:adminOne)
+    td = create_datum(@problem)
+    [{ time_limit: 5 }, { time_limit: 6, test_input: upload('b.in', 'b'), test_output: upload('b.out', 'b') }].each do |params|
+      patch problem_testdatum_path(@problem, td), params: { testdatum: { problem_id: @other.id, **params } }
+      assert_redirected_to problem_testdata_path(@problem)
+      assert_equal [@problem.id, params[:time_limit]], td.reload.values_at(:problem_id, :time_limit)
+      assert File.exist?(td.test_input.path)
+    end
+  end
 end

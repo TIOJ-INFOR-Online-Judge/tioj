@@ -1,6 +1,8 @@
 require "test_helper"
 
 class TeamsControllerTest < ActionDispatch::IntegrationTest
+  include TemporaryAvatars
+
   setup do
     @user_one = users(:userOne)
     @team_one = teams(:one)
@@ -80,5 +82,17 @@ class TeamsControllerTest < ActionDispatch::IntegrationTest
     delete remove_user_team_url(@team_one, user_id: users(:userTwo).id)
     assert_equal @team_one.id, reg.reload.team_id
     assert_equal 1, @team_one.team_user_joints.count
+  end
+
+  test "team without a token cannot be joined" do
+    team = new_team_with(@user_one)
+    sign_in users(:userTwo)
+    [nil, ""].each do |token|
+      team.update_column(:token, token)
+      [{}, {token: ""}].each do |params|
+        assert_no_difference("TeamUserJoint.count") { post invite_team_url(team), params: params }
+        assert_equal "Invalid token", flash[:alert]
+      end
+    end
   end
 end

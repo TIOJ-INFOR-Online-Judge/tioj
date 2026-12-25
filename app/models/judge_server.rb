@@ -12,4 +12,11 @@
 #
 
 class JudgeServer < ApplicationRecord
+  validates :key, presence: true
+
+  def self.authenticate(key, remote_ip)
+    return unless key.is_a?(String) && key.present?
+    judge = find_by(key: key)
+    judge if judge && ['', remote_ip].include?(judge.ip.to_s)
+  end
 end

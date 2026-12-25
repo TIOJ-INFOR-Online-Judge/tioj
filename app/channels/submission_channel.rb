@@ -9,8 +9,9 @@ class SubmissionChannel < ApplicationCable::Channel
       stream_from "submission_#{submission.id}_subtasks"
       full = with_detail && (effective_admin? || (current_user && current_user.id == submission.user_id))
       stream_from "submission_#{submission.id}_testdata#{full ? '_full' : ''}" if with_detail
-      stream_from "submission_#{submission.id}_overall#{effective_admin? ? '' : '_nojce'}"
-      init_data(submission, with_detail: with_detail, with_jce: effective_admin?, full: full)
+      overall = overall_suffix(submission)
+      stream_from "submission_#{submission.id}_overall#{overall}"
+      init_data(submission, overall, with_detail: with_detail, full: full)
     else
       reject && return if params[:id].size > 20
       submissions = Submission.where(id: params[:id])
@@ -18,8 +19,8 @@ class SubmissionChannel < ApplicationCable::Channel
       submissions = submissions.filter{|s| s.allowed_for(current_user, effective_admin?)}
       reject && return if submissions.empty?
       submissions.each do |s|
-        stream_from "submission_#{s.id}_overall_nojce"
-        init_data(s, overall_only: true)
+        stream_from "submission_#{s.id}_overall_public"
+        init_data(s, '_public', overall_only: true)
       end
     end
   end
@@ -32,9 +33,21 @@ class SubmissionChannel < ApplicationCable::Channel
     ActionCable.server.broadcast("submission_#{submission_id}_testdata#{full ? '_full' : ''}", {testdata: results})
   end
 
+  def self.broadcast_overall(submission_id, msg, suffixes = ['', '_nojce', '_public'])
+    suffixes.each do |suffix|
+      hide_message = suffix == '_public' || (suffix == '_nojce' && msg[:result] == 'JCE')
+      ActionCable.server.broadcast("submission_#{submission_id}_overall#{suffix}", hide_message ? msg.except(:message) : msg)
+    end
+  end
+
   private
 
-  def init_data(submission, with_detail: false, with_jce: false, full: false, overall_only: false)
+  def overall_suffix(submission)
+    return '' if effective_admin?
+    ApplicationController.helpers.user_can_view?(current_user, submission, submission.contest) ? '_nojce' : '_public'
+  end
+
+  def init_data(submission, overall, with_detail: false, full: false, overall_only: false)
     unless overall_only
       ActionCable.server.broadcast("submission_#{submission.id}_subtasks", {subtask_scores: submission.get_subtask_result})
       self.class.broadcast_testdata(submission.id, submission.submission_testdata_results.map{|t|
@@ -43,10 +56,9 @@ class SubmissionChannel < ApplicationCable::Channel
         }.to_h
       }, full) if with_detail
     end
-    msg = [:id, :score, :result, :total_time, :total_memory].map{|attr|
+    msg = [:id, :score, :result, :total_time, :total_memory, :message].map{|attr|
       [attr, submission.read_attribute(attr)]
     }.to_h
-    msg[:message] = submission.read_attribute(:message) if with_jce or submission.result != 'JCE'
-    ActionCable.server.broadcast("submission_#{submission.id}_overall#{with_jce ? '' : '_nojce'}", msg)
+    self.class.broadcast_overall(submission.id, msg, [overall])
   end
 end

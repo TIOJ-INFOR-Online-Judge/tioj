@@ -276,8 +276,13 @@ class SubmissionsController < ApplicationController
   end
 
   def normalize_code
-    if params[:submission][:code_file]
-      code = params[:submission][:code_file].read
+    code_file = params[:submission][:code_file]
+    if code_file
+      unless code_file.is_a?(ActionDispatch::Http::UploadedFile)
+        redirect_to submissions_path, alert: 'Invalid code file.'
+        return
+      end
+      code = code_file.read
     else
       code = params[:submission][:code_content_attributes][:code].encode('utf-8', universal_newline: true)
     end

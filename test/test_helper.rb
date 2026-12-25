@@ -38,6 +38,23 @@ module SystemSignInHelper
   end
 end
 
+module TemporaryAvatars
+  def before_setup
+    @tmp = Dir.mktmpdir
+    # version classes remember their own root
+    @avatar_uploaders = [AvatarUploader, *AvatarUploader.versions.values.map { |x| x.build(AvatarUploader) }]
+    @avatar_root = AvatarUploader.root
+    @avatar_uploaders.each { |x| x.root = @tmp }
+    super
+  end
+
+  def after_teardown
+    super
+    @avatar_uploaders.each { |x| x.root = @avatar_root }
+    FileUtils.rm_rf(@tmp)
+  end
+end
+
 class ActionDispatch::IntegrationTest
   include Devise::Test::IntegrationHelpers
 

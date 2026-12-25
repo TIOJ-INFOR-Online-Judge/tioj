@@ -69,4 +69,11 @@ class CommentsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to posts_path
     assert_equal "Edited", @comment.reload.content
   end
+
+  test "author and post cannot be set through params" do
+    sign_in users(:userOne)
+    patch post_comment_url(@post, @comment), params: { comment: { content: "Edited", user_id: users(:userTwo).id, post_id: @other.id } }
+    assert_redirected_to posts_path
+    assert_equal ["Edited", users(:userOne), @post], @comment.reload.then { |c| [c.content, c.user, c.post] }
+  end
 end

@@ -21,6 +21,35 @@ class FetchChannelTest < ActionCable::Channel::TestCase
     end
   end
 
+  test "every overall stream receives results but only the allowed ones receive compile messages" do
+    judge_server = JudgeServer.create!(name: "Fetch channel test judge", key: "fetch-channel-test-key")
+    connection = judge_connection(judge_server)
+    identifier = subscribe_frame(connection, FetchChannel.name)
+    submission = submissions(:ac)
+
+    %w[Validating CE JCE].each do |verdict|
+      perform_action(connection, identifier, action: "submission_result", submission_id: submission.id, verdict: verdict, message: "#{verdict} message")
+    end
+    {"" => ["CE message", "JCE message"], "_nojce" => ["CE message"], "_public" => []}.each do |suffix, messages|
+      payloads = broadcasts("submission_#{submission.id}_overall#{suffix}").map{|b| JSON.parse(b)}
+      assert_equal %w[Validating CE JCE], payloads.pluck("result"), suffix
+      assert_equal messages, payloads.select{|p| p.key?("message")}.pluck("message"), suffix
+    end
+  end
+
+  test "rejects blank and non-string keys" do
+    JudgeServer.new(name: "Blank key", key: "").save!(validate: false)
+    JudgeServer.new(name: "Null key").save!(validate: false)
+    JudgeServer.create!(name: "Valid", key: "fetch-channel-test-key")
+
+    ["key=", "key=%20", "key[]=", "key[]", "key[]=fetch-channel-test-key", "key[a]=fetch-channel-test-key"].each do |query|
+      env = Rack::MockRequest.env_for("/cable?#{query}&version=2.5.0")
+      connection = ApplicationCable::Connection.new(ActionCable.server, env)
+      assert_raises(ActionCable::Connection::Authorization::UnauthorizedError, query) { connection.connect }
+    end
+    assert_empty JudgeServer.where(online: true)
+  end
+
   test "rejects a no-key subscription before retaining it" do
     connection = no_key_connection
     identifier = subscribe_frame(connection, FetchChannel.name)

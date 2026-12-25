@@ -1,6 +1,8 @@
 require "test_helper"
 
 class ContestRegistrationsControllerTest < ActionDispatch::IntegrationTest
+  include TemporaryAvatars
+
   setup do
     @contest = contests(:one)
     @batch_new_params = {contest_registrations_controller_create_form: {
@@ -117,6 +119,22 @@ class ContestRegistrationsControllerTest < ActionDispatch::IntegrationTest
     sign_in users(:adminOne)
     assert_no_difference("ContestUser.count") do
       post batch_new_contest_contest_registrations_url(@contest), params: csv_form((1..1025).map {|i| ["csv#{i}", "n#{i}", 'pass1234']})
+    end
+  end
+
+  test "batch create rejects a string instead of an uploaded avatar" do
+    sign_in users(:adminOne)
+    Dir.mktmpdir do |dir|
+      zip = File.join(dir, 'avatars.zip')
+      Zip::File.open(zip, create: true) {|z| z.get_output_stream('unrelated.png') {|f| f.write('x')}}
+      [zip, ''].each do |value|
+        assert_no_difference("ContestUser.count") do
+          post batch_new_contest_contest_registrations_url(@contest),
+            params: @batch_new_params.deep_merge(contest_registrations_controller_create_form: {avatar: value})
+        end
+        assert_response :success
+        assert_match 'Avatar is not an uploaded file', response.body
+      end
     end
   end
 
