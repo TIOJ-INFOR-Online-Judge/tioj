@@ -1,4 +1,6 @@
 class ErrorsController < ApplicationController
+  skip_before_action :store_location
+
   def not_found
     respond_to do |format|
       format.html { render status: 404 }

@@ -48,6 +48,13 @@ class ArticlesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "blank era means the current year" do
+    { nil => Time.now.year, "" => Time.now.year, "2001" => 2001 }.each do |param, era|
+      post articles_path, params: { era: param, article: { title: 'T', content: 'C', category: 0, public: true } }
+      assert_equal era, Article.order(:id).last.era
+    end
+  end
+
   test "article without a title can be edited" do
     article = create_article
     article.update_column(:title, nil)

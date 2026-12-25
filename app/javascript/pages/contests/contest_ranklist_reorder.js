@@ -5,7 +5,7 @@ Array.prototype.compare = function (arr) {
     }
   }
   if (this.length != arr.length) {
-    this.length < arr.length ? -1 : 1;
+    return this.length < arr.length ? -1 : 1;
   }
   return 0;
 }

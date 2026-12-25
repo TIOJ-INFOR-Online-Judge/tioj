@@ -68,7 +68,7 @@ class ArticlesController < ApplicationController
 private
 
   def get_era
-    if params[:era] == nil
+    if params[:era].blank?
       return Time.now.year
     else
       return params[:era].to_i

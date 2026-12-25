@@ -27,6 +27,12 @@ class ContestsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "new contest page with a query string is not a contest" do
+    sign_in @admin_one
+    get new_contest_url(x: 1)
+    assert_response :success
+  end
+
   test "should register as individual" do
     sign_in @user_one
     post register_update_contest_url(@contest_two)
@@ -180,6 +186,34 @@ class ContestsControllerTest < ActionDispatch::IntegrationTest
       get url
       assert_response :success
     end
+  end
+
+  test "register page offers teams only when the contest allows them" do
+    sign_in users(:userOne)
+    { two: 0, three: 1 }.each do |name, count|
+      get register_contest_url(contests(name))
+      assert_response :success
+      assert_select "select#team_id", count
+      assert_select ".alert", text: /team registration/, count: count
+      assert_select "input[type=submit][value=Register]", count + 1
+    end
+  end
+
+  test "own score notice is shown only on the dashboard" do
+    contest = contests(:four)
+    contest.update!(dashboard_during_contest: false, freeze_minutes: 10000)
+    sign_in users(:userOne)
+    notice = "You can only see your own score."
+
+    get dashboard_contest_url(contest)
+    assert_match notice, response.body
+    get contests_url
+    assert_no_match notice, response.body
+
+    get dashboard_update_contest_url(contest), xhr: true
+    assert_response :success
+    get contests_url
+    assert_no_match notice, response.body
   end
 
   test "new IOI dashboard works without subtask results" do

@@ -63,7 +63,7 @@ class Submission < ApplicationRecord
   validate :code_length_limit, if: :code_length_changed?
   validates_length_of :message, in: 0..65000, allow_nil: true
 
-  accepts_nested_attributes_for :code_content
+  accepts_nested_attributes_for :code_content, update_only: true
 
   def code_length_limit
     if code_length > problem.code_length_limit

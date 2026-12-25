@@ -273,6 +273,16 @@ class SubmissionsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Invalid code file.", flash[:alert]
   end
 
+  test "editing code updates the same record" do
+    sign_in users(:adminOne)
+    assert_no_difference("CodeContent.count") do
+      assert_no_changes -> { @submission.reload.code_content_id } do
+        patch submission_url(@submission), params: code_params.deep_merge(submission: {code_content_attributes: {code: "anothercode"}})
+      end
+    end
+    assert_equal "anothercode", @submission.code_content.code
+  end
+
   private
 
   def code_params
@@ -347,5 +357,8 @@ class SubmissionsControllerTest < ActionDispatch::IntegrationTest
     patch submission_url(@submission), params: { submission: { compiler_id: compilers(:c99).id } }
     assert_redirected_to submission_path(@submission)
     assert_equal [compilers(:c99).id, code], [@submission.reload.compiler_id, @submission.code_content.code]
+    patch submission_url(@submission), params: { submission: { code_content_attributes: { code: "anothercode" } } }
+    assert_redirected_to submission_path(@submission)
+    assert_equal [compilers(:c99).id, "anothercode"], [@submission.reload.compiler_id, @submission.code_content.code]
   end
 end

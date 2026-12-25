@@ -76,4 +76,16 @@ class CommentsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to posts_path
     assert_equal ["Edited", users(:userOne), @post], @comment.reload.then { |c| [c.content, c.user, c.post] }
   end
+
+  test "comment forms of a problem post keep its scope" do
+    user, problem = users(:adminOne), problems(:one)
+    sign_in user
+    commented = problem.posts.create!(title: "T", content: "C", user: user, post_type: :discuss)
+    comment = commented.comments.create!(user: user, title: "T", content: "C")
+
+    get edit_problem_post_comment_path(problem, commented, comment)
+    assert_select "form[action=?]", problem_post_comment_path(problem, commented, comment)
+    get new_problem_post_comment_path(problem, commented)
+    assert_select "form[action=?]", problem_post_comments_path(problem, commented)
+  end
 end
