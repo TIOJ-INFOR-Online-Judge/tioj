@@ -75,10 +75,27 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert_match "Last sign in: never", response.body
   end
 
+  test "malformed filters of failed rejudges do not raise" do
+    [{ a: { b: "WA" } }, [{ a: "WA" }]].each { |value| assert_equal [], failed_rejudges(filter_status: value) }
+    ["0", "-1", "abc", "9" * 40, ["1"], { a: "1" }].each do |value|
+      sign_in @user
+      get changed_submissions_user_path(@user), params: { problem_id: value }
+      assert_response :not_found, value.inspect
+    end
+  end
+
   test "links to pages of the current user keep the path" do
     get "/current_user/changed_problems"
     assert_redirected_to changed_problems_user_path(@user)
     get "/current_user/a/%E4%B8%AD%25"
     assert_redirected_to "/users/userOne/a/%E4%B8%AD%25"
+  end
+
+  private
+
+  def failed_rejudges(**params)
+    get changed_submissions_user_path(@user), params: params
+    assert_response :success
+    Submission.find(css_select("tbody tr td:first-child").map { |cell| cell.text.to_i })
   end
 end

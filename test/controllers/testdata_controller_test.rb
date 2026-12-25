@@ -211,6 +211,21 @@ class TestdataControllerTest < ActionDispatch::IntegrationTest
     assert_match(/\A#{@pre}測資1\.in-\h{8}/, td.test_input_identifier)
   end
 
+  # Uploads of the block go to @tmp instead of td/.
+  def with_temporary_testdata
+    tmp = @tmp
+    previous = %i[store_dir cache_dir].index_with { |name| TestdataUploader.instance_method(name) }
+    previous.each_key { |name| TestdataUploader.define_method(name) { File.join(tmp, name.to_s) } }
+    sign_in users(:adminOne)
+    yield
+  ensure
+    previous.each { |name, method| TestdataUploader.define_method(name, method) }
+  end
+
+  def stored_files
+    Dir.glob("#{@tmp}/{store_dir,cache_dir}/*")
+  end
+
   test "batch edit page lists testdata without files" do
     sign_in users(:adminOne)
     get batch_edit_problem_testdata_path(@problem)
@@ -223,6 +238,36 @@ class TestdataControllerTest < ActionDispatch::IntegrationTest
       sign_in users(:adminOne)
       get testdatum_path(testdata(:one_1), type:)
       assert_response :not_found
+    end
+  end
+
+  test "file names that are too long are refused" do
+    with_temporary_testdata do
+      td = create_datum(@problem)
+      longest = "a" * (255 - 37 - @pre.size)
+      limits = { time_limit: 1000, vss_limit: 65536, output_limit: 65536 }
+      page = new_problem_testdatum_url(@problem)
+      assert_no_changes -> { [Testdatum.order(:id).map(&:attributes), stored_files.sort] } do
+        [[:post, problem_testdata_path(@problem)], [:patch, problem_testdatum_path(@problem, td)]].product(%i[test_input test_output]).each do |(verb, path), key|
+          files = { test_input: upload("b.in", "x"), test_output: upload("b.out", "y"), key => upload("#{longest}a", "x") }
+          public_send(verb, path, params: { testdatum: { **limits, **files } }, headers: { "Referer" => page })
+          assert_denied page, "File name is too long."
+        end
+        ["", "dir/"].each do |dir|
+          names = ["#{dir}#{@pre}#{longest}a", "a"]
+          batch_create_testdata(make_raw_zip { |z| names.each { |n| z.get_output_stream(n) { |f| f.write("x") } } }, [names])
+          assert_form_errors "Invalid file name in the archive"
+        end
+      end
+
+      names = %w[in out].map { |dir| "#{dir}/#{@pre}#{longest}" }
+      assert_difference -> { @problem.testdata.count } do
+        batch_create_testdata(make_raw_zip { |z| names.each { |n| z.get_output_stream(n) { |f| f.write("x") } } }, [names])
+      end
+
+      patch problem_testdatum_path(@problem, td), params: { testdatum: { test_input: upload(longest, "z") } }
+      assert_redirected_to problem_testdata_path(@problem)
+      assert_equal "z", File.read(td.reload.test_input.path)
     end
   end
 end

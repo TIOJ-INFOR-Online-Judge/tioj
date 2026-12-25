@@ -59,7 +59,7 @@ class AnnouncementsController < InheritedResources::Base
   end
 
   def announcement_params
-    params.require(:announcement).permit(:title, :body)
+    params.expect(announcement: [:title, :body])
   end
 
 end

@@ -28,7 +28,7 @@ class SubmissionsController < ApplicationController
   end
 
   def index
-    @submissions = @submissions.order(id: :desc).page(params[:page]).preload(:user, :compiler, :problem)
+    @submissions = @submissions.order(id: :desc).page(page_number).preload(:user, :compiler, :problem)
     unless effective_admin?
       @submissions = @submissions.preload(:contest)
     end
@@ -74,7 +74,7 @@ class SubmissionsController < ApplicationController
     cd_time = @contest ? @contest.cd_time : (Rails.configuration.x.settings.dig(:submission_cd_time) || 15)
     team = @contest&.find_registration(current_user)&.team
 
-    @submission = Submission.new(submission_params)
+    @submission = Submission.new(submission_attributes)
     @submission.user_id = current_user.id
     @submission.problem = @problem
     @submission.contest = @contest
@@ -116,7 +116,7 @@ class SubmissionsController < ApplicationController
 
   def update
     respond_to do |format|
-      if @submission.update(submission_params)
+      if @submission.update(submission_attributes)
         format.html { redirect_to @submission, notice: 'Submission was successfully updated.' }
         format.json { head :no_content }
       else
@@ -138,17 +138,17 @@ class SubmissionsController < ApplicationController
   private
 
   def set_problem_by_param
-    @problem = Problem.find(params[:problem_id]) if params[:problem_id]
+    @problem = Problem.find(params[:problem_id].to_s) if params[:problem_id]
     raise_not_found if @problem && @contest && !@contest.problems.exists?(@problem.id)
   end
 
   def require_problem
-    head :bad_request unless @problem
+    raise ActionController::BadRequest, 'missing problem_id' unless @problem
   end
 
   def set_submissions
     @submissions = Submission
-    @submissions = @submissions.where(problem_id: params[:problem_id]) if params[:problem_id]
+    @submissions = @submissions.where(problem_id: @problem.id) if @problem
     if @contest
       @submissions = @submissions.where(contest_id: @contest.id)
       unless effective_admin?
@@ -174,17 +174,15 @@ class SubmissionsController < ApplicationController
     end
     @submissions = @submissions.where(problem_id: params[:filter_problem]) if params[:filter_problem].present?
     if not params[:filter_username].blank?
-      usr_clause = UserBase.select(:id).where('username LIKE ?', ActiveRecord::Base.sanitize_sql_like(params[:filter_username])).to_sql
+      usr_clause = UserBase.select(:id).where('username LIKE ?', ActiveRecord::Base.sanitize_sql_like(params[:filter_username].to_s)).to_sql
       @submissions = @submissions.where("user_id IN (#{usr_clause})")
     end
     @submissions = @submissions.where(user_id: params[:filter_user_id]) if params[:filter_user_id].present?
 
-    filter_status = params[:filter_status]
-    filter_status = filter_status.values if filter_status.is_a?(ActionController::Parameters)
-    @submissions = @submissions.where(result: Array(filter_status) & @verdict.keys) if filter_status.present?
+    filter_status = normalize_filter_values(params[:filter_status])
+    @submissions = @submissions.where(result: filter_status & @verdict.keys) if filter_status.present?
 
-    filter_compiler = params[:filter_compiler]
-    filter_compiler = filter_compiler.values if filter_compiler.is_a?(ActionController::Parameters)
+    filter_compiler = normalize_filter_values(params[:filter_compiler])
     @submissions = @submissions.where(compiler_id: filter_compiler.map(&:to_i)) if filter_compiler.present?
   end
 
@@ -242,7 +240,7 @@ class SubmissionsController < ApplicationController
   def check_compiler
     attributes = submission_params
     return if action_name == 'update' && !attributes.key?(:compiler_id)
-    unless @compiler.any? { |c| c.id == attributes[:compiler_id].to_i }
+    unless @compiler.any? { |c| c.id == attributes[:compiler_id].to_s.to_i }
       redirect_to submissions_path, alert: 'Invalid compiler.'
       return
     end
@@ -288,18 +286,23 @@ class SubmissionsController < ApplicationController
       end
       code = code_file.read
     else
-      code = params[:submission][:code_content_attributes][:code].encode('utf-8', universal_newline: true)
+      code = submission_params.dig(:code_content_attributes, :code)
+      raise ActionController::BadRequest, 'missing code' unless code.is_a?(String)
+      code = code.encode('utf-8', universal_newline: true)
     end
-    params[:submission][:code_content_attributes][:code] = code
-    params[:submission][:code_length] = code.bytesize
+    @code_attributes = {code_content_attributes: {code: code}, code_length: code.bytesize}
   end
 
   # Never trust parameters from the scary internet, only allow the white list through.
   def submission_params
-    params.require(:submission).permit(
+    params.expect(submission: [
       :compiler_id,
-      :code_length,
+      :code_file,
       code_content_attributes: [:code]
-    )
+    ])
+  end
+
+  def submission_attributes
+    submission_params.slice(:compiler_id).merge(@code_attributes || {})
   end
 end

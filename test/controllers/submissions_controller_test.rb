@@ -260,6 +260,14 @@ class SubmissionsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "code file works without code content" do
+    sign_in users(:adminOne)
+    file = Rack::Test::UploadedFile.new(StringIO.new("a\r\nb"), 'text/plain', original_filename: 'a.c')
+    post problem_submissions_url(@problem), params: {submission: {compiler_id: compilers(:c99).id, code_file: file}}
+    assert_redirected_to submission_url(Submission.last)
+    assert_equal "a\r\nb", Submission.last.code_content.code
+  end
+
   test "code file must be an uploaded file" do
     path = Rails.root.join('config.ru').to_s
     params = {submission: {compiler_id: compilers(:c99).id, code_file: path, code_content_attributes: {code: "somecode"}}}
@@ -287,6 +295,12 @@ class SubmissionsControllerTest < ActionDispatch::IntegrationTest
 
   def code_params
     {submission: {compiler_id: compilers(:c99).id, code_content_attributes: {code: "somecode"}}}
+  end
+
+  def assert_listed(expected, url, params = {})
+    get url, params: params
+    assert_response :success
+    assert_equal expected.map(&:id).sort, css_select("td[id^=verdict-]").map { |cell| cell[:id].delete_prefix("verdict-").to_i }.sort, "#{url} #{params}"
   end
 
   def assert_submission_cd(problem, contest = nil, accepted:)
@@ -341,6 +355,17 @@ class SubmissionsControllerTest < ActionDispatch::IntegrationTest
     [submission_url(@submission), new_problem_submission_url(@problem)].each do |url|
       get url
       assert_response :success
+    end
+  end
+
+  test "malformed list filters do not raise" do
+    %i[filter_problem filter_username filter_user_id filter_status filter_compiler].product([{ a: { b: "1" } }, [{ a: "x" }], ["9" * 40, "-1"]]).each do |filter, value|
+      assert_listed [], submissions_url, filter => value
+    end
+    assert_listed [], submissions_url, filter_username: ["userOne"]
+    [["1"], { a: "1" }, "9" * 40, ""].each do |value|
+      get submissions_url, params: { problem_id: value }
+      assert_response :not_found
     end
   end
 

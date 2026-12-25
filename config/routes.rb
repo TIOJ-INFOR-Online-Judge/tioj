@@ -116,7 +116,7 @@ Rails.application.routes.draw do
   resources :articles
   resources :testdata, only: [:show]
 
-  resources :users, constraints: { id: /[^\/]+/ }, defaults: { format: :html }, format: false do
+  resources :users, only: [:index, :show], constraints: { id: /[^\/]+/ }, defaults: { format: :html }, format: false do
     if Rails.configuration.x.settings.dig(:old_submission_views)
       member do
         get 'changed_problems'
@@ -145,8 +145,7 @@ Rails.application.routes.draw do
   root 'welcome#index'
 
   # Custom error pages
-  match '/404', to: 'errors#not_found', via: :all
-  match '/500', to: 'errors#internal_server_error', via: :all
+  match '/:status', to: 'errors#show', via: :all, constraints: { status: /[45]\d\d/ }
 
   # For details on the DSL available within this file, see http://guides.rubyonrails.org/routing.html
 end

@@ -13,7 +13,16 @@ module Tioj
     config.load_defaults 8.1
     config.time_zone = "Taipei"
     config.site_name = "TIOJ INFOR Online Judge"
-    config.exceptions_app = self.routes
+    # The parameters of the failed request may be what could not be parsed.
+    config.exceptions_app = ->(env) do
+      routes.call(env.merge('action_dispatch.request.query_parameters' => {}, 'action_dispatch.request.request_parameters' => {}))
+    end
+    config.action_dispatch.rescue_responses.merge!(
+      "ActiveModel::RangeError" => :unprocessable_content,
+      "ActiveRecord::NotNullViolation" => :unprocessable_content,
+      "ActiveRecord::RangeError" => :unprocessable_content,
+      "ActiveRecord::ValueTooLong" => :unprocessable_content
+    )
     begin
       config.x.settings = config_for(:settings)
       if !config.x.settings

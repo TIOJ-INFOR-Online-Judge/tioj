@@ -1,7 +1,7 @@
 class ProblemsController < ApplicationController
   before_action :authenticate_user_and_running_if_single_contest!, only: [:show]
   before_action :authenticate_admin!, except: [:index, :show, :ranklist, :ranklist_old]
-  before_action :set_problem, only: [:show, :edit, :update, :destroy, :ranklist, :ranklist_old, :rejudge]
+  before_action :set_problem, only: [:show, :edit, :update, :destroy, :ranklist, :ranklist_old, :rejudge, :delete_submissions]
   before_action :set_testdata, only: [:show]
   before_action :set_compiler, only: [:new, :edit, :update, :create]
   before_action :check_visibility!, only: [:show, :ranklist, :ranklist_old]
@@ -47,8 +47,8 @@ class ProblemsController < ApplicationController
   end
 
   def index
-    if not params[:search_id].blank?
-      redirect_to problem_path(params[:search_id])
+    if params[:search_id].present?
+      redirect_to problem_path(params[:search_id].to_s)
       return
     end
 
@@ -57,14 +57,14 @@ class ProblemsController < ApplicationController
     @min_id, @max_id = listed.minimum(:id), listed.maximum(:id)
     @problems = listed.includes(:tags, :solution_tags)
     if not params[:search_name].blank?
-      sanitized = ActiveRecord::Base.send(:sanitize_sql_like, params[:search_name])
+      sanitized = ActiveRecord::Base.send(:sanitize_sql_like, params[:search_name].to_s)
       @problems = @problems.where("name LIKE ?", "%#{sanitized}%")
     end
     if not params[:tag].blank?
       @problems = @problems.where(id: Problem.tagged_with(params[:tag]).select(:id))
     end
 
-    @problems = @problems.order(id: :asc).page(params[:page]).per(100)
+    @problems = @problems.order(id: :asc).page(page_number).per(100)
 
     problem_ids = @problems.map(&:id).to_a
     query_user_id = current_user&.id || 0
@@ -105,7 +105,7 @@ class ProblemsController < ApplicationController
     attributes = problem_params
     @problem = Problem.new(attributes)
     set_specjudge_attributes(attributes)
-    @ban_compiler_ids = ban_compiler_ids_from_params(@problem)
+    @ban_compiler_ids = ban_compiler_ids(@problem, attributes)
     respond_to do |format|
       if @problem.save
         format.html { redirect_to @problem, notice: 'Problem was successfully created.' }
@@ -118,9 +118,9 @@ class ProblemsController < ApplicationController
   end
 
   def update
-    @ban_compiler_ids = ban_compiler_ids_from_params(@problem)
+    attributes = problem_params
+    @ban_compiler_ids = ban_compiler_ids(@problem, attributes)
     respond_to do |format|
-      attributes = problem_params
       @problem.assign_attributes(attributes)
       set_specjudge_attributes(attributes)
       pre_ids = @problem.subtasks.collect(&:id)
@@ -208,7 +208,7 @@ class ProblemsController < ApplicationController
 
   # Never trust parameters from the scary internet, only allow the white list through.
   def problem_params
-    params.require(:problem).permit(
+    params.expect(problem: [
       :name,
       :description,
       :input,
@@ -244,23 +244,22 @@ class ProblemsController < ApplicationController
       :strict_mode,
       :skip_group,
       sample_testdata_attributes:
-      [
+      [[
         :id,
-        :problem_id,
         :input,
         :output,
         :display_type,
         :_destroy
-      ],
+      ]],
       compiler_ids: [],
       subtasks_attributes:
-      [
+      [[
         :id,
         :td_list,
         :constraints,
         :score,
         :_destroy
-      ],
-    )
+      ]],
+    ])
   end
 end

@@ -22,7 +22,7 @@ class ContestRegistrationsController < InheritedResources::Base
       next if record.account_file || value.blank? || record.errors.include?(:num_start) || record.errors.include?(:num_end)
       begin
         # only allow widths and precisions below 100
-        raise ArgumentError if value.length > 32 || value.gsub('%%', '').match?(/%[^a-zA-Z%]*\d{3}/)
+        raise ArgumentError if !value.is_a?(String) || value.length > 32 || value.gsub('%%', '').match?(/%[^a-zA-Z%]*\d{3}/)
         range = record.num_start.to_i..record.num_end.to_i
         record.errors.add(attr, 'produces duplicate values') if range.map{|x| value % x}.uniq.size != range.size
       rescue ArgumentError
@@ -38,7 +38,7 @@ class ContestRegistrationsController < InheritedResources::Base
       if account_file
         begin
           content = account_file.read.force_encoding(Encoding::UTF_8)
-          unless content.valid_encoding?
+          unless content.valid_encoding? && content.exclude?("\0")
             errors.add(:account_file, 'is not encoded in UTF-8')
             return
           end
@@ -210,10 +210,11 @@ class ContestRegistrationsController < InheritedResources::Base
   end
 
   def create
-    if params[:use_regex] == '1'
+    username = params[:username].to_s
+    if cast_boolean(params[:use_regex])
       begin
-        raise RegexpError if params[:username].blank?
-        pat = Regexp.new(params[:username].to_s, timeout: 1)
+        raise RegexpError if username.blank?
+        pat = Regexp.new(username, timeout: 1)
         new_registrations = User.all.pluck(:id, :username).filter{|x| pat.match(x[1])}.map{|x|
           {user_id: x[0], contest_id: @contest.id, approved: true}
         }
@@ -229,7 +230,7 @@ class ContestRegistrationsController < InheritedResources::Base
         redirect_to contest_contest_registrations_path(@contest), notice: "Users were successfully registered."
       end
     else
-      @user = User.where(username: params[:username]).first
+      @user = User.where(username: username).first
       if @user
         registered = begin
           @contest.contest_registrations.create(user: @user, approved: true).persisted?
@@ -249,8 +250,8 @@ class ContestRegistrationsController < InheritedResources::Base
   end
 
   def update
-    approved = ActiveModel::Type::Boolean.new.cast(params.expect(contest_registration: [:approved])[:approved])
-    return head :bad_request if approved.nil?
+    approved = cast_boolean(params.expect(contest_registration: [:approved])[:approved])
+    raise ActionController::BadRequest, 'invalid value: contest_registration[approved]' if approved.nil?
     @registration.update!(approved: approved)
     msg = approved ? 'Registration was successfully approved.' : 'User was successfully unregistered.'
     helpers.notify_contest_channel @contest.id
@@ -299,14 +300,12 @@ class ContestRegistrationsController < InheritedResources::Base
   end
 
   def batch_create_params
-    params.require(:contest_registrations_controller_create_form).permit(
+    params.expect(contest_registrations_controller_create_form: [
       :num_start, :num_end, :username_format, :nickname_format, :password_length, :account_file, :avatar
-    )
+    ])
   end
 
   def contest_user_params
-    params.require(:contest_user).permit(
-      :username, :nickname, :password, :password_confirmation
-    )
+    params.expect(contest_user: [:username, :nickname, :password, :password_confirmation])
   end
 end

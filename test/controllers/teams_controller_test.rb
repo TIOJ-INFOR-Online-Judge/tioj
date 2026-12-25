@@ -95,4 +95,18 @@ class TeamsControllerTest < ActionDispatch::IntegrationTest
       end
     end
   end
+
+  def listed_teams(**params)
+    get teams_url, params: params
+    assert_response :success
+    css_select("tbody tr td:first-child a").map { |link| link[:href][/\d+\z/].to_i }
+  end
+
+  test "malformed team search values do not raise" do
+    [["Team"], { a: "Team" }].each { |value| assert_equal [], listed_teams(search_teamname: value) }
+    [["userOne"], { a: "userOne" }, [{ a: "userOne" }]].each do |value|
+      get teams_url, params: { search_username: value }
+      assert_denied teams_path, "No such user."
+    end
+  end
 end

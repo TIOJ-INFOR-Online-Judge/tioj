@@ -93,7 +93,7 @@ class ContestsController < ApplicationController
   end
 
   def index
-    @contests = Contest.order(id: :desc).page(params[:page])
+    @contests = Contest.order(id: :desc).page(page_number)
     @registrations = @contests.map { |contest| contest.find_registration(current_user) }.compact
     @registrations = @registrations.map{|x| [x.contest_id, x.approved]}.to_h
   end
@@ -113,10 +113,11 @@ class ContestsController < ApplicationController
   end
 
   def create
-    @contest = Contest.new(contest_params)
-    @ban_compiler_ids = ban_compiler_ids_from_params(@contest)
+    attributes = contest_params
+    @contest = Contest.new(attributes)
+    @ban_compiler_ids = ban_compiler_ids(@contest, attributes)
     respond_to do |format|
-      if !tasks_valid?
+      if !tasks_valid?(attributes)
         format.html { render action: 'new' }
         format.json { render json: @contest.errors, status: :unprocessable_entity }
       elsif @contest.save
@@ -131,19 +132,20 @@ class ContestsController < ApplicationController
 
   def update
     update_registration = @contest.require_approval?
-    @ban_compiler_ids = ban_compiler_ids_from_params(@contest)
+    attributes = contest_params
+    @ban_compiler_ids = ban_compiler_ids(@contest, attributes)
     respond_to do |format|
-      if !tasks_valid?
+      if !tasks_valid?(attributes)
         format.html { render action: 'edit' }
         format.json { render json: @contest.errors, status: :unprocessable_entity }
       else
         begin
-          ret = @contest.update(contest_params)
+          ret = @contest.update(attributes)
         rescue ActiveRecord::RecordNotUnique
-          params[:contest][:contest_problem_joints_attributes].each {|key, val| val.delete(:id)}
+          nested_rows(attributes[:contest_problem_joints_attributes]).each {|row| row.delete(:id)}
           ActiveRecord::Base.transaction do
             @contest.contest_problem_joints.destroy_all()
-            ret = @contest.update(contest_params)
+            ret = @contest.update(attributes)
           end
         end
         if ret
@@ -179,8 +181,9 @@ class ContestsController < ApplicationController
       return
     end
     user_id = current_user.id
-    team_id = params[:team_id].presence&.to_i
-    if team_id && params[:cancel] != '1'
+    team_id = params[:team_id].to_s.presence&.to_i
+    cancel = cast_boolean(params[:cancel])
+    if team_id && !cancel
       if not @contest.allow_team_register? then
         flash[:alert] = 'Register as team is not allowed in this contest.'
         redirect_to @contest
@@ -196,7 +199,7 @@ class ContestsController < ApplicationController
 
     # lock for team size check
     ContestRegistration.with_advisory_lock("#{@contest.id}") do
-      if params[:cancel] == '1'
+      if cancel
         destroyed = @contest.contest_registrations.where(user_id: user_id, team_id: team_id).destroy_all
         respond_to do |format|
           if destroyed.empty?
@@ -231,7 +234,7 @@ class ContestsController < ApplicationController
   ## Single Contest
 
   def sign_in_post
-    sign_in_params = params.require(:user).permit(:username, :password)
+    sign_in_params = params.expect(user: [:username, :password])
     order_clause = UserBase.arel_table[:type].eq('ContestUser').desc # ORDER BY (type='ContestUser') DESC
     user = @contest.approved_registered_users.where(username: sign_in_params[:username]).order(order_clause).first
     if user && user.valid_password?(sign_in_params[:password])
@@ -274,10 +277,12 @@ class ContestsController < ApplicationController
     end
   end
 
-  def tasks_valid?
-    problem_params = contest_params[:contest_problem_joints_attributes]&.values
-    return true if problem_params.nil?
-    problems = problem_params.map { |val| Integer(val['problem_id'], exception: false) }
+  def nested_rows(rows)
+    rows.is_a?(Array) ? rows : rows.values
+  end
+
+  def tasks_valid?(attributes)
+    problems = nested_rows(attributes[:contest_problem_joints_attributes] || []).map { |val| Integer(val['problem_id'], exception: false) }
     if problems.any?{ |e| e.nil? }
       @contest.errors.add(:problems, '- Invalid problem')
       return false
@@ -305,7 +310,7 @@ class ContestsController < ApplicationController
 
   # Never trust parameters from the scary internet, only allow the white list through.
   def contest_params
-    params.require(:contest).permit(
+    attributes = params.expect(contest: [
       :title,
       :description,
       :description_before_contest,
@@ -326,11 +331,15 @@ class ContestsController < ApplicationController
       :default_single_contest,
       :max_team_size,
       compiler_ids: [],
-      contest_problem_joints_attributes: [
+      contest_problem_joints_attributes: [[
         :id,
         :problem_id,
         :_destroy
-      ]
-    )
+      ]]
+    ])
+    %i[start_time end_time register_before].each do |key|
+      raise ActionController::BadRequest, "invalid value: #{key}" unless attributes[key].nil? || attributes[key].is_a?(String)
+    end
+    attributes
   end
 end

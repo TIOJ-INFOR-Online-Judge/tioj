@@ -3,7 +3,7 @@ class UsersController < ApplicationController
   before_action :set_user, only: [:show, :changed_problems, :changed_submissions]
 
   def index
-    @users = Kaminari.paginate_array(get_sorted_user).page(params[:page]).per(25)
+    @users = Kaminari.paginate_array(get_sorted_user).page(page_number).per(25)
   end
 
   def show
@@ -18,7 +18,7 @@ class UsersController < ApplicationController
     ac_old = @user.submissions.joins(:old_submission).select(:problem_id).where(old_submission: {result: 'AC'}).group(:problem_id).map(&:problem_id)
     changed = ac_old - ac_cur
     @problems = Problem.listed(include_hidden: current_user.admin?).where(id: changed)
-    @problems = @problems.order(id: :asc).page(params[:page]).per(50)
+    @problems = @problems.order(id: :asc).page(page_number).per(50)
   end
 
   def changed_submissions
@@ -29,11 +29,12 @@ class UsersController < ApplicationController
     end
     @submissions = @submissions.includes(:old_submission).where(old_submission: {result: 'AC'}).where.not(result: 'AC')
     if not params[:problem_id].blank?
-      @problem = Problem.find(params[:problem_id])
-      @submissions = @submissions.where(problem_id: params[:problem_id])
+      @problem = Problem.find(params[:problem_id].to_s)
+      @submissions = @submissions.where(problem_id: @problem.id)
     end
-    @submissions = @submissions.where(result: params[:filter_status]) if not params[:filter_status].blank?
-    @submissions = @submissions.order(id: :desc).page(params[:page]).preload(:user, :compiler, :problem)
+    filter_status = normalize_filter_values(params[:filter_status])
+    @submissions = @submissions.where(result: filter_status & @verdict.keys) if filter_status.present?
+    @submissions = @submissions.order(id: :desc).page(page_number).preload(:user, :compiler, :problem)
   end
 
   def current
