@@ -19,7 +19,7 @@
       <th>Username</th>
       <th>Nickname</th>
       <th>
-        <%= button_to 'Delete All', batch_op_contest_contest_registrations_path(@contest), params: {action_type: 'delete_contest_users'}, class: 'btn btn-xs btn-danger', style: 'font-size: 14px', data: {confirm: 'Are you sure to delete? This will permanently delete all their submissions.'} %>
+        <%= button_to 'Delete All', batch_op_contest_contest_registrations_path(@contest), params: {action_type: 'delete_contest_users'}, class: 'btn btn-xs btn-danger', data: {confirm: 'Are you sure to delete? This will permanently delete all their submissions.'} %>
       </th>
     </tr>
     <% @contest_users.each do |item| %>
@@ -85,7 +85,7 @@
         <th>Username</th>
         <th>Nickname</th>
         <th>
-          <%= button_to 'Unregister All', batch_op_contest_contest_registrations_path(@contest), params: {action_type: 'unregister_all'}, class: 'btn btn-xs btn-danger', style: 'font-size: 14px', data: {confirm: 'Are you sure to unregister all users?'} %>
+          <%= button_to 'Unregister All', batch_op_contest_contest_registrations_path(@contest), params: {action_type: 'unregister_all'}, class: 'btn btn-xs btn-danger', data: {confirm: 'Are you sure to unregister all users?'} %>
         </th>
       </tr>
     </thead>
@@ -124,7 +124,7 @@
         <th>Team Name</th>
         <th>Member</th>
         <th>
-          <%= button_to 'Unregister All', batch_op_contest_contest_registrations_path(@contest), params: {action_type: 'unregister_all'}, class: 'btn btn-xs btn-danger', style: 'font-size: 14px', data: {confirm: 'Are you sure to unregister all teams?'} %>
+          <%= button_to 'Unregister All', batch_op_contest_contest_registrations_path(@contest), params: {action_type: 'unregister_all'}, class: 'btn btn-xs btn-danger', data: {confirm: 'Are you sure to unregister all teams?'} %>
         </th>
       </tr>
     </thead>
@@ -169,8 +169,8 @@
         <th>Team</th>
         <th>
           <div class="d-flex gap-1">
-            <%= button_to 'Approve All', batch_op_contest_contest_registrations_path(@contest), params: {action_type: 'approve_all'}, class: 'btn btn-xs btn-info', style: 'font-size: 14px', data: {confirm: 'Are you sure to approve all registrations?'} %>
-            <%= button_to 'Delete All', batch_op_contest_contest_registrations_path(@contest), params: {action_type: 'delete_unapproved'}, class: 'btn btn-xs btn-danger', style: 'font-size: 14px', data: {confirm: 'Are you sure to delete all unapproved registrations?'} %>
+            <%= button_to 'Approve All', batch_op_contest_contest_registrations_path(@contest), params: {action_type: 'approve_all'}, class: 'btn btn-xs btn-info', data: {confirm: 'Are you sure to approve all registrations?'} %>
+            <%= button_to 'Delete All', batch_op_contest_contest_registrations_path(@contest), params: {action_type: 'delete_unapproved'}, class: 'btn btn-xs btn-danger', data: {confirm: 'Are you sure to delete all unapproved registrations?'} %>
           </div>
         </th>
       </tr>

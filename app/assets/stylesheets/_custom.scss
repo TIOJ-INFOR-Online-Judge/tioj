@@ -238,11 +238,6 @@ pre.code-block[class*="language-"] {
   }
 }
 
-// Light tables (cards, homepage) hover like regular tables.
-.table-light {
-  --bs-table-hover-bg: #{$table-hover-bg};
-}
-
 // Preserve the homepage well backgrounds.
 .well-lg {
   background-color: #f5f5f5;
@@ -266,7 +261,7 @@ label {
 }
 
 // Flat UI previews the check mark while an unchecked box or its label is hovered.
-.form-check-input[type="checkbox"]:not(:checked, :disabled, .form-switch > *):is(:hover, .form-check:hover > *, :has(+ .form-check-label:hover)) {
+.form-check-input[type="checkbox"]:not(:checked, :disabled, .form-switch > *):is(:hover, :has(+ .form-check-label:hover)) {
   --bs-form-check-bg-image: #{escape-svg($form-check-input-checked-bg-image)};
 }
 
@@ -390,8 +385,8 @@ label {
 }
 
 // Single selects never type into the control (plain ones have no input; searchable ones search in the list).
-.ts-wrapper.single .ts-control,
-.ts-wrapper.single.input-active .ts-control {
+.ts-wrapper.single:not(.disabled) .ts-control,
+.ts-wrapper.single:not(.disabled).input-active .ts-control {
   cursor: pointer;
 }
 

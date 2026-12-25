@@ -212,7 +212,7 @@
   <h6 class="card-header">
     Subtasks
   </h6>
-  <table class="table table-hover table-striped table-sm mb-0 table-light">
+  <table class="table table-hover table-striped table-sm mb-0">
     <% show_cons = @problem.subtasks.map{|s| s.constraints}.any?{|x| x && x.size > 0} %>
     <thead>
       <tr>
@@ -243,7 +243,7 @@
     <%= collapse_indicator_glyph %>
   </h6>
   <div class="collapse show" id="collapseLimit">
-    <table class="table table-hover table-striped table-sm mb-0 table-light">
+    <table class="table table-hover table-striped table-sm mb-0">
       <thead>
         <tr>
           <th>No.</th>

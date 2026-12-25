@@ -2,7 +2,9 @@
 <h4 class="page-header">Contests</h4>
 
 <% if current_user&.admin? %>
-  <%= link_to 'New Contest', new_contest_path, class: 'btn btn-success' %>
+  <div class="mb-3">
+    <%= link_to 'New Contest', new_contest_path, class: 'btn btn-success' %>
+  </div>
 <% end %>
 <%= paginate @contests %>
 <table class="table table-hover table-sm table-striped">
