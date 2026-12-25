@@ -24,8 +24,8 @@ class SubmissionChannelTest < ActionCable::Channel::TestCase
   test "anonymous visitor can subscribe to a public problem submission" do
     subscribe id: @public_submission.id
     assert subscription.confirmed?
-    assert_has_stream "submission_#{@public_submission.id}_overall_nojce"
-    assert_equal 1, broadcasts("submission_#{@public_submission.id}_overall_nojce").size
+    assert_has_stream "submission_#{@public_submission.id}_overall_public"
+    assert_equal 1, broadcasts("submission_#{@public_submission.id}_overall_public").size
   end
 
   test "admin can subscribe to a hidden problem submission" do
@@ -38,8 +38,8 @@ class SubmissionChannelTest < ActionCable::Channel::TestCase
   test "batch subscription excludes hidden submissions" do
     subscribe id: [@public_submission.id, @hidden_submission.id]
     assert subscription.confirmed?
-    assert_equal ["submission_#{@public_submission.id}_overall_nojce"], subscription.streams
-    assert_empty broadcasts("submission_#{@hidden_submission.id}_overall_nojce")
+    assert_equal ["submission_#{@public_submission.id}_overall_public"], subscription.streams
+    assert_empty broadcasts("submission_#{@hidden_submission.id}_overall_public")
   end
 
   test "batch subscription with only hidden submissions is rejected" do
@@ -109,16 +109,70 @@ class SubmissionChannelTest < ActionCable::Channel::TestCase
     assert_equal ["secret", "live"], testdata_payloads("submission_#{@public_submission.id}_testdata_full").map{|p| p[0]["message"]}
   end
 
+  test "anonymous visitor does not stream the compile message but an admin does" do
+    assert_overall_messages(@public_submission, nil, "_public", {"CE" => [], "JCE" => []})
+    assert_overall_messages(@public_submission, users(:adminOne), "", {"CE" => %w[stored live], "JCE" => %w[stored live]})
+  end
+
+  test "other user does not stream the compile message but the owner does except for JCE" do
+    assert_overall_messages(@public_submission, users(:userTwo), "_public", {"CE" => [], "JCE" => []})
+    assert_overall_messages(@public_submission, users(:userOne), "_nojce", {"CE" => %w[stored live], "JCE" => []})
+  end
+
+  test "unapproved teammate does not stream the compile message but an approved one does except for JCE" do
+    submission = ended_contest_submission
+    contest_registrations(:two).update!(approved: false)
+    assert_overall_messages(submission, users(:userTwo), "_public", {"CE" => [], "JCE" => []})
+    contest_registrations(:two).update!(approved: true)
+    assert_overall_messages(submission, users(:userTwo), "_nojce", {"CE" => %w[stored live], "JCE" => []})
+  end
+
+  test "admin in single-contest mode does not stream the compile message of another user" do
+    submission = ended_contest_submission
+    assert_overall_messages(submission, users(:adminOne), "_public", {"CE" => [], "JCE" => []}, single_contest: submission.contest)
+  end
+
+  test "batch subscription does not stream the compile message to any viewer" do
+    submission = ended_contest_submission
+    [nil, users(:userOne), users(:userTwo), users(:userThree), users(:adminOne)].product([nil, submission.contest]).each do |user, single_contest|
+      assert_overall_messages(submission, user, "_public", {"CE" => [], "JCE" => []}, single_contest: single_contest, batch: true)
+    end
+  end
+
   private
+
+  def ended_contest_submission
+    contests(:four).update!(register_before: 1.minute.ago, end_time: 1.minute.ago)
+    submissions(:team_submission_one).tap{|s| s.create_submission_subtask_result!(result: [])}
+  end
+
+  def assert_overall_messages(submission, user, suffix, expected, single_contest: nil, batch: false)
+    expected.each do |result, messages|
+      submission.reload.update!(result: result, message: "stored")
+      ["", "_nojce", "_public"].each{|s| clear_messages("submission_#{submission.id}_overall#{s}")}
+      stub_connection current_user: user, single_contest: single_contest
+      subscribe id: batch ? [submission.id] : submission.id
+      streams = subscription.streams.grep(/overall/)
+      perform_judge_action(action: "submission_result", submission_id: submission.id, verdict: result, message: "live")
+      payloads = streams.flat_map{|stream| broadcasts(stream)}.map{|b| JSON.parse(b)}
+      assert_equal [result] * 2, payloads.pluck("result")
+      assert_equal messages, payloads.select{|p| p.key?("message")}.pluck("message")
+      assert_equal ["submission_#{submission.id}_overall#{suffix}"], streams
+    end
+  end
 
   def send_live_testdata(submission)
     submission.update!(result: "Validating")
-    judge_server = JudgeServer.create!(name: "Live update judge", key: "live-update-key")
-    FetchChannel.new(ActionCable::Channel::ConnectionStub.new(judge_server: judge_server), "{}").perform_action(
-      "action" => "td_result",
-      "submission_id" => submission.id,
-      "results" => [{position: 0, verdict: "AC", time: "0", rss: 0, vss: 0, score: 1_000_000, message_type: "text", message: "live"}]
+    perform_judge_action(
+      action: "td_result",
+      submission_id: submission.id,
+      results: [{position: 0, verdict: "AC", time: "0", rss: 0, vss: 0, score: 1_000_000, message_type: "text", message: "live"}]
     )
+  end
+
+  def perform_judge_action(data)
+    @judge_server ||= JudgeServer.create!(name: "Live update judge", key: "live-update-key")
+    FetchChannel.new(ActionCable::Channel::ConnectionStub.new(judge_server: @judge_server), "{}").perform_action(data.deep_stringify_keys)
   end
 
   def testdata_payloads(stream)
@@ -128,7 +182,7 @@ class SubmissionChannelTest < ActionCable::Channel::TestCase
   def assert_rejected_without_data(submission_record)
     assert subscription.rejected?
     assert_no_streams
-    %w[subtasks testdata overall overall_nojce].each do |suffix|
+    %w[subtasks testdata overall overall_nojce overall_public].each do |suffix|
       assert_empty broadcasts("submission_#{submission_record.id}_#{suffix}")
     end
   end

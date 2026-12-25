@@ -7,6 +7,7 @@ class TeamsTest < ApplicationSystemTestCase
     sign_in users(:userThree)
     outsider_style = team_row_style(team)
     click_link "Sign out"
+    assert_text "Signed out successfully"
 
     sign_in users(:userOne)
     member_style = team_row_style(team)

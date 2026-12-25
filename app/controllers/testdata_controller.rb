@@ -203,6 +203,7 @@ class TestdataController < ApplicationController
   end
 
   def compress_file(f)
+    return false unless f.respond_to?(:path)
     Tempfile.create(binmode: true) do |tmpfile|
       File.open(f.path, 'rb') do |origfile|
         stream = Zstd::StreamingCompress.new(level: 7)
@@ -242,7 +243,6 @@ class TestdataController < ApplicationController
   # and check if the file is a zip file
   def unzip_testdata(tmp_folder)
     checked_params = params.require(:testdatum).permit(
-      :problem_id,
       :time_limit,
       :rss_limit,
       :vss_limit,
@@ -264,11 +264,14 @@ class TestdataController < ApplicationController
         if in_entry.nil? or out_entry.nil?
           raise ArgumentError.new("File not found")
         end
+        unless [in_entry, out_entry].all?{|x| x.file? and x.name != '' and (x.name.split('/', -1) & ['', '.', '..']).empty?}
+          raise ArgumentError.new("Invalid file name in the archive")
+        end
         if in_entry.size + out_entry.size >= TESTDATUM_LIMIT
           raise ArgumentError.new("Individual testdata should not exceed 2 GiB")
         end
-        in_entry.extract(in_entry.name, destination_directory: tmp_folder)
-        out_entry.extract(out_entry.name, destination_directory: tmp_folder)
+        in_entry.extract(in_entry.name, destination_directory: tmp_folder, create_parent_directories: true)
+        out_entry.extract(out_entry.name, destination_directory: tmp_folder, create_parent_directories: true)
         in_dest = "#{tmp_folder}/#{in_entry.name}"
         out_dest = "#{tmp_folder}/#{out_entry.name}"
         td_pair_dest << [in_dest, out_dest]
@@ -282,7 +285,6 @@ class TestdataController < ApplicationController
 
   def testdatum_params
     new_params = params.require(:testdatum).permit(
-      :problem_id,
       :test_input,
       :test_output,
       :time_limit,

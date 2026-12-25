@@ -260,6 +260,19 @@ class SubmissionsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "code file must be an uploaded file" do
+    path = Rails.root.join('config.ru').to_s
+    params = {submission: {compiler_id: compilers(:c99).id, code_file: path, code_content_attributes: {code: "somecode"}}}
+    sign_in users(:adminOne)
+    assert_no_difference("Submission.count") { post problem_submissions_url(@problem), params: params }
+    assert_redirected_to submissions_path
+    assert_equal "Invalid code file.", flash[:alert]
+    assert_no_changes -> { @submission.reload.code_content.code } do
+      patch submission_url(@submission), params: params
+    end
+    assert_equal "Invalid code file.", flash[:alert]
+  end
+
   private
 
   def code_params

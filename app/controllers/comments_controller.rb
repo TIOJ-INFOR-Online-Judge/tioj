@@ -111,6 +111,6 @@ class CommentsController < ApplicationController
 
   # Never trust parameters from the scary internet, only allow the white list through.
   def comment_params
-    params.require(:comment).permit(:title, :content, :user_id, :post_id)
+    params.require(:comment).permit(:title, :content)
   end
 end

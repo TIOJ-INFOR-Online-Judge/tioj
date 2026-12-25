@@ -17,4 +17,8 @@ class Attachment < ApplicationRecord
   belongs_to :article
 
   mount_uploader :path, AttachmentUploader
+
+  def original_name
+    path_identifier.to_s.sub(/-\h{8}(-\h{4}){3}-\h{12}(?=(\.[^.]*)?\z)/, '')
+  end
 end
