@@ -14,14 +14,16 @@
   <% end %>
 
   <table class="table table-hover table-striped table-sm">
-    <tr>
-      <th></th>
-      <th>Username</th>
-      <th>Nickname</th>
-      <th>
-        <%= button_to 'Delete All', batch_op_contest_contest_registrations_path(@contest), params: {action_type: 'delete_contest_users'}, class: 'btn btn-xs btn-danger', data: {confirm: 'Are you sure to delete? This will permanently delete all their submissions.'} %>
-      </th>
-    </tr>
+    <thead>
+      <tr>
+        <th></th>
+        <th>Username</th>
+        <th>Nickname</th>
+        <th>
+          <%= button_to 'Delete All', batch_op_contest_contest_registrations_path(@contest), params: {action_type: 'delete_contest_users'}, class: 'btn btn-xs btn-danger', data: {confirm: 'Are you sure to delete? This will permanently delete all their submissions.'} %>
+        </th>
+      </tr>
+    </thead>
     <% @contest_users.each do |item| %>
       <tr>
         <% user = item.user %>
