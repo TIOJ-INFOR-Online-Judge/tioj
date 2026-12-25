@@ -38,7 +38,7 @@ class UsersController < ApplicationController
 
   def current
     authenticate_user!
-    redirect_to user_path(current_user) + '/' + params[:path]
+    redirect_to user_path(current_user) + '/' + URI::RFC2396_PARSER.escape(params[:path])
   end
 
   private

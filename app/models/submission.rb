@@ -60,7 +60,7 @@ class Submission < ApplicationRecord
   has_one :submission_subtask_result, dependent: :destroy
   has_many :submission_testdata_results, dependent: :delete_all
 
-  validate :code_length_limit
+  validate :code_length_limit, if: :code_length_changed?
   validates_length_of :message, in: 0..65000, allow_nil: true
 
   accepts_nested_attributes_for :code_content
@@ -130,7 +130,7 @@ class Submission < ApplicationRecord
   end
 
   def get_subtask_result
-    submission_subtask_result.result
+    submission_subtask_result&.result || []
   end
 
   def created_at_usec

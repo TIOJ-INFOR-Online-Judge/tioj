@@ -209,8 +209,13 @@ class ContestsController < ApplicationController
         end
       else
         entry = @contest.contest_registrations.new(user_id: user_id, team_id: team_id, approved: !@contest.require_approval?)
+        begin
+          saved = entry.save
+        rescue ActiveRecord::RecordNotUnique
+          entry.errors.add(:user, :taken)
+        end
         respond_to do |format|
-          if entry.save
+          if saved
             format.html { redirect_to @contest, notice: @contest.require_approval? ? 'Registration request sent. Approval is pending.' : 'Successfully registered.' }
             format.json { head :no_content }
           else

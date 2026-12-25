@@ -139,6 +139,27 @@ class SubmissionChannelTest < ActionCable::Channel::TestCase
     end
   end
 
+  test "unknown and malformed ids are rejected" do
+    unknown = Submission.maximum(:id) + 1
+    [nil, users(:userOne), users(:adminOne)].product([nil, contests(:four)]).each do |user, single_contest|
+      [unknown, [unknown], nil, {}, {id: 1}, "1", 1.5, true, [], [nil], [{id: 1}], [[1]], ["1"]].each do |id|
+        stub_connection current_user: user, single_contest: single_contest
+        subscribe id: id
+        assert subscription.rejected?, id.inspect
+        assert_no_streams
+      end
+    end
+  end
+
+  test "live subtask scores of a custom summary problem match a reload" do
+    @public_submission.problem.update!(summary_type: :custom, summary_compiler: compilers(:c99))
+    @public_submission.submission_testdata_results.where.not(position: 0).delete_all
+    send_live_testdata(@public_submission)
+    live = JSON.parse(broadcasts("submission_#{@public_submission.id}_subtasks").last)["subtask_scores"]
+    assert_equal [true, false], live&.pluck("finished")
+    assert_equal @public_submission.reload.get_subtask_result.as_json, live
+  end
+
   private
 
   def ended_contest_submission

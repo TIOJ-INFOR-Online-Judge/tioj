@@ -181,12 +181,10 @@ class FetchChannel < ApplicationCable::Channel
         message: res[:message],
       }
     }
-    subtask_scores = nil
-    update_hash = nil
     SubmissionTestdataResult.import(results, on_duplicate_key_update: [:result, :time, :vss, :rss, :score, :message_type, :message])
     return if not ['Validating', 'received', 'queued'].include?(submission.result)
+    subtask_scores = submission.calc_subtask_result
     if submission.problem.summary_none?
-      subtask_scores = submission.calc_subtask_result
       score = subtask_scores.sum{|x| x[:score]}
       max_score = BigDecimal('1e+12')
       score = score.clamp(-max_score, max_score).round(6)

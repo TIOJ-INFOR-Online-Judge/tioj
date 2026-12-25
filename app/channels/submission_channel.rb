@@ -3,7 +3,7 @@ class SubmissionChannel < ApplicationCable::Channel
     # reject() will return true
     if params[:id].is_a? Integer
       submission = Submission.find_by_id(params[:id])
-      reject && return if single_contest && submission.contest_id != single_contest.id
+      reject && return if single_contest && submission&.contest_id != single_contest.id
       reject && return unless submission&.allowed_for(current_user, effective_admin?)
       with_detail = submission&.tasks_allowed_for(current_user, effective_admin?)
       stream_from "submission_#{submission.id}_subtasks"
@@ -13,7 +13,7 @@ class SubmissionChannel < ApplicationCable::Channel
       stream_from "submission_#{submission.id}_overall#{overall}"
       init_data(submission, overall, with_detail: with_detail, full: full)
     else
-      reject && return if params[:id].size > 20
+      reject && return unless params[:id].is_a?(Array) && params[:id].size <= 20 && params[:id].all?(Integer)
       submissions = Submission.where(id: params[:id])
       submissions = submissions.where(contest_id: single_contest.id) if single_contest
       submissions = submissions.filter{|s| s.allowed_for(current_user, effective_admin?)}

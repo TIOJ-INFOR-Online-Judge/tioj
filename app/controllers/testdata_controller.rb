@@ -17,20 +17,13 @@ class TestdataController < ApplicationController
   end
 
   def show
-    if params[:type] == 'input'
-      path = @testdatum.test_input
-      name = @testdatum.test_input_identifier
-      compressed = @testdatum.input_compressed
-    elsif params[:type] == 'output'
-      path = @testdatum.test_output
-      name = @testdatum.test_output_identifier
-      compressed = @testdatum.output_compressed
-    else
-      raise_not_found
-    end
-    name = strip_uuid(name)
-    name = name + '.zst' if compressed
-    send_file path.to_s, filename: name
+    type = params[:type]
+    raise_not_found unless %w[input output].include?(type)
+    file = @testdatum.public_send("test_#{type}")
+    raise_not_found if file.blank?
+    name = strip_uuid(@testdatum.public_send("test_#{type}_identifier"))
+    name += '.zst' if @testdatum.public_send("#{type}_compressed?")
+    send_file file.path, filename: name
   end
 
   def create
@@ -156,7 +149,7 @@ class TestdataController < ApplicationController
           params_arr.each do |id, x|
             td_map[id].update!(x)
           end
-          paths = @testdata.select { |td| to_delete.include?(td.id) }.flat_map { |td| [td.test_input.path, td.test_output.path] }
+          paths = @testdata.select { |td| to_delete.include?(td.id) }.flat_map { |td| [td.test_input.path, td.test_output.path] }.compact
           Testdatum.where(id: to_delete).delete_all
         end
       end
@@ -199,7 +192,7 @@ class TestdataController < ApplicationController
   end
 
   def strip_uuid(x)
-    x[0...-37]
+    x&.slice(0...-37)
   end
 
   def compress_file(f)
@@ -258,9 +251,9 @@ class TestdataController < ApplicationController
     td_pair_dest = []
     Zip::File.open(checked_params[:testdata_file_list].path) do |zip|
       td_pairs.each do |infile, outfile|
-        # check if the file exists
-        in_entry = zip.find_entry(infile)
-        out_entry = zip.find_entry(outfile)
+        # check if the file exists (entry names are binary in rubyzip)
+        in_entry = zip.find_entry(infile.b)
+        out_entry = zip.find_entry(outfile.b)
         if in_entry.nil? or out_entry.nil?
           raise ArgumentError.new("File not found")
         end
@@ -270,11 +263,11 @@ class TestdataController < ApplicationController
         if in_entry.size + out_entry.size >= TESTDATUM_LIMIT
           raise ArgumentError.new("Individual testdata should not exceed 2 GiB")
         end
-        in_entry.extract(in_entry.name, destination_directory: tmp_folder, create_parent_directories: true)
-        out_entry.extract(out_entry.name, destination_directory: tmp_folder, create_parent_directories: true)
-        in_dest = "#{tmp_folder}/#{in_entry.name}"
-        out_dest = "#{tmp_folder}/#{out_entry.name}"
-        td_pair_dest << [in_dest, out_dest]
+        td_pair_dest << [in_entry, out_entry].map do |entry|
+          name = entry.name.dup.force_encoding(Encoding::UTF_8)
+          entry.extract(name, destination_directory: tmp_folder, create_parent_directories: true)
+          "#{tmp_folder}/#{name}"
+        end
       end
     end
 

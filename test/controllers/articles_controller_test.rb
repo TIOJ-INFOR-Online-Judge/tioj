@@ -47,4 +47,42 @@ class ArticlesControllerTest < ActionDispatch::IntegrationTest
       assert_select "input[disabled][value=?]", name
     end
   end
+
+  test "article without a title can be edited" do
+    article = create_article
+    article.update_column(:title, nil)
+    get edit_article_path(article)
+    assert_response :success
+  end
+
+  test "article page lists only attachments that have a file" do
+    article = create_article('a.txt', 'missing.txt')
+    stored, missing = article.attachments.to_a
+    File.delete(missing.path.path)
+    article.attachments.create!
+
+    get article_path(article)
+    assert_response :success
+    assert_select "a[href*='/uploads/attachment/']", 1
+    assert_select "a[href=?]", stored.path.to_s
+
+    article.attachments.where.not(id: missing.id).destroy_all
+    get article_path(article)
+    assert_select "strong", text: /Attachments/, count: 0
+  end
+
+  test "long attachment names are shortened to fit the file system" do
+    {
+      "#{'a' * 300}.pdf" => "#{'a' * 214}.pdf",
+      "#{'a' * 215}.pdf" => "#{'a' * 214}.pdf",
+      "a#{'講' * 80}.pdf" => "a#{'講' * 71}.pdf",
+      "1.#{'義' * 100}" => "1.#{'義' * 72}",
+    }.each do |name, shortened|
+      attachment = create_article(name).attachments.first
+      assert_equal shortened, attachment.original_name
+      assert_operator attachment.path_identifier.bytesize, :<=, 255
+      assert_equal File.extname(shortened), File.extname(attachment.path_identifier)
+      assert_equal name.b, File.binread(attachment.path.path)
+    end
+  end
 end

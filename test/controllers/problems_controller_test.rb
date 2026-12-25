@@ -210,6 +210,16 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "", @problem.subtasks.order(:id).last.td_list
   end
 
+  test "problem pages without a name" do
+    sign_in users(:adminOne)
+    problem = problems(:one)
+    problem.update_column(:name, nil)
+    [edit_problem_url(problem), problem_url(problem), ranklist_problem_url(problem)].each do |url|
+      get url
+      assert_response :success
+    end
+  end
+
   {
     "a blank subtask score" => [{ subtasks_attributes: [{ constraints: "text", score: "" }] }, "Subtasks score is not a number"],
     "an unknown special judge compiler" => [{ specjudge_compiler_id: 0 }, "Specjudge compiler can't be blank"],

@@ -37,7 +37,12 @@ class ContestRegistrationsController < InheritedResources::Base
     def validate_and_generate_account_data
       if account_file
         begin
-          csv = CSV.parse(account_file.read, headers: true, header_converters: :downcase)
+          content = account_file.read.force_encoding(Encoding::UTF_8)
+          unless content.valid_encoding?
+            errors.add(:account_file, 'is not encoded in UTF-8')
+            return
+          end
+          csv = CSV.parse(content.delete_prefix("\uFEFF"), headers: true, header_converters: :downcase)
         rescue
           errors.add(:account_file, 'is not a valid CSV file')
           return
@@ -66,26 +71,26 @@ class ContestRegistrationsController < InheritedResources::Base
       end
       if avatar.size > 32.megabytes
         errors.add(:avatar, 'should not exceed 32 MiB')
-      end
-      begin
-        img = MiniMagick::Image.read(avatar).destroy!
         return
-      rescue MiniMagick::Invalid, MiniMagick::Error
       end
+      return if valid_image?(avatar)
       # read as image failed; try zip
       tmpdir = Dir.mktmpdir
-      basename = ''
       begin
         users = @account_table.map {|x| x[0]}.to_set
         current_mp = {}
         Zip::File.open(avatar) do |zip_file|
           zip_file.each do |f|
-            basename = f.name.sub(/\.[^.]+$/, '')
-            next if basename.include?('/') || !users.include?(basename) || current_mp.include?(basename)
-            fpath = File.join(tmpdir, f.name)
-            zip_file.extract(f, fpath)
-            current_mp[basename] = f.name
-            MiniMagick::Image.open(fpath).destroy!
+            name = f.name.dup.force_encoding(Encoding::UTF_8)
+            next unless f.file? && name.valid_encoding?
+            basename = name[/\A([^\/\0]+)\.[[:alnum:]]+\z/, 1]
+            next if basename.nil? || !users.include?(basename) || current_mp.include?(basename)
+            f.extract(name, destination_directory: tmpdir)
+            current_mp[basename] = name
+            unless File.open(File.join(tmpdir, name)) {|image| valid_image?(image)}
+              errors.add(:avatar, "contains invalid image for #{basename}")
+              return
+            end
           end
         end
         unless (users - current_mp.keys.to_set).empty?
@@ -95,8 +100,6 @@ class ContestRegistrationsController < InheritedResources::Base
         end
         @avatar_dir = tmpdir
         @avatar_map = current_mp
-      rescue MiniMagick::Invalid, MiniMagick::Error
-        errors.add(:avatar, "contains invalid image for #{basename}")
       rescue Zip::Error
         errors.add(:avatar, 'is not an image or a valid zip file')
       ensure
@@ -104,10 +107,17 @@ class ContestRegistrationsController < InheritedResources::Base
       end
     end
 
+    def valid_image?(file)
+      image = MiniMagick::Image.read(file)
+      image.valid?
+    ensure
+      image&.destroy!
+    end
+
     def save(contest)
-      return false unless valid?
       saved = false
       begin
+        return false unless valid?
         ActiveRecord::Base.transaction do
           new_users = []
           @account_table.each do |x|

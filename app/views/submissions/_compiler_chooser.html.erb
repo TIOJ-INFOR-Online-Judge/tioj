@@ -1,3 +1,7 @@
 <%= f.label :compiler_id %>
 <%= f.select :compiler_id, options_for_select(@compiler.map{|x| [x.description, x.id]}, @default_compiler_id),
     {}, {class: 'form-control flat'} %>
+
+<% if @compiler.empty? %>
+  <p class="help-block text-danger">No compiler is available for this problem.</p>
+<% end %>

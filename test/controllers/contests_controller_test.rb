@@ -171,6 +171,34 @@ class ContestsControllerTest < ActionDispatch::IntegrationTest
     fields.each { |field| assert_select ".alert-danger li", "#{field.humanize} is not included in the list" }
   end
 
+  test "contest pages without titles" do
+    sign_in users(:adminOne)
+    contest = contests(:four)
+    contest.update_column(:title, nil)
+    contest.problems.first.update_column(:name, nil)
+    [edit_contest_url(contest), dashboard_contest_url(contest), contest_url(contest)].each do |url|
+      get url
+      assert_response :success
+    end
+  end
+
+  test "new IOI dashboard works without subtask results" do
+    contest = contests(:four)
+    contest.update!(contest_type: :ioi_new)
+    get dashboard_contest_url(contest)
+    assert_response :success
+  end
+
+  test "registering twice at the same time is a form error" do
+    contest = contests(:four)
+    sign_in @user_one
+    ContestRegistration.define_method(:valid?) { |*| true }
+    assert_no_difference("ContestRegistration.count") { post register_update_contest_url(contest) }
+    assert_form_errors "User has already been taken"
+  ensure
+    ContestRegistration.remove_method(:valid?)
+  end
+
   %i[start_time end_time register_before].product(["0000-01-01", "10000-01-02"]).each do |field, date|
     test "#{field} #{date} is a form error" do
       sign_in @admin_one

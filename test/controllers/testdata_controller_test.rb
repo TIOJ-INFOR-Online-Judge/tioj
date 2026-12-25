@@ -75,6 +75,15 @@ class TestdataControllerTest < ActionDispatch::IntegrationTest
     assert paths.none? { |p| File.exist?(p) }
   end
 
+  test "batch_update deletes testdata without files" do
+    sign_in users(:adminOne)
+    rows = @problem.testdata.to_h { |td| [td.id.to_s, { form_delete: '1' }] }
+    assert_changes -> { @problem.testdata.count }, to: 0 do
+      post batch_edit_problem_testdata_path(@problem), params: { td: rows }
+    end
+    assert_redirected_to problem_testdata_path(@problem)
+  end
+
   test "batch_update with missing td entry is rejected without changes" do
     sign_in users(:adminOne)
     a, b = create_datum(@other), create_datum(@other)
@@ -171,6 +180,49 @@ class TestdataControllerTest < ActionDispatch::IntegrationTest
       assert_redirected_to problem_testdata_path(@problem)
       assert_equal [@problem.id, params[:time_limit]], td.reload.values_at(:problem_id, :time_limit)
       assert File.exist?(td.test_input.path)
+    end
+  end
+
+  test "downloads work for names that are encoded in URLs" do
+    judge = JudgeServer.create!(name: "Valid", key: "testdata-controller-test-key")
+    ['a+b', '測資'].each do |name|
+      td = @problem.testdata.create!(test_input: upload("#{name}.in", 'input'), test_output: upload("#{name}.out", 'output'))
+      sign_in users(:adminOne)
+      { 'input' => 'in', 'output' => 'out' }.each do |type, ext|
+        get testdatum_path(td, type: type)
+        assert_response :success
+        assert_equal type, response.body
+        assert_includes URI.decode_uri_component(response.headers['Content-Disposition']), "filename*=UTF-8''#{@pre}#{name}.#{ext}"
+      end
+      get '/fetch/testdata', params: { key: judge.key, tid: td.id, input: 1 }
+      assert_equal 'input', response.body
+      get '/fetch/testdata', params: { key: judge.key, tid: td.id }
+      assert_equal 'output', response.body
+    end
+  end
+
+  test "batch_create accepts non-ASCII names" do
+    zip = make_zip('測資1.in' => 'x', '測資1.out' => 'y')
+    assert_difference -> { @problem.testdata.count } do
+      batch_create_testdata(zip, [['測資1.in', '測資1.out'].map { |n| @pre + n }])
+    end
+    td = @problem.testdata.order(:id).last
+    assert_equal ['x', 'y'], [td.test_input, td.test_output].map { |f| File.read(f.path) }
+    assert_match(/\A#{@pre}測資1\.in-\h{8}/, td.test_input_identifier)
+  end
+
+  test "batch edit page lists testdata without files" do
+    sign_in users(:adminOne)
+    get batch_edit_problem_testdata_path(@problem)
+    assert_response :success
+    assert_select "input[name$='[time_limit]']", 2
+  end
+
+  test "downloading a testdatum without a file is not found" do
+    %w[input output].each do |type|
+      sign_in users(:adminOne)
+      get testdatum_path(testdata(:one_1), type:)
+      assert_response :not_found
     end
   end
 end

@@ -68,4 +68,17 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
       assert_equal [accepted.size.to_s, "1"], css_select(".col-md-4 table:first-of-type td:nth-child(2)").first(2).map(&:text)
     end
   end
+
+  test "profile of a user who has never signed in" do
+    get user_path(users(:userTwo))
+    assert_response :success
+    assert_match "Last sign in: never", response.body
+  end
+
+  test "links to pages of the current user keep the path" do
+    get "/current_user/changed_problems"
+    assert_redirected_to changed_problems_user_path(@user)
+    get "/current_user/a/%E4%B8%AD%25"
+    assert_redirected_to "/users/userOne/a/%E4%B8%AD%25"
+  end
 end

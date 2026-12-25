@@ -50,10 +50,26 @@ class AttachmentUploader < CarrierWave::Uploader::Base
   #   %w(jpg jpeg gif png)
   # end
 
+  MAX_NAME_BYTES = 255 - "-#{SecureRandom.uuid}".bytesize
+
   def filename
     return unless super
-    ext = File.extname(super)
-    "#{File.basename(super, ext)}-#{@uuid ||= SecureRandom.uuid}#{ext}"
+    name = shorten(super)
+    ext = File.extname(name)
+    "#{File.basename(name, ext)}-#{@uuid ||= SecureRandom.uuid}#{ext}"
+  end
+
+  private
+
+  # also used as the name of the cached file
+  def original_filename=(name)
+    super(shorten(name))
+  end
+
+  def shorten(name)
+    ext = File.extname(name)
+    ext = '' if ext.bytesize >= MAX_NAME_BYTES
+    File.basename(name, ext).truncate_bytes(MAX_NAME_BYTES - ext.bytesize, omission: '') + ext
   end
 
 end

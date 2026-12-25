@@ -246,6 +246,79 @@ class ContestRegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_empty batch_create(username_format: "user2024_%02d", nickname_format: "%%100_%d")
   end
 
+  def csv_upload(content)
+    Rack::Test::UploadedFile.new(StringIO.new(content), 'text/csv', original_filename: 'accounts.csv')
+  end
+
+  test "csv is read as UTF-8 with an optional BOM" do
+    csv = "username,nickname,password\ncsvaaa,參賽者一號,pass1234\n"
+    [csv, "\uFEFF" + csv].each do |content|
+      assert_empty batch_create(account_file: csv_upload(content))
+      assert_match "參賽者一號", css_select(".copy-group-code").text
+      assert_equal ["參賽者一號"], @contest.contest_users.reload.destroy_all.map(&:nickname)
+    end
+    [csv.encode("Big5"), csv.encode("UTF-16")].each do |content|
+      assert_no_difference("ContestUser.count") do
+        assert_equal ["Account file is not encoded in UTF-8"], batch_create(account_file: csv_upload(content))
+      end
+    end
+  end
+
+  def assert_no_temporary_directories
+    tmpdir = ENV['TMPDIR']
+    ENV['TMPDIR'] = work = File.join(@tmp, 'work')
+    Dir.mkdir(work)
+    yield
+    assert_empty Dir.children(work).select { |x| File.directory?(File.join(work, x)) }
+  ensure
+    ENV['TMPDIR'] = tmpdir
+  end
+
+  def avatar_zip(files)
+    path = File.join(@tmp, "#{SecureRandom.hex(6)}.zip")
+    Zip::File.open(path, create: true) { |z| files.each { |name, content| z.get_output_stream(name) { |f| f.write(content) } } }
+    Rack::Test::UploadedFile.new(path, 'application/zip')
+  end
+
+  test "avatars can be a zip with an image per user" do
+    assert_no_temporary_directories do
+      contents = %w[favicon-16x16.png favicon-32x32.png favicon-contest-32x32.png].map { |x| Rails.public_path.join('images', x).binread }
+      zip = avatar_zip({
+        'user1.png' => contents[0], 'user2.png' => contents[1], 'user3.png' => contents[2],
+        '../user1.png' => 'x', '../escaped.png' => 'x', 'user1.d/evil' => 'x', 'other.png' => 'x', 'user1' => 'x',
+      })
+      assert_empty batch_create(avatar: zip)
+      stored = @contest.contest_users.reload.order(:username).map do |x|
+        assert [x.avatar, *x.avatar.versions.values].all? { |file| file.path.start_with?(@tmp) && File.exist?(file.path) }
+        File.binread(x.avatar.path)
+      end
+      assert_equal contents, stored
+      assert_empty Dir.glob("#{@tmp}/**/{escaped.png,evil}")
+    end
+  end
+
+  test "invalid avatar archives are form errors and leave no files" do
+    assert_no_temporary_directories do
+      image = Rails.public_path.join('images', 'favicon-16x16.png').binread
+      valid = %w[user1.png user2.png user3.png].index_with(image)
+      link = File.join(@tmp, 'link')
+      File.symlink(__FILE__, link)
+      linked = avatar_zip(valid.except('user3.png'))
+      Zip::File.open(linked.path) { |z| z.add('user3.png', link) }
+
+      assert_no_difference("ContestUser.count") do
+        {
+          avatar_zip(valid.merge('user2.png' => 'x')) => "Avatar contains invalid image for user2",
+          avatar_zip(valid.except('user2.png')) => "Avatar does not contain images for user2",
+          linked => "Avatar does not contain images for user3",
+          Rack::Test::UploadedFile.new(StringIO.new('x'), 'image/png', original_filename: 'a.png') => "Avatar is not an image or a valid zip file",
+        }.each { |file, message| assert_equal [message], batch_create(avatar: file) }
+        # the archive is valid but creating the users fails
+        assert_equal ["Nickname is too long (maximum is 12 characters)"], batch_create(avatar: avatar_zip(valid), nickname_format: "longnickname%d")
+      end
+    end
+  end
+
   # test "should destroy contest_registration" do
   #   assert_difference("ContestRegistration.count", -1) do
   #     delete contest_registration_url(@contest_registration)

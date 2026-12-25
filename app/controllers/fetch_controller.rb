@@ -6,11 +6,11 @@ class FetchController < ApplicationController
   def testdata
     @testdata = Testdatum.find(params[:tid])
     if params[:input]
-      @path = @testdata.test_input
+      @path = @testdata.test_input.path
     else
-      @path = @testdata.test_output
+      @path = @testdata.test_output.path
     end
-    send_file(@path.to_s)
+    send_file(@path)
   end
 
 private

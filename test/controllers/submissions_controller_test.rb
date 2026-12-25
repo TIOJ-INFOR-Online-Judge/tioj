@@ -294,4 +294,58 @@ class SubmissionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#quick_prob_id[min='1']:not([max])", 1
     assert_select "#filter_problem[min='1']:not([max])", 1
   end
+
+  test "subtasks without a result are shown as unfinished" do
+    result = @submission.get_subtask_result
+    stored = @submission.submission_subtask_result
+    {
+      result.first(1) => ["50", "?"],
+      nil => ["?", "?"],
+      [] => ["?", "?"],
+    }.each do |value, scores|
+      stored.update!(result: value)
+      get submission_url(@submission)
+      assert_response :success
+      assert_equal scores, css_select("[id^=subtask-score-]:not([id^=subtask-score-bg])").map(&:text)
+    end
+    stored.destroy!
+    get submission_url(@submission)
+    assert_response :success
+    assert_equal ["?", "?"], css_select("[id^=subtask-score-]:not([id^=subtask-score-bg])").map(&:text)
+  end
+
+  test "new submission page works when every compiler is banned" do
+    @problem.compilers = Compiler.all
+    sign_in @user_one
+    [@problem, [@contest_four, @problem]].each do |scope|
+      get polymorphic_path([*scope, :submission], action: :new)
+      assert_response :success
+      assert_select "#submission_compiler_id option", 0
+      assert_match "No compiler is available for this problem.", response.body
+    end
+  end
+
+  test "submission pages of a problem without a name" do
+    @problem.update_column(:name, nil)
+    sign_in @user_one
+    [submission_url(@submission), new_problem_submission_url(@problem)].each do |url|
+      get url
+      assert_response :success
+    end
+  end
+
+  test "rejudging works after the code length limit was lowered" do
+    sign_in users(:adminOne)
+    @problem.update_column(:code_length_limit, 1)
+    post rejudge_submission_url(@submission)
+    assert_equal "waiting", @submission.reload.result
+  end
+
+  test "updating a submission keeps what is not sent" do
+    sign_in users(:adminOne)
+    code = @submission.code_content.code
+    patch submission_url(@submission), params: { submission: { compiler_id: compilers(:c99).id } }
+    assert_redirected_to submission_path(@submission)
+    assert_equal [compilers(:c99).id, code], [@submission.reload.compiler_id, @submission.code_content.code]
+  end
 end

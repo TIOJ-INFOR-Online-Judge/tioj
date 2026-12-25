@@ -1,5 +1,5 @@
 <% if @contest.persisted? %>
-  <% set_page_title "Edit contest - " + @contest.title %>
+  <% set_page_title "Edit contest - #{@contest.title}" %>
 <% else %>
   <% set_page_title "New contest" %>
 <% end %>
