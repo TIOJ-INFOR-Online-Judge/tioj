@@ -210,6 +210,12 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "", @problem.subtasks.order(:id).last.td_list
   end
 
+  test "problem with the same tag and solution tag is listed once" do
+    @problem.update!(tag_list: "graph", solution_tag_list: "graph")
+    get problems_tag_url("graph")
+    assert_equal [@problem.id.to_s], css_select("tbody tr td:nth-child(2)").map(&:text)
+  end
+
   test "problem pages without a name" do
     sign_in users(:adminOne)
     problem = problems(:one)
@@ -234,5 +240,13 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
       assert_response :success
       assert_select ".alert-danger li", message
     end
+  end
+
+  test "update without a special judge type does not assign a special judge compiler" do
+    sign_in users(:adminOne)
+    assert_nil @problem.specjudge_compiler_id
+    patch problem_url(@problem), params: { problem: { name: "New" } }
+    assert_redirected_to problem_url(@problem)
+    assert_nil @problem.reload.specjudge_compiler_id
   end
 end

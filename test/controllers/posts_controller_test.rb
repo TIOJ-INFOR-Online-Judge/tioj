@@ -120,6 +120,48 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "post links of a problem keep its scope" do
+    user, problem = users(:userOne), problems(:one)
+    links = %i[discuss issue].to_h do |type|
+      post = problem.posts.create!(title: "T", content: "C", user: user, global_visible: true, post_type: type)
+      [problem_post_path(problem, post), edit_problem_post_path(problem, post)]
+    end
+
+    sign_in user
+    get problem_posts_url(problem)
+    assert_equal links.keys.sort, css_select("a").select { |a| a.text == "View Post" }.map { |a| a[:href] }.sort
+    assert_equal links.values.sort, css_select("a").select { |a| a.text == "Edit Post" }.map { |a| a[:href] }.sort
+    links.to_a.flatten.each do |path|
+      get path
+      assert_response :success
+    end
+  end
+
+  test "single contest posts have no link to a post page" do
+    contest = sign_in_to_single_contest
+    contest.posts.create!(title: "Announced", content: "C", user: users(:adminOne), global_visible: true, post_type: :discuss)
+    get single_contest_posts_url(contest)
+    assert_match "Announced", response.body
+    assert_select "a", text: "View Post", count: 0
+  end
+
+  test "new post page links back to the list of the same scope" do
+    sign_in users(:userOne)
+    {
+      new_problem_post_url(problems(:one)) => problem_posts_path(problems(:one)),
+      new_contest_post_url(contests(:one)) => contest_posts_path(contests(:one)),
+    }.each do |page, list|
+      get page
+      assert_select "a[href=?]", list, text: "Back"
+    end
+
+    contest = sign_in_to_single_contest
+    get new_single_contest_post_url(contest)
+    link = css_select("a").find { |a| a.text == "Back" }
+    assert_not link[:href].start_with?("/")
+    assert_equal single_contest_posts_path(contest), URI.join(new_single_contest_post_url(contest), link[:href]).path
+  end
+
   test "guests cannot edit posts and comments without a user" do
     [nil, problems(:one)].each do |postable|
       record, comment = create_post_with_comment(users(:userOne), postable, true)
@@ -164,6 +206,12 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
   def shown_authors
     css_select(".post_footer, .comment_footer").to_h do |footer|
       [footer[:class][/\w+(?=_footer)/], [footer.text.strip.split(" - ").first, footer.parent.xpath("./a[starts-with(., 'Edit')]").any?]]
+    end
+  end
+
+  def sign_in_to_single_contest
+    contests(:four).tap do |contest|
+      post sign_in_post_single_contest_url(contest), params: { user: { username: "userOne", password: "userOne" } }
     end
   end
 end

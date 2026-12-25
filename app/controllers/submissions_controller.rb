@@ -127,8 +127,8 @@ class SubmissionsController < ApplicationController
   end
 
   def destroy
-    helpers.notify_contest_channel(@submission.contest_id, @submission.user_id)
     @submission.destroy
+    helpers.notify_contest_channel(@submission.contest_id, @submission.user_id)
     respond_to do |format|
       format.html { redirect_to submissions_url }
       format.json { head :no_content }
@@ -240,7 +240,9 @@ class SubmissionsController < ApplicationController
   end
 
   def check_compiler
-    unless @compiler.any? { |c| c.id == submission_params[:compiler_id].to_i }
+    attributes = submission_params
+    return if action_name == 'update' && !attributes.key?(:compiler_id)
+    unless @compiler.any? { |c| c.id == attributes[:compiler_id].to_i }
       redirect_to submissions_path, alert: 'Invalid compiler.'
       return
     end
@@ -297,7 +299,7 @@ class SubmissionsController < ApplicationController
     params.require(:submission).permit(
       :compiler_id,
       :code_length,
-      code_content_attributes: [:id, :code]
+      code_content_attributes: [:code]
     )
   end
 end

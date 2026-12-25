@@ -40,14 +40,15 @@ class ApplicationController < ActionController::Base
   end
 
   def store_location
+    return unless request.format.html?
     if @layout == :single_contest
-      unless /^\/single_contest\/[0-9]+\/users\/sign_(in|out)/.match(request.fullpath) || request.xhr?
+      unless /^\/single_contest\/[0-9]+\/users\/sign_(in|out)/.match(request.path_info) || request.xhr?
         session[:single_contest] ||= {}
         session[:single_contest][@contest.id] ||= {}
         session[:single_contest][@contest.id][:previous_url] = request.fullpath
       end
     else
-      unless /^\/users\/sign_(in|out|up)/.match(request.fullpath) || request.xhr?
+      unless /^\/users\/sign_(in|out|up)/.match(request.path_info) || request.xhr?
         session[:previous_url] = request.fullpath
       end
     end
@@ -101,11 +102,11 @@ class ApplicationController < ActionController::Base
   end
 
   def set_layout_and_contest
-    if /^\/contests\/./.match(request.fullpath) && !/^\/contests\/new(\/|$)/.match(request.fullpath)
+    if /^\/contests\/./.match(request.path_info) && !/^\/contests\/new([\/.]|$)/.match(request.path_info)
       # Use arbitrary character here instead of [0-9] to give proper 404 to requests such as /contests/abcde
       # However, we need to exclude /contests/new
       @layout = :contest
-    elsif /^\/single_contest\/./.match(request.fullpath)
+    elsif /^\/single_contest\/./.match(request.path_info)
       @layout = :single_contest
     else
       @layout = :application

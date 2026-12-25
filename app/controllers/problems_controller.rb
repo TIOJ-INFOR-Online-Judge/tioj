@@ -61,7 +61,7 @@ class ProblemsController < ApplicationController
       @problems = @problems.where("name LIKE ?", "%#{sanitized}%")
     end
     if not params[:tag].blank?
-      @problems = @problems.tagged_with(params[:tag])
+      @problems = @problems.where(id: Problem.tagged_with(params[:tag]).select(:id))
     end
 
     @problems = @problems.order(id: :asc).page(params[:page]).per(100)
@@ -102,7 +102,9 @@ class ProblemsController < ApplicationController
   end
 
   def create
-    @problem = Problem.new(check_params())
+    attributes = problem_params
+    @problem = Problem.new(attributes)
+    set_specjudge_attributes(attributes)
     @ban_compiler_ids = ban_compiler_ids_from_params(@problem)
     respond_to do |format|
       if @problem.save
@@ -118,7 +120,9 @@ class ProblemsController < ApplicationController
   def update
     @ban_compiler_ids = ban_compiler_ids_from_params(@problem)
     respond_to do |format|
-      @problem.attributes = check_params()
+      attributes = problem_params
+      @problem.assign_attributes(attributes)
+      set_specjudge_attributes(attributes)
       pre_ids = @problem.subtasks.collect(&:id)
       changed = @problem.subtasks.any? {|x| x.score_changed? || x.td_list_changed?}
       changed ||= @problem.score_precision_changed?
@@ -161,6 +165,14 @@ class ProblemsController < ApplicationController
     @compiler = @compiler.order(order: :asc).to_a
   end
 
+  def set_specjudge_attributes(attributes)
+    if !@problem.specjudge_none?
+      @problem.specjudge_compiler ||= Compiler.order(order: :asc).first unless attributes.key?(:specjudge_compiler_id)
+    elsif attributes.key?(:specjudge_type)
+      @problem.assign_attributes(judge_between_stages: false, judge_abnormally_terminated: false)
+    end
+  end
+
   def recalc_score
     return if @problem.summary_custom?
     num_tds = @problem.testdata.count
@@ -192,18 +204,6 @@ class ProblemsController < ApplicationController
     if @problem.visible_contest?
       raise_not_found unless @contest&.is_started? && @contest.problems.exists?(@problem.id)
     end
-  end
-
-  def check_params
-    params = problem_params.clone
-    if params[:specjudge_type] != 'none' and not params[:specjudge_compiler_id] and not @problem&.specjudge_compiler_id
-      params[:specjudge_compiler_id] = Compiler.order(order: :asc).first.id
-    end
-    if params[:specjudge_type] == 'none'
-      params[:judge_between_stages] = false
-      params[:judge_abnormally_terminated] = false
-    end
-    params
   end
 
   # Never trust parameters from the scary internet, only allow the white list through.

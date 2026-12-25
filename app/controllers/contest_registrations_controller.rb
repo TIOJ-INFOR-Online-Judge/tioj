@@ -160,7 +160,8 @@ class ContestRegistrationsController < InheritedResources::Base
       end
       @data_csv = ERB::Util.url_encode(@data_csv)
       helpers.notify_contest_channel @contest.id
-      render 'batch_create_result', notice: 'Contest users were successfully created.'
+      flash.now[:notice] = 'Contest users were successfully created.'
+      render 'batch_create_result'
     else
       render action: 'batch_new'
     end
@@ -175,9 +176,12 @@ class ContestRegistrationsController < InheritedResources::Base
     if action == 'delete_contest_users'
       @contest.contest_users.destroy_all
       msg = 'Contest users were successfully deleted.'
-    elsif action == 'unregister_all'
-      @contest.contest_registrations.joins(:user).where(approved: true, user: {type: 'User'}).update_all(approved: false)
+    elsif action == 'unregister_all_users'
+      approved_normal_registrations.where(team_id: nil).update_all(approved: false)
       msg = 'Users were successfully unregistered.'
+    elsif action == 'unregister_all_teams'
+      approved_normal_registrations.where.not(team_id: nil).update_all(approved: false)
+      msg = 'Teams were successfully unregistered.'
     elsif action == 'approve_all'
       @contest.contest_registrations.where(approved: false).update_all(approved: true)
       msg = 'Registrations were successfully approved.'
@@ -227,11 +231,15 @@ class ContestRegistrationsController < InheritedResources::Base
     else
       @user = User.where(username: params[:username]).first
       if @user
-        begin
-          @contest.contest_registrations.create(user: @user, approved: true)
+        registered = begin
+          @contest.contest_registrations.create(user: @user, approved: true).persisted?
+        rescue ActiveRecord::RecordNotUnique
+          false
+        end
+        if registered
           helpers.notify_contest_channel @contest.id
           redirect_to contest_contest_registrations_path(@contest), notice: "User was successfully registered."
-        rescue ActiveRecord::RecordNotUnique
+        else
           redirect_to contest_contest_registrations_path(@contest), alert: "User already registered."
         end
       else
@@ -243,7 +251,7 @@ class ContestRegistrationsController < InheritedResources::Base
   def update
     approved = ActiveModel::Type::Boolean.new.cast(params.expect(contest_registration: [:approved])[:approved])
     return head :bad_request if approved.nil?
-    @registration.update(approved: approved)
+    @registration.update!(approved: approved)
     msg = approved ? 'Registration was successfully approved.' : 'User was successfully unregistered.'
     helpers.notify_contest_channel @contest.id
     redirect_to contest_contest_registrations_path(@contest), notice: msg
@@ -280,6 +288,10 @@ class ContestRegistrationsController < InheritedResources::Base
 
   def set_registration
     @registration = @contest.contest_registrations.find(params[:id])
+  end
+
+  def approved_normal_registrations
+    @contest.contest_registrations.joins(:user).where(approved: true, user: {type: 'User'})
   end
 
   def set_contest_user

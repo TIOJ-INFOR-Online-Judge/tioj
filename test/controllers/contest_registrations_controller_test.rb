@@ -138,6 +138,17 @@ class ContestRegistrationsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "re-registering reports that the user is already registered" do
+    sign_in users(:adminOne)
+    params = {username: users(:userOne).username}
+    post contest_contest_registrations_url(@contest), params: params
+    assert_equal "User was successfully registered.", flash[:notice]
+    post contest_contest_registrations_url(@contest), params: params
+    assert_redirected_to contest_contest_registrations_url(@contest)
+    assert_equal "User already registered.", flash[:alert]
+    assert_equal 1, @contest.contest_registrations.count
+  end
+
   test "approval is set explicitly" do
     sign_in users(:adminOne)
     registration = contest_registrations(:one)
@@ -163,6 +174,27 @@ class ContestRegistrationsControllerTest < ActionDispatch::IntegrationTest
       end
       assert_response :bad_request
     end
+  end
+
+  test "users and teams are unregistered separately" do
+    sign_in users(:adminOne)
+    contest = contests(:four)
+    ContestRegistration.create!(contest: contest, user: users(:userThree), approved: true)
+    approved = -> { contest.contest_registrations.reload.group_by { |x| x.team_id.present? }.transform_values { |x| x.map(&:approved).uniq } }
+
+    get contest_contest_registrations_url(contest)
+    assert_equal %w[unregister_all_users unregister_all_teams], css_select("input[name=action_type]").map { |x| x[:value] }.grep(/unregister/)
+
+    post batch_op_contest_contest_registrations_url(contest), params: {action_type: 'unregister_all'}
+    assert_equal "Invalid action.", flash[:alert]
+    assert_equal({true => [true], false => [true]}, approved.call)
+
+    post batch_op_contest_contest_registrations_url(contest), params: {action_type: 'unregister_all_teams'}
+    assert_equal({true => [false], false => [true]}, approved.call)
+
+    contest.contest_registrations.update_all(approved: true)
+    post batch_op_contest_contest_registrations_url(contest), params: {action_type: 'unregister_all_users'}
+    assert_equal({true => [true], false => [false]}, approved.call)
   end
 
   test "csv batch create rejects empty usernames and nicknames" do
@@ -244,6 +276,13 @@ class ContestRegistrationsControllerTest < ActionDispatch::IntegrationTest
       assert_response :success
     end
     assert_empty batch_create(username_format: "user2024_%02d", nickname_format: "%%100_%d")
+  end
+
+  test "batch create shows a success notice only once" do
+    batch_create
+    assert_match "Contest users were successfully created.", response.body
+    get contest_contest_registrations_url(@contest)
+    assert_no_match "Contest users were successfully created.", response.body
   end
 
   def csv_upload(content)

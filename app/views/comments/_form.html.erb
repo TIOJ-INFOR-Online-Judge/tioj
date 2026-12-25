@@ -1,8 +1,4 @@
-<% form_target = [@post, @comment] %>
-<% if @contest %>
-  <% form_target = [@contest] + form_target %>
-<% end %>
-<%= form_for form_target do |f| %>
+<%= form_for [@postable, @post, @comment].compact do |f| %>
   <%= render partial: "shared/errors", locals: {errors: @comment.errors, item: 'comment'} %>
 
   <div class="form-group">

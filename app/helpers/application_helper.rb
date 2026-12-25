@@ -111,7 +111,8 @@ module ApplicationHelper
   end
 
   def ratio_text(ac, all)
-    return "%.1f%%" % (100.0 * ac / all)
+    return "-" if all.zero?
+    "%.1f%%" % (100.0 * ac / all)
   end
 
   def page_title(title)
