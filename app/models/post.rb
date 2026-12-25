@@ -24,7 +24,7 @@
 #
 
 class Post < ApplicationRecord
-  enum :post_type, {discuss: 0, solution: 1, issue: 2}, prefix: :type
+  enum :post_type, {discuss: 0, solution: 1, issue: 2}, prefix: :type, validate: {allow_nil: true}
 
   belongs_to :user, class_name: 'UserBase'
   belongs_to :postable, optional: true, polymorphic: true

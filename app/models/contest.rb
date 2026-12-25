@@ -31,8 +31,8 @@
 #
 
 class Contest < ApplicationRecord
-  enum :contest_type, {ioi: 0, ioi_new: 1, acm: 2}, prefix: :type
-  enum :register_mode, {no_register: 0, free_register: 1, require_approval: 2}
+  enum :contest_type, {ioi: 0, ioi_new: 1, acm: 2}, prefix: :type, validate: true
+  enum :register_mode, {no_register: 0, free_register: 1, require_approval: 2}, validate: true
 
   has_many :contest_problem_joints, dependent: :destroy
   has_many :problems, through: :contest_problem_joints
@@ -60,6 +60,7 @@ class Contest < ApplicationRecord
   validates :register_before, presence: true
   validates_comparison_of :register_before, :less_than_or_equal_to => :end_time
   validates_comparison_of :start_time, less_than: :end_time
+  validates_inclusion_of :start_time, :end_time, :register_before, in: Time.utc(1000)...Time.utc(10000), allow_nil: true, message: 'is out of range'
   validates_numericality_of :freeze_minutes, greater_than_or_equal_to: 0
 
   accepts_nested_attributes_for :contest_problem_joints, reject_if: lambda { |a| a[:problem_id].blank? }, allow_destroy: true

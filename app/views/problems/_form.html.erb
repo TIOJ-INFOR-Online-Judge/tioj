@@ -370,7 +370,8 @@
   </div>
   <hr class="visibility-summary visibility-summary-custom" style="border-top: 2px solid #ddd">
 
-  <%= f.label nil, raw("Testdata Sets (0-based testdata number, examples: <code>0</code>, <code>1-4</code>, <code>2,4,9-11,13-18</code>)") %><br>
+  <%= f.label nil, raw("Testdata Sets (0-based testdata number, examples: <code>0</code>, <code>1-4</code>, <code>2,4,9-11,13-18</code>)") %>
+  <p class="help-block">Upload testdata first: numbers without existing testdata are removed when the list is saved.</p>
   <%= f.fields_for :subtasks do |t| %>
     <div class="form-group">
       <div class="row">
@@ -378,7 +379,7 @@
           <%= t.label :td_list, "Testdata list:" %>
         </div>
         <div class="col-md-2">
-          <%= t.text_field :td_list, pattern: '\d+(-\d+)?(,\d+(-\d+)?)*', class: 'form-control flat', required: true %>
+          <%= t.text_field :td_list, pattern: '\d+(-\d+)?(,\d+(-\d+)?)*', class: 'form-control flat', required: t.object.td_list != '' %>
         </div>
         <div class="col-md-1">
           <%= t.label :td_list, "Constraints:" %>

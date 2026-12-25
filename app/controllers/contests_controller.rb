@@ -9,15 +9,14 @@ class ContestsController < ApplicationController
   layout :set_contest_layout, only: [:show, :edit, :register, :register_update, :dashboard, :sign_in]
 
   def set_contest_task
-    alter_to = params[:alter_to].to_i
-    name = Problem.visible_states.key(alter_to)
+    name = Problem.visible_states.key(Integer(params[:alter_to], exception: false))
     if name.nil?
       redirect_to contest_path(@contest), alert: 'Invalid visibility state.'
       return
     end
     redirect_to contest_path(@contest)
     flash[:notice] = "Contest tasks set to #{helpers.visible_state_desc_map[name]}."
-    @tasks.map{|a| a.update(visible_state: alter_to)}
+    @tasks.map{|a| a.update(visible_state: name)}
   end
 
   def calculate_ranking

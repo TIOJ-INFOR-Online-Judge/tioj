@@ -143,4 +143,42 @@ class ContestsControllerTest < ActionDispatch::IntegrationTest
     patch contest_url(@contest_one), params: { contest: { allow_qa_before_start: "0" } }
     assert_not @contest_one.reload.allow_qa_before_start
   end
+
+  test "set_contest_task accepts only an enum number" do
+    sign_in @admin_one
+    contest = contests(:four)
+    states = -> { contest.problems.reload.map(&:visible_state) }
+    [{}, { alter_to: "" }, { alter_to: "bogus" }, { alter_to: "1x" }, { alter_to: ["0"] }, { alter_to: { a: "0" } }].each do |params|
+      assert_no_changes states, params.inspect do
+        post set_contest_task_contest_url(contest), params: params
+      end
+      assert_redirected_to contest_url(contest)
+      assert_equal "Invalid visibility state.", flash[:alert]
+    end
+    { "2" => "invisible", "1" => "contest" }.each do |value, state|
+      post set_contest_task_contest_url(contest), params: { alter_to: value }
+      assert_equal [state], states.call.uniq
+    end
+  end
+
+  test "invalid enum values are form errors" do
+    sign_in @admin_one
+    fields = %w[contest_type register_mode]
+    assert_no_changes -> { @contest_one.reload.attributes } do
+      patch contest_url(@contest_one), params: { contest: fields.index_with("bogus") }
+    end
+    assert_response :success
+    fields.each { |field| assert_select ".alert-danger li", "#{field.humanize} is not included in the list" }
+  end
+
+  %i[start_time end_time register_before].product(["0000-01-01", "10000-01-02"]).each do |field, date|
+    test "#{field} #{date} is a form error" do
+      sign_in @admin_one
+      assert_no_changes -> { @contest_one.reload.attributes } do
+        patch contest_url(@contest_one), params: { contest: { field => date } }
+      end
+      assert_response :success
+      assert_select ".alert-danger li", "#{field.to_s.humanize} is out of range"
+    end
+  end
 end

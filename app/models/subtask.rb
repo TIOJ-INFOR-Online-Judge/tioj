@@ -18,11 +18,15 @@
 class Subtask < ApplicationRecord
   belongs_to :problem
 
+  validates :score, numericality: true
+
+  before_validation :td_list_format, if: -> { problem && (new_record? || td_list_changed?) }
+
   def td_list_arr(sz)
     NumberListStr.to_arr(td_list, sz)
   end
 
   def td_list_format
-    td_list = NumberListStr.reduce(td_list, problem.testdata.count)
+    self.td_list = NumberListStr.reduce(td_list, problem.testdata.count)
   end
 end

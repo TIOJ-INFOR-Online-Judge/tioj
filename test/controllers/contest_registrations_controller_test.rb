@@ -138,6 +138,114 @@ class ContestRegistrationsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "approval is set explicitly" do
+    sign_in users(:adminOne)
+    registration = contest_registrations(:one)
+    url = contest_contest_registration_url(registration.contest, registration)
+    [true, true, false, false].each do |approved|
+      patch url, params: {contest_registration: {approved: approved}}
+      assert_redirected_to contest_contest_registrations_url(registration.contest)
+      assert_equal approved, registration.reload.approved
+    end
+    { true => "Unregister", false => "Approve" }.each do |approved, label|
+      registration.update!(approved: approved)
+      get contest_contest_registrations_url(registration.contest)
+      assert_select "a[data-method=patch][href=?]", contest_contest_registration_path(registration.contest, registration, contest_registration: {approved: !approved}), label
+    end
+    patch url, params: {contest_registration: {approved: true}}, as: :json
+    patch url, params: {contest_registration: {approved: false}}, as: :json
+    assert_not registration.reload.approved
+
+    [{}, {contest_registration: {approved: ""}}, {contest_registration: {other: "1"}}, {contest_registration: "1"}].each do |params|
+      assert_no_changes -> { registration.reload.approved } do
+        sign_in users(:adminOne)
+        patch url, params: params
+      end
+      assert_response :bad_request
+    end
+  end
+
+  test "csv batch create rejects empty usernames and nicknames" do
+    sign_in users(:adminOne)
+    [nil, ""].each do |value|
+      {[value, 'bbb', 'pass1234'] => "Username can't be blank", ['csvbbb', value, 'pass1234'] => "Nickname can't be blank"}.each do |row, message|
+        assert_no_difference("ContestUser.count") do
+          post batch_new_contest_contest_registrations_url(@contest), params: csv_form([%w[csvaaa aaa pass1234], row])
+        end
+        assert_response :success
+        assert_select ".alert-danger li", message
+      end
+    end
+  end
+
+  test "csv batch create rejects empty passwords" do
+    sign_in users(:adminOne)
+    [nil, "", " "].each do |password|
+      assert_no_difference("ContestUser.count") do
+        post batch_new_contest_contest_registrations_url(@contest), params: csv_form([%w[csvaaa aaa pass1234], ['csvbbb', 'bbb', password]])
+      end
+      assert_response :success
+      assert_select ".alert-danger li", "Password can't be blank"
+    end
+  end
+
+  test "contest user password must match its confirmation" do
+    sign_in users(:adminOne)
+    user = ContestUser.create!(contest: @contest, username: 'contestant', nickname: 'contestant', password: 'pass1234')
+    update = ->(**params) { patch edit_contest_contest_user_url(@contest, user), params: {contest_user: params}; user.reload }
+
+    [%w[newpass1 other], ['newpass1', ''], ['', 'newpass1']].each do |password, confirmation|
+      update.(password: password, password_confirmation: confirmation)
+      assert_response :success
+      assert_select ".alert-danger li", /Password confirmation doesn't match/
+      assert user.valid_password?('pass1234')
+    end
+    update.(nickname: 'renamed', password: '', password_confirmation: '')
+    assert_equal 'renamed', user.nickname
+    assert user.valid_password?('pass1234')
+    update.(password: 'newpass1', password_confirmation: 'newpass1')
+    assert user.valid_password?('newpass1')
+  end
+
+  def form_params(**fields)
+    {contest_registrations_controller_create_form: @batch_new_params.values[0].merge(fields)}
+  end
+
+  def batch_create(**fields)
+    sign_in users(:adminOne)
+    post batch_new_contest_contest_registrations_url(@contest), params: form_params(**fields)
+    assert_response :success
+    css_select(".alert-danger li").map(&:text)
+  end
+
+  test "formats are not expanded when the number limits fail" do
+    expanded = 0
+    format = "user%d".dup
+    format.define_singleton_method(:%) { |x| expanded += 1; super(x) }
+    [[1, 2000], [0, 10], [10, 1], ["x", 10], [1, "x"], [nil, nil], [1, nil], [nil, 1]].each do |num_start, num_end|
+      form = ContestRegistrationsController::CreateForm.new(
+        num_start: num_start, num_end: num_end, username_format: format, nickname_format: format, password_length: 6)
+      assert_not form.valid?
+      assert_equal 0, expanded
+      assert_empty form.errors.attribute_names - [:num_start, :num_end]
+    end
+  end
+
+  test "missing and invalid batch create fields are form errors" do
+    assert_no_difference("ContestUser.count") do
+      assert_equal ["Username format can't be blank"], batch_create(username_format: "")
+      assert_equal ["Nickname format can't be blank"], batch_create(nickname_format: "")
+      assert_equal ["Password length must be greater than or equal to 4"], batch_create(password_length: -1)
+      ["user%d%1000d", "user%%%.1000f", "user%1$0100d", "u%d" * 11, "%s%s", "%<a>d"].each do |format|
+        assert_equal ["Username format is not a valid format string"], batch_create(username_format: format)
+      end
+      sign_in users(:adminOne)
+      post batch_new_contest_contest_registrations_url(@contest), params: {contest_registrations_controller_create_form: {num_start: 1, num_end: 3, password_length: 6}}
+      assert_response :success
+    end
+    assert_empty batch_create(username_format: "user2024_%02d", nickname_format: "%%100_%d")
+  end
+
   # test "should destroy contest_registration" do
   #   assert_difference("ContestRegistration.count", -1) do
   #     delete contest_registration_url(@contest_registration)
