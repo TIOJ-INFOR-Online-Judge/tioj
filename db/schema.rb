@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_002958) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_062652) do
   create_table "active_admin_comments", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "namespace"
     t.text "body", size: :medium
@@ -183,13 +183,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_002958) do
     t.boolean "default_single_contest", default: false, null: false
     t.integer "max_team_size", default: 0, null: false
     t.boolean "cd_per_problem", default: false, null: false
+    t.boolean "allow_qa_before_start", default: true, null: false
     t.index ["start_time", "end_time"], name: "index_contests_on_start_time_and_end_time"
   end
 
   create_table "judge_servers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "name"
     t.string "ip"
-    t.string "key"
+    t.string "key", null: false
     t.datetime "created_at"
     t.datetime "updated_at"
     t.boolean "online", default: false

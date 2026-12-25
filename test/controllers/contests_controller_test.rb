@@ -135,4 +135,12 @@ class ContestsControllerTest < ActionDispatch::IntegrationTest
     delete sign_out_single_contest_url(@contest_one)
     assert_redirected_to single_contest_url(@contest_one)
   end
+
+  test "should update whether questions are allowed before the contest starts" do
+    sign_in @admin_one
+    get edit_contest_url(@contest_one)
+    assert_select "input[type=checkbox][name='contest[allow_qa_before_start]'][checked]", 1
+    patch contest_url(@contest_one), params: { contest: { allow_qa_before_start: "0" } }
+    assert_not @contest_one.reload.allow_qa_before_start
+  end
 end

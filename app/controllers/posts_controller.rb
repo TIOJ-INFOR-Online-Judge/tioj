@@ -9,7 +9,6 @@ class PostsController < ApplicationController
   before_action :check_params!, only: [:create, :update]
   layout :set_contest_layout, only: [:show, :index, :new, :edit]
 
-  helper_method :allow_edit
   helper_method :allow_set_visibility
 
   # GET /posts
@@ -84,16 +83,15 @@ class PostsController < ApplicationController
 
   private
 
-  def allow_edit(post)
-    effective_admin? || (current_user&.id == post.user_id && !@contest)
-  end
-
   def allow_set_visibility
     !@contest || effective_admin?
   end
 
   def check_post_create
     check_problem_allow_create
+    if @contest && !effective_admin? && !@contest.user_can_post?(current_user)
+      redirect_to @page_path, alert: 'You cannot post questions in this contest now.'
+    end
   end
 
   # Use callbacks to share common setup or constraints between actions.

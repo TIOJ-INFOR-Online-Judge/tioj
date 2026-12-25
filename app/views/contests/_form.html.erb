@@ -116,6 +116,10 @@
       <%= f.check_box :disable_discussion, 'data-toggle': 'checkbox' %>
       Disable global and problem discussion during the contest
     <% end %>
+    <%= f.label :allow_qa_before_start, class: 'checkbox' do %>
+      <%= f.check_box :allow_qa_before_start, 'data-toggle': 'checkbox' %>
+      Allow participants to post in Q & A before the contest starts
+    <% end %>
     <%= f.label :show_detail_result, class: 'checkbox' do %>
       <%= f.check_box :show_detail_result, 'data-toggle': 'checkbox' %>
       Show detailed result of each testdata

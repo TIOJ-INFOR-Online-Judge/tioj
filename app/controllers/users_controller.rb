@@ -7,23 +7,17 @@ class UsersController < ApplicationController
   end
 
   def show
-    @problems = Problem.select(:id).order(id: :asc)
-    tried = @user.submissions.select(:problem_id).group(:problem_id)
-    ac = @user.submissions.select(:problem_id).where(result: 'AC').group(:problem_id)
-    @tried = Array.new(@problems.count + 1)
-    tried.each do |t|
-      @tried[t.problem_id] = 2
-    end
-    ac.each do |t|
-      @tried[t.problem_id] = 1
-    end
+    @problems = Problem.listed(include_hidden: current_user&.admin?).select(:id).order(id: :asc)
+    tried = @user.submissions.where(contest_id: nil, problem_id: @problems).distinct
+    ac = tried.where(result: 'AC')
+    @tried = tried.pluck(:problem_id).index_with(2).merge(ac.pluck(:problem_id).index_with(1))
   end
 
   def changed_problems
     ac_cur = @user.submissions.select(:problem_id).where(result: 'AC', contest_id: nil).group(:problem_id).map(&:problem_id)
     ac_old = @user.submissions.joins(:old_submission).select(:problem_id).where(old_submission: {result: 'AC'}).group(:problem_id).map(&:problem_id)
     changed = ac_old - ac_cur
-    @problems = Problem.where(id: changed)
+    @problems = Problem.listed(include_hidden: current_user.admin?).where(id: changed)
     @problems = @problems.order(id: :asc).page(params[:page]).per(50)
   end
 

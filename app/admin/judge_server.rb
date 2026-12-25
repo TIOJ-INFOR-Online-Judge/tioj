@@ -3,6 +3,7 @@ ActiveAdmin.register JudgeServer do
   permit_params :name, :ip, :key
 
   form do |f|
+    f.object.key ||= SecureRandom.urlsafe_base64 if f.object.new_record?
     f.semantic_errors
     f.inputs do
       f.input :name

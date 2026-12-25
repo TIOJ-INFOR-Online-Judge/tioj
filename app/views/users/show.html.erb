@@ -8,12 +8,12 @@
     <% if not @user.motto.blank? %><blockquote class="motto"><dfn><%= @user.motto %></dfn></blockquote><% end %>
     <table>
       <tr>
-        <td class="col-md-7">Tried and accepted (+contests):</td>
-        <td class="col-md-5"><%= @tried.count{|x| x == 1} %></td>
+        <td class="col-md-7">Tried and accepted (-contests):</td>
+        <td class="col-md-5"><%= @tried.values.count(1) %></td>
       </tr>
       <tr>
-        <td class="col-md-7">Tried but in vain (+contests):</td>
-        <td class="col-md-5"><%= @tried.count{|x| x == 2} %></td>
+        <td class="col-md-7">Tried but in vain (-contests):</td>
+        <td class="col-md-5"><%= @tried.values.count(2) %></td>
       </tr>
       <tr>
         <td class="col-md-7">AC Ratio (-contests):</td>

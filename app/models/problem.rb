@@ -60,6 +60,8 @@ class Problem < ApplicationRecord
   enum :summary_type, {none: 0, custom: 1}, prefix: :summary
   enum :discussion_visibility, {disabled: 0, readonly: 1, enabled: 2}, prefix: :discussion
 
+  scope :listed, ->(include_hidden:) { include_hidden ? all : visible_public }
+
   acts_as_taggable_on :tags, :solution_tags
 
   has_many :submissions, dependent: :destroy

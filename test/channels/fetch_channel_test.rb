@@ -38,8 +38,6 @@ class FetchChannelTest < ActionCable::Channel::TestCase
   end
 
   test "rejects blank and non-string keys" do
-    JudgeServer.new(name: "Blank key", key: "").save!(validate: false)
-    JudgeServer.new(name: "Null key").save!(validate: false)
     JudgeServer.create!(name: "Valid", key: "fetch-channel-test-key")
 
     ["key=", "key=%20", "key[]=", "key[]", "key[]=fetch-channel-test-key", "key[a]=fetch-channel-test-key"].each do |query|

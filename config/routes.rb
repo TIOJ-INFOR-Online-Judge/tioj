@@ -42,8 +42,6 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :judge_servers
-
   resources :submissions do
     member do
       post 'rejudge'

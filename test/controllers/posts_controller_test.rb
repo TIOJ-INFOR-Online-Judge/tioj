@@ -86,4 +86,77 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
       end
     end
   end
+
+  test "contest questions require permission to submit" do
+    contest = contests(:two)
+    approved, pending, unregistered = users(:userOne), users(:userTwo), users(:userThree)
+    ContestRegistration.create!(contest: contest, user: approved, approved: true)
+    ContestRegistration.create!(contest: contest, user: pending, approved: false)
+
+    assert_can_ask contest, approved
+    assert_can_ask contests(:one), unregistered
+    assert_can_ask contest, users(:adminOne)
+    assert_cannot_ask contest, pending
+    assert_cannot_ask contest, unregistered
+  end
+
+  test "contest questions before the start follow allow_qa_before_start" do
+    contest = contests(:two)
+    contest.update!(register_mode: :no_register)
+    assert_can_ask contest, users(:userOne)
+
+    contest.update!(allow_qa_before_start: false)
+    assert_can_ask contest, users(:adminOne)
+    assert_cannot_ask contest, users(:userOne)
+
+    contest.update!(start_time: 1.hour.ago, register_before: 1.hour.ago)
+    assert_can_ask contest, users(:userOne)
+  end
+
+  test "guests cannot edit posts and comments without a user" do
+    [nil, problems(:one)].each do |postable|
+      record, comment = create_post_with_comment(users(:userOne), postable, true)
+      [record, comment].each { |x| x.update_columns(user_id: nil) }
+      get polymorphic_path([*postable, record])
+      assert_equal({ "post" => ["deleted account", false], "comment" => ["deleted account", false] }, shown_authors)
+    end
+  end
+
+  private
+
+  def assert_can_ask(contest, user)
+    sign_in user
+    get contest_posts_url(contest)
+    assert_select "a[href='#{new_contest_post_path(contest)}']", 1
+    get new_contest_post_url(contest)
+    assert_response :success
+    assert_difference "contest.posts.count", 1 do
+      post contest_posts_url(contest), params: { post: { title: "T", content: "C" } }
+    end
+  end
+
+  def assert_cannot_ask(contest, user)
+    sign_in user
+    assert_no_difference "contest.posts.count" do
+      post contest_posts_url(contest), params: { post: { title: "T", content: "C" } }
+    end
+    assert_redirected_to contest_posts_url(contest)
+    assert_predicate flash[:alert], :present?
+    get new_contest_post_url(contest)
+    assert_redirected_to contest_posts_url(contest)
+    get contest_posts_url(contest)
+    assert_response :success
+    assert_select "a[href='#{new_contest_post_path(contest)}']", 0
+  end
+
+  def create_post_with_comment(user, postable, user_visible)
+    record = Post.create!(title: "T", content: "C", user:, postable:, global_visible: true, user_visible:, post_type: :discuss)
+    [record, record.comments.create!(title: "T", content: "C", user:, user_visible:)]
+  end
+
+  def shown_authors
+    css_select(".post_footer, .comment_footer").to_h do |footer|
+      [footer[:class][/\w+(?=_footer)/], [footer.text.strip.split(" - ").first, footer.parent.xpath("./a[starts-with(., 'Edit')]").any?]]
+    end
+  end
 end

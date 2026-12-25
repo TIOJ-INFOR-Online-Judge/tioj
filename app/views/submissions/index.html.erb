@@ -31,7 +31,7 @@
   <div class="form-inline">
     <div class="form-group">
       <label for="quick_prob_id">Quick Submit</label>
-      <input style="width:150px" id="quick_prob_id" type="number" class="form-control input-sm flat" min="1" max="<%= Problem.count %>" placeholder="Enter Problem ID"/>
+      <input style="width:150px" id="quick_prob_id" type="number" class="form-control input-sm flat" min="1" placeholder="Enter Problem ID"/>
     </div>
     <a href="#" id="quick_submit" class="btn btn-success btn-xs">Submit</a>
   </div>
@@ -43,7 +43,7 @@
     <input id="filter_username" name="filter_username" class="form-control input-sm flat" type="text" placeholder="Enter Username">
   </div>
   <div class="form-group">
-    <input id="filter_problem" name="filter_problem" class="form-control input-sm flat" style="width:150px;" type="number" min="<%= Problem.order(id: :asc).first&.id %>" max="<%= Problem.order(id: :desc).first&.id %>" placeholder="Enter Problem ID">
+    <input id="filter_problem" name="filter_problem" class="form-control input-sm flat" style="width:150px;" type="number" min="1" placeholder="Enter Problem ID">
   </div>
   <div class="form-group">
     <select id="filter_status" name="filter_status[]" class="selectpicker" multiple title="Select Result">

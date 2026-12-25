@@ -1,7 +1,15 @@
 module PostFilteringConcern
   extend ActiveSupport::Concern
 
+  included do
+    helper_method :allow_edit
+  end
+
  private
+
+  def allow_edit(post_or_comment)
+    effective_admin? || (!@contest && user_signed_in? && current_user.id == post_or_comment.user_id)
+  end
 
   def check_contest_and_problem
     unless effective_admin?
@@ -37,8 +45,7 @@ module PostFilteringConcern
       @postable = @problem
       @page_path = problem_posts_path(@problem)
     else
-      problems = effective_admin? ? Problem.all : Problem.where(visible_state: :public)
-      @posts = Post.where(postable_type: nil).or(Post.where(postable_type: 'Problem', post_type: :issue, postable_id: problems.select(:id)))
+      @posts = Post.where(postable_type: nil).or(Post.where(postable_type: 'Problem', post_type: :issue, postable_id: Problem.listed(include_hidden: effective_admin?).select(:id)))
       @postable = nil
       @page_path = posts_path
     end

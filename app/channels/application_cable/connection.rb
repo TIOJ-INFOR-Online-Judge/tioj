@@ -42,7 +42,7 @@ module ApplicationCable
     def find_judge_server
       key = request.params['key']
       version = request.params['version']
-      reject_unauthorized_connection if not key or not version
+      reject_unauthorized_connection unless version
       n_version = Gem::Version.new(version)
       reject_unauthorized_connection unless n_version >= Gem::Version.new('2.5.0') && n_version < Gem::Version.new('3')
       JudgeServer.authenticate(key, request.remote_ip) or reject_unauthorized_connection
