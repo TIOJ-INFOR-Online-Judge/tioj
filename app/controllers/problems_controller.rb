@@ -53,7 +53,9 @@ class ProblemsController < ApplicationController
     end
 
     # filtering
-    @problems = Problem.includes(:tags, :solution_tags)
+    listed = Problem.listed(include_hidden: current_user&.admin?)
+    @min_id, @max_id = listed.minimum(:id), listed.maximum(:id)
+    @problems = listed.includes(:tags, :solution_tags)
     if not params[:search_name].blank?
       sanitized = ActiveRecord::Base.send(:sanitize_sql_like, params[:search_name])
       @problems = @problems.where("name LIKE ?", "%#{sanitized}%")

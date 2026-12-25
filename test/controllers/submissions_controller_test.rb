@@ -288,4 +288,10 @@ class SubmissionsControllerTest < ActionDispatch::IntegrationTest
       assert_includes flash[:alert], "CD time"
     end
   end
+
+  test "problem id fields do not reveal the range of problem ids" do
+    get submissions_url
+    assert_select "#quick_prob_id[min='1']:not([max])", 1
+    assert_select "#filter_problem[min='1']:not([max])", 1
+  end
 end

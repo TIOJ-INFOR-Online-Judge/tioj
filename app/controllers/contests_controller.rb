@@ -313,6 +313,7 @@ class ContestsController < ApplicationController
       :cd_time,
       :cd_per_problem,
       :disable_discussion,
+      :allow_qa_before_start,
       :freeze_minutes,
       :dashboard_during_contest,
       :show_detail_result,

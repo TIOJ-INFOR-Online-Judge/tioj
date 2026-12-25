@@ -14,6 +14,10 @@ class ActiveSupport::TestCase
   fixtures :all
 
   # Add more helper methods to be used by all tests here...
+  def insert_hidden_problems(count)
+    Problem.insert_all!(Array.new(count) { problems(:invisible).attributes.except("id", "tag_list", "solution_tag_list") })
+    Problem.where(name: problems(:invisible).name).where.not(id: problems(:invisible).id).ids
+  end
 end
 
 module SystemSignInHelper

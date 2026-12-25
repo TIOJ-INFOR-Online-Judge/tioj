@@ -23,6 +23,7 @@
 #  default_single_contest     :boolean          default(FALSE), not null
 #  max_team_size              :integer          default(0), not null
 #  cd_per_problem             :boolean          default(FALSE), not null
+#  allow_qa_before_start      :boolean          default(TRUE), not null
 #
 # Indexes
 #
@@ -105,6 +106,10 @@ class Contest < ApplicationRecord
 
   def user_can_submit?(usr)
     usr && (no_register? || find_registration(usr)&.approved)
+  end
+
+  def user_can_post?(usr)
+    user_can_submit?(usr) && (allow_qa_before_start? || is_started?)
   end
 
   def allow_team_register?

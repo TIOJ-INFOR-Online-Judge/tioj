@@ -148,4 +148,28 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
       post rejudge_problem_url(@problem)
     end
   end
+
+  test "problem lists do not reveal hidden problems" do
+    hidden = insert_hidden_problems(100)
+    visible = @problem.dup
+    visible.update!(name: "ProblemLast", tag_list: "graph")
+    @problem.update!(visible_state: :contest)
+    @problem_invisible.update!(tag_list: "graph")
+    tagging = visible.taggings.sole.attributes.except("id")
+    ActsAsTaggableOn::Tagging.insert_all!(hidden.map { |id| tagging.merge("taggable_id" => id) })
+
+    [problems_url, problems_tag_url("graph"), problems_tag_url("graph", search_name: "Problem")].each do |url|
+      sign_out :user
+      get url
+      assert_equal [visible.id.to_s], css_select("tbody tr td:nth-child(2)").map(&:text)
+      assert_select ".pagination", 0
+      assert_select "#search_id[min='#{visible.id}'][max='#{visible.id}']", 1
+
+      sign_in users(:adminOne)
+      get url
+      assert_select "tbody tr", 100
+      assert_select ".pagination"
+      assert_select "#search_id[min='#{Problem.minimum(:id)}'][max='#{Problem.maximum(:id)}']", 1
+    end
+  end
 end

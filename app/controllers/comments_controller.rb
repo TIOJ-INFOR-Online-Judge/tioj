@@ -7,7 +7,7 @@ class CommentsController < ApplicationController
   before_action :set_comment, only: [:show, :edit, :update, :destroy]
   before_action :check_contest_and_problem
   before_action :check_post_create, only: [:new, :create]
-  before_action :check_user!, only: [:create, :edit, :update, :destroy]
+  before_action :check_user!, only: [:edit, :update, :destroy]
   layout :set_contest_layout, only: [:show, :index, :new, :create, :edit]
 
   # GET /comments
@@ -89,7 +89,7 @@ class CommentsController < ApplicationController
   end
 
   def check_user!
-    if not effective_admin? and (@contest or (@comment and current_user.id != @comment.user_id))
+    unless allow_edit(@comment)
       flash[:alert] = 'Insufficient User Permissions.'
       redirect_to @page_path
       return

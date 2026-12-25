@@ -14,7 +14,7 @@
 <% end %>
 
 <div class="actions">
-  <% if user_signed_in? and (effective_admin? or not @problem or @problem.discussion_enabled?) %>
+  <% if user_signed_in? and (effective_admin? or (@contest ? @contest.user_can_post?(current_user) : (not @problem or @problem.discussion_enabled?))) %>
     <% if @contest %>
       <% if effective_admin? %>
         <%= link_to "New Announcement", contest_adaptive_polymorphic_path([:post], action: :new), class: "btn btn-success"%>
