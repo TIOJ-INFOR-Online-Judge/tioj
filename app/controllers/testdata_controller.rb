@@ -3,8 +3,11 @@ class TestdataController < ApplicationController
   before_action :set_problem, if: -> { params[:problem_id] }
   before_action :set_testdatum, only: [:show, :edit, :update, :destroy]
   before_action :set_testdata, only: [:batch_edit, :batch_update]
+  before_action :check_filename_size, only: [:create, :update]
   helper_method :strip_uuid
 
+  LIMITS = %i[time_limit vss_limit rss_limit output_limit]
+  MAX_FILENAME_SIZE = 255 - '-'.size - SecureRandom.uuid.size
   COMPRESS_THRESHOLD = 128 * 1024
   TESTDATUM_LIMIT = 2 * 1024 * 1024 * 1024
 
@@ -27,7 +30,7 @@ class TestdataController < ApplicationController
   end
 
   def create
-    @testdatum = @problem.testdata.build(testdatum_params)
+    @testdatum = @problem.testdata.build(compressed_td_params(testdatum_params))
 
     respond_to do |format|
       if @testdatum.save
@@ -46,13 +49,14 @@ class TestdataController < ApplicationController
 
   def batch_create
     @testdata_errors = ActiveModel::Errors.new(self)
+    attributes = batch_create_params
     begin
       Dir.mktmpdir do |tmp_folder|
-        checked_params, td_pair_dest = unzip_testdata(tmp_folder)
+        td_pair_dest = unzip_testdata(tmp_folder, attributes)
         Testdatum.transaction do
           td_pair_dest.each do |in_dest, out_dest|
             # generate testdata params
-            testdatum_params = checked_params.dup
+            testdatum_params = attributes.dup
             File.open(in_dest) do |in_file|
               File.open(out_dest) do |out_file|
                 testdatum_params[:test_input] = in_file
@@ -102,7 +106,7 @@ class TestdataController < ApplicationController
 
   def update
     respond_to do |format|
-      if @testdatum.update(testdatum_params)
+      if @testdatum.update(compressed_td_params(testdatum_params))
         format.html { redirect_to problem_testdata_path(@problem), notice: 'Testdatum was successfully updated.' }
         format.json { head :no_content }
       else
@@ -116,14 +120,14 @@ class TestdataController < ApplicationController
   end
 
   def batch_update
-    params = batch_update_params
-    unless @testdata.all? { |td| params.dig(:td, td.id.to_s) }
+    rows = batch_update_params
+    unless @testdata.all? { |td| rows[td.id.to_s] }
       return redirect_to batch_edit_problem_testdata_path(@problem), alert: 'Invalid request'
     end
     prev = {}
 
     params_arr = @testdata.map.with_index do |td, index|
-      now = params[:td][td.id.to_s]
+      now = rows[td.id.to_s]
       cur = now.except(:form_same_as_above)
       if index == 0 or now[:form_same_as_above].to_i == 0
         prev = cur
@@ -191,12 +195,18 @@ class TestdataController < ApplicationController
     @problem = Problem.find(params[:problem_id])
   end
 
+  def check_filename_size
+    files = testdatum_params.values_at(:test_input, :test_output).compact
+    if files.any? { |file| file.original_filename.to_s.bytesize > MAX_FILENAME_SIZE }
+      redirect_back_or_to root_path, alert: 'File name is too long.'
+    end
+  end
+
   def strip_uuid(x)
     x&.slice(0...-37)
   end
 
   def compress_file(f)
-    return false unless f.respond_to?(:path)
     Tempfile.create(binmode: true) do |tmpfile|
       File.open(f.path, 'rb') do |origfile|
         stream = Zstd::StreamingCompress.new(level: 7)
@@ -232,17 +242,17 @@ class TestdataController < ApplicationController
     params
   end
 
-  # Never trust parameters from the scary internet, only allow the white list through. 
-  # and check if the file is a zip file
-  def unzip_testdata(tmp_folder)
-    checked_params = params.require(:testdatum).permit(
-      :time_limit,
-      :rss_limit,
-      :vss_limit,
-      :output_limit,
-      :testdata_file_list,
-      :testdata_pairs,
-    )
+  # Never trust parameters from the scary internet, only allow the white list through.
+  def batch_create_params
+    params.expect(testdatum: [*LIMITS, :testdata_file_list, :testdata_pairs])
+  end
+
+  def valid_entry?(entry)
+    entry.file? && entry.name != '' && entry.name.exclude?("\0") &&
+      (entry.name.split('/', -1) & ['', '.', '..']).empty? && File.basename(entry.name).bytesize <= MAX_FILENAME_SIZE
+  end
+
+  def unzip_testdata(tmp_folder, checked_params)
     td_pairs = JSON.parse(checked_params[:testdata_pairs])
     unless td_pairs.is_a?(Array) and td_pairs.size <= 256 and td_pairs.all?{|x| x.is_a?(Array) and x.size == 2 and x.all?{|y| y.is_a?(String)}}
       raise ArgumentError.new("Invalid testdata pairs")
@@ -257,7 +267,7 @@ class TestdataController < ApplicationController
         if in_entry.nil? or out_entry.nil?
           raise ArgumentError.new("File not found")
         end
-        unless [in_entry, out_entry].all?{|x| x.file? and x.name != '' and (x.name.split('/', -1) & ['', '.', '..']).empty?}
+        unless [in_entry, out_entry].all? { |entry| valid_entry?(entry) }
           raise ArgumentError.new("Invalid file name in the archive")
         end
         if in_entry.size + out_entry.size >= TESTDATUM_LIMIT
@@ -273,22 +283,21 @@ class TestdataController < ApplicationController
 
     checked_params.delete(:testdata_file_list)
     checked_params.delete(:testdata_pairs)
-    return checked_params, td_pair_dest
+    td_pair_dest
   end
 
   def testdatum_params
-    new_params = params.require(:testdatum).permit(
-      :test_input,
-      :test_output,
-      :time_limit,
-      :rss_limit,
-      :vss_limit,
-      :output_limit,
-    )
-    compressed_td_params(new_params)
+    attributes = params.expect(testdatum: [:test_input, :test_output, *LIMITS])
+    %i[test_input test_output].each do |key|
+      next unless attributes.key?(key)
+      attributes[key] = nil unless attributes[key].respond_to?(:path)
+    end
+    attributes
   end
 
   def batch_update_params
-    params.permit(td: [:time_limit, :vss_limit, :rss_limit, :output_limit, :position, :form_same_as_above, :form_delete])
+    return {} if @testdata.empty?
+    fields = [*LIMITS, :position, :form_same_as_above, :form_delete]
+    params.expect(td: @testdata.to_h { |td| [td.id.to_s, fields] })
   end
 end

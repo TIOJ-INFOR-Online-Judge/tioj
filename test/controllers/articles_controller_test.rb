@@ -92,4 +92,11 @@ class ArticlesControllerTest < ActionDispatch::IntegrationTest
       assert_equal name.b, File.binread(attachment.path.path)
     end
   end
+
+  test "malformed years do not raise" do
+    ['abc', '-1', '9' * 40, ['2026'], { a: '2026' }].each do |era|
+      get articles_path, params: { era: }
+      assert_response :success
+    end
+  end
 end

@@ -9,7 +9,7 @@ class ApplicationController < ActionController::Base
   before_action :set_anno
   mattr_accessor :verdict
   mattr_accessor :judge_verdict
-  helper_method :effective_admin?
+  helper_method :effective_admin?, :page_number
 
   include SingleContestAuthenticationConcern
 
@@ -59,9 +59,12 @@ class ApplicationController < ActionController::Base
   end
 
  protected
-  def ban_compiler_ids_from_params(record)
-    ids = params[record.model_name.param_key][:compiler_ids]
-    ids ? ids.reject(&:blank?).map(&:to_i).to_set : record.compiler_ids.to_set
+  def cast_boolean(value)
+    ActiveModel::Type::Boolean.new.cast(value)
+  end
+
+  def ban_compiler_ids(record, attributes)
+    attributes[:compiler_ids]&.reject(&:blank?)&.to_set { |x| x.to_s.to_i } || record.compiler_ids.to_set
   end
 
   def authenticate_admin!
@@ -156,6 +159,10 @@ class ApplicationController < ActionController::Base
     query.to_a
   end
 
+  def page_number
+    ActiveModel::Type::Integer.new.serialize([params[:page].to_s.to_i, 1].max)
+  end
+
   def inverse_td_list(prob)
     sz = prob.testdata.count
     prob.subtasks.map.with_index{|x, i| x.td_list_arr(sz).map{|y| [y, i]}}
@@ -186,5 +193,13 @@ class ApplicationController < ActionController::Base
       end
     end
     words
+  end
+
+ private
+
+  # Accept scalar values, arrays, and indexed hashes such as filter_status[0]=WA.
+  def normalize_filter_values(values)
+    values = values.values if values.is_a?(ActionController::Parameters)
+    Array(values).reject(&:blank?).map(&:to_s)
   end
 end

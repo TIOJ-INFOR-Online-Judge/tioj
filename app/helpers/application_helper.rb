@@ -122,7 +122,7 @@ module ApplicationHelper
   def set_page_title(title, site_name = nil)
     site_name ||= Rails.application.config.site_name
     if params[:page]
-      @page_title = "#{title} - Page #{params[:page]}"
+      @page_title = "#{title} - Page #{page_number}"
     else
       @page_title = title
     end

@@ -62,6 +62,14 @@ end
 class ActionDispatch::IntegrationTest
   include Devise::Test::IntegrationHelpers
 
+  def switch_user(user, single_contest: nil)
+    Warden.test_reset!
+    reset!
+    return unless user
+    return sign_in(user) unless single_contest
+    post sign_in_post_single_contest_url(single_contest), params: { user: { username: user.username, password: user.password || user.username } }
+  end
+
   def assert_form_errors(*messages)
     assert_response :success
     assert_equal messages, css_select(".alert-danger li").map(&:text)
@@ -70,6 +78,11 @@ class ActionDispatch::IntegrationTest
   def assert_no_permission
     assert_response :redirect
     assert_equal flash[:alert], 'Insufficient User Permissions.'
+  end
+
+  def assert_denied(path, message)
+    assert_redirected_to path
+    assert_equal message, flash[:alert]
   end
 
   def assert_login_needed

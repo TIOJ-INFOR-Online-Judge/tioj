@@ -115,8 +115,9 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
 
   test "update ignores page param" do
     sign_in users(:adminOne)
-    patch problem_url(@problem), params: {problem: {page: 1}}
+    patch problem_url(@problem), params: {problem: {name: "Renamed", page: 1}}
     assert_redirected_to problem_url(@problem)
+    assert_equal "Renamed", @problem.reload.name
   end
 
   test "create ignores id param" do
@@ -173,6 +174,15 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "malformed search values do not raise" do
+    [["One"], { a: "One" }].each do |value|
+      get problems_url, params: { search_name: value, tag: value }
+      assert_response :success
+      get problems_url, params: { search_id: value }
+      assert_response :redirect
+    end
+  end
+
   test "invalid enum values are form errors" do
     sign_in users(:adminOne)
     fields = %w[visible_state specjudge_type interlib_type summary_type discussion_visibility]
@@ -224,6 +234,12 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
       get url
       assert_response :success
     end
+  end
+
+  test "deleting submissions of an unknown problem is not found" do
+    sign_in users(:adminOne)
+    assert_no_difference("Submission.count") { post delsub_problem_url(0) }
+    assert_response :not_found
   end
 
   {

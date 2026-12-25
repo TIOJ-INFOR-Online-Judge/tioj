@@ -6,7 +6,7 @@ class TeamsController < ApplicationController
 
   def index
     if params[:search_username].present?
-      user = User.find_by(username: params[:search_username])
+      user = User.find_by(username: params[:search_username].to_s)
       if not user then
         redirect_to teams_path, alert: 'No such user.'
         return
@@ -16,7 +16,7 @@ class TeamsController < ApplicationController
       @teams = Team.all
     end
     if params[:search_teamname].present?
-      sanitized = ActiveRecord::Base.send(:sanitize_sql_like, params[:search_teamname])
+      sanitized = ActiveRecord::Base.send(:sanitize_sql_like, params[:search_teamname].to_s)
       @teams = @teams.where("name LIKE ?", "%#{sanitized}%")
     end
     if current_user
@@ -31,7 +31,7 @@ class TeamsController < ApplicationController
     else
       @teams = @teams.order(id: :desc)
     end
-    @teams = @teams.includes(:users).page(params[:page]).per(50)
+    @teams = @teams.includes(:users).page(page_number).per(50)
   end
 
   def show
@@ -151,12 +151,12 @@ class TeamsController < ApplicationController
 
   # Never trust parameters from the scary internet, only allow the white list through.
   def team_params
-    params.require(:team).permit(
+    params.expect(team: [
       :name,
       :avatar, :avatar_cache,
       :motto,
       :school
-    )
+    ])
   end
 
   def check_user_in_team!

@@ -21,7 +21,7 @@ MathJax = {
 <%= yield :navbar %>
 
 <div class="container-fluid" id="page-content">
-  <% if not @annos.empty? %>
+  <% if @annos.present? %>
     <% alert_tag do %>
       <% @annos.each_with_index do |anno, index| %>
         <strong><%= raw anno.title %></strong> <%= raw anno.body %><% if index != @annos.size - 1 %><br><% end %>

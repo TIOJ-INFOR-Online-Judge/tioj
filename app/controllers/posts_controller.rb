@@ -14,7 +14,7 @@ class PostsController < ApplicationController
   # GET /posts
   # GET /posts.json
   def index
-    @posts = @posts.page(params[:page]).includes(:user).preload(comments: :user)
+    @posts = @posts.page(page_number).includes(:user).preload(comments: :user)
     if @contest
       @title = "Q & A"
     elsif @problem
@@ -132,11 +132,7 @@ class PostsController < ApplicationController
   end
 
   def check_params!
-    unless allow_set_visibility
-      params[:post][:global_visible] = '0' if @contest
-      params[:post][:user_visible] = '0' if @contest
-    end
-    if not @post_types.map{|x| x[1]}.include?(params[:post][:post_type])
+    if not @post_types.map{|x| x[1]}.include?(post_params[:post_type])
       flash[:alert] = 'Invalid post type.'
       redirect_to action: 'index'
       return
@@ -145,12 +141,14 @@ class PostsController < ApplicationController
 
   # Never trust parameters from the scary internet, only allow the white list through.
   def post_params
-    params.require(:post).permit(
+    attributes = params.expect(post: [
       :title,
       :content,
       :post_type,
       :global_visible,
       :user_visible
-    )
+    ])
+    attributes.merge!(global_visible: '0', user_visible: '0') unless allow_set_visibility
+    attributes
   end
 end

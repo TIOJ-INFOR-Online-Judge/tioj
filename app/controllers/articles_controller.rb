@@ -11,7 +11,7 @@ class ArticlesController < ApplicationController
     if params[:era] == nil
       now_era = @era_list[0]
     else
-      now_era = params[:era].to_i
+      now_era = params[:era].to_s.to_i
     end
 
     @articles = Article.where(era: now_era, category: 0).order(pinned: :desc, id: :desc)
@@ -83,7 +83,7 @@ private
   end
 
   def article_params
-    params.require(:article).permit(
+    params.expect(article: [
       :id,
       :title,
       :content,
@@ -91,11 +91,11 @@ private
       :category,
       :public,
       attachments_attributes:
-      [
+      [[
         :id,
         :path,
         :_destroy
-      ]
-    )
+      ]]
+    ])
   end
 end
