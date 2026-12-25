@@ -19,7 +19,7 @@ class EditorLayoutTest < ApplicationSystemTestCase
     click_link "Judge Settings"
 
     assert_added_row_shares_parent("input[id^='problem_subtasks_attributes_'][id$='_td_list']",
-      add_link: "Add a range", existing_count: problem.subtasks.count)
+      add_link: "Add a subtask", existing_count: problem.subtasks.count)
   end
 
   private

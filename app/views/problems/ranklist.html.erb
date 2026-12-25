@@ -8,27 +8,21 @@
 
 <div class="row">
   <div class="col-md-2">
-    <%= link_to 'Back to Problem', problem_path(@problem), class: 'btn btn-secondary btn-sm w-100' %>
+    <%= link_to 'Back to Problem', problem_path(@problem), class: 'btn btn-secondary btn-xs w-100' %>
   </div>
   <div class="col-md-2">
     <% if Rails.configuration.x.settings.dig(:old_submission_views) and @problem.old_submissions.exists? %>
       <% if @ranklist_old %>
-        <%= link_to 'View New Ranklist', ranklist_problem_path(@problem), class: 'btn btn-secondary btn-sm w-100' %>
+        <%= link_to 'View New Ranklist', ranklist_problem_path(@problem), class: 'btn btn-secondary btn-xs w-100' %>
       <% else %>
-        <%= link_to 'View Old Ranklist', ranklist_old_problem_path(@problem), class: 'btn btn-secondary btn-sm w-100' %>
+        <%= link_to 'View Old Ranklist', ranklist_old_problem_path(@problem), class: 'btn btn-secondary btn-xs w-100' %>
       <% end %>
     <% end %>
   </div>
 </div>
 
 <% if @submissions.size() > 50 %>
-  <span class="pager my-3 p-2 fs-6">
-    <span class="right">
-      <span class="prev">&nbsp;&nbsp;&lt; </span>
-      <span class="pagecount"></span>
-      <span class="next"> &gt;&nbsp;&nbsp;</span>
-    </span>
-  </span>
+  <%= render 'ranklist_pager' %>
 <% end %>
 
 <table class="table table-hover tablesorter problem-ranklist">
@@ -36,7 +30,7 @@
     <tr>
       <th>
         Rank
-        <span class="bi bi-funnel-fill icon-non"></span>
+        <span class="bi bi-arrow-down-up icon-non"></span>
         <span class="bi bi-sort-down-alt icon-asc"></span>
         <span class="bi bi-sort-up icon-dsc"></span>
       </th>
@@ -46,38 +40,38 @@
       <% if @problem.ranklist_display_score %>
         <th>
           Score
-          <span class="bi bi-funnel-fill icon-non"></span>
+          <span class="bi bi-arrow-down-up icon-non"></span>
           <span class="bi bi-sort-down-alt icon-asc"></span>
           <span class="bi bi-sort-up icon-dsc"></span>
         </th>
       <% end %>
       <th>
         Time (ms)
-        <span class="bi bi-funnel-fill icon-non"></span>
+        <span class="bi bi-arrow-down-up icon-non"></span>
         <span class="bi bi-sort-down-alt icon-asc"></span>
         <span class="bi bi-sort-up icon-dsc"></span>
       </th>
       <th>
         Memory (KiB)
-        <span class="bi bi-funnel-fill icon-non"></span>
+        <span class="bi bi-arrow-down-up icon-non"></span>
         <span class="bi bi-sort-down-alt icon-asc"></span>
         <span class="bi bi-sort-up icon-dsc"></span>
       </th>
       <th>
         Compiler
-        <span class="bi bi-funnel-fill icon-non"></span>
+        <span class="bi bi-arrow-down-up icon-non"></span>
         <span class="bi bi-sort-alpha-down icon-asc"></span>
         <span class="bi bi-sort-alpha-up-alt icon-dsc"></span>
       </th>
       <th>
         Code Length
-        <span class="bi bi-funnel-fill icon-non"></span>
+        <span class="bi bi-arrow-down-up icon-non"></span>
         <span class="bi bi-sort-down-alt icon-asc"></span>
         <span class="bi bi-sort-up icon-dsc"></span>
       </th>
       <th>
         Achieved Time
-        <span class="bi bi-funnel-fill icon-non"></span>
+        <span class="bi bi-arrow-down-up icon-non"></span>
         <span class="bi bi-sort-down-alt icon-asc"></span>
         <span class="bi bi-sort-up icon-dsc"></span>
       </th>
@@ -112,16 +106,17 @@ $(document).ready(function() {
         },
         type: 'numeric'
     });
+    $('.ranklist-pager').on('click', 'a', function(e) { e.preventDefault(); });
     $.tablesorter.customPagerControls({
         table          : $('.table'),
-        pager          : $('.pager'),
-        currentPage    : '.right a',
+        pager          : $('.ranklist-pager'),
+        currentPage    : '.page-item[data-page]',
         ends           : 2,
         aroundCurrent  : 5,
-        link           : '<a href="#">{page}</a>',
-        currentClass   : 'current-page',
-        adjacentSpacer : '<span>&ensp;|&ensp;</span>',
-        distanceSpacer : '<span>&ensp;&#133;&ensp;</span>',
+        link           : '<li class="page-item"><a class="page-link" href="#">{page}</a></li>',
+        currentClass   : 'active',
+        adjacentSpacer : '',
+        distanceSpacer : '<li class="page-item disabled"><span class="page-link">&hellip;</span></li>',
         addKeyboard    : true,
         pageKeyStep    : 3
     });
@@ -136,7 +131,7 @@ $(document).ready(function() {
         },
         theme: 'meow' // non-existent theme
     }).tablesorterPager({
-        container: $('.pager'),
+        container: $('.ranklist-pager'),
         savePages: false,
         size: 50
     });
@@ -151,19 +146,11 @@ $("table").bind("sortEnd",function() {
 </script>
 
 <% if @submissions.size() > 50 %>
-  <span class="pager my-3 p-2 fs-6">
-    <span class="right">
-      <span class="prev">&nbsp;&nbsp;&lt; </span>
-      <span class="pagecount"></span>
-      <span class="next"> &gt;&nbsp;&nbsp;</span>
-    </span>
-  </span>
+  <%= render 'ranklist_pager' %>
 <% end %>
 
 <div class="row">
   <div class="col-md-2">
-    <%= link_to 'Back to Top', '#', class: 'btn btn-secondary btn-sm w-100' %>
+    <%= link_to 'Back to Top', '#', class: 'btn btn-secondary btn-xs w-100' %>
   </div>
 </div>
-
-<%= stylesheet_link_tag "pager" %>

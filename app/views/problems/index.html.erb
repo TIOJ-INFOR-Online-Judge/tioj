@@ -26,7 +26,7 @@
     <input id="tag" name="tag" class="form-control form-control-sm" type="text" placeholder="Enter tag">
   </div>
   <div class="col-lg-auto">
-    <button type="submit" id="quick_search" class="btn btn-dark btn-sm">Search</button>
+    <button type="submit" id="quick_search" class="btn btn-dark btn-xs">Search</button>
   </div>
 </form>
 
@@ -95,9 +95,9 @@ window.onpageshow = function(e){
           <% if user_signed_in? %>
             <td class="text-nowrap">
               <% if current_user.admin? %>
-                <%= link_to 'Edit', edit_problem_path(problem), class: 'btn btn-info btn-sm' %>
+                <%= link_to 'Edit', edit_problem_path(problem), class: 'btn btn-info btn-xs' %>
               <% end %>
-              <%= link_to 'Submit', new_problem_submission_path(problem), class: 'btn btn-success btn-sm' %>
+              <%= link_to 'Submit', new_problem_submission_path(problem), class: 'btn btn-success btn-xs' %>
             </td>
           <% end %>
         </tr>

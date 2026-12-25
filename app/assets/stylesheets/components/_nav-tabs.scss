@@ -1,6 +1,6 @@
 /* tabs for problem settings */
 .with-nav-tabs {
-  background-color: #f0f3f5;
+  background-color: $tab-panel-bg;
   border-color: #96a3b7;
 
   > .card-header {
@@ -12,7 +12,7 @@
     border: none;
 
     .nav-link.active {
-      background-color: #f0f3f5;
+      background-color: $tab-panel-bg;
       color: #555555;
     }
 
@@ -20,7 +20,7 @@
       font-size: 18px;
       font-weight: 400;
       line-height: 1.42857143;
-      color: #f0f3f5;
+      color: $tab-panel-bg;
       border: none;
 
       &:hover {

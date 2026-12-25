@@ -26,7 +26,7 @@
   </div>
 
   <div class="mb-3">
-    <%= f.submit class: 'btn btn-success btn-sm' %>
+    <%= f.submit class: 'btn btn-success btn-xs' %>
   </div>
 <% end %>
 <br>
@@ -52,12 +52,12 @@
         <td><%= raw anno.title %></td>
         <td><%= raw anno.body %></td>
         <td class="text-nowrap" style="width: 0;">
-          <%= link_to 'Edit', contest_adaptive_polymorphic_path([anno], action: :edit), class: 'btn btn-info btn-sm' %>
-          <%= link_to 'Destroy', anno, method: :delete, data: { confirm: 'Are you sure?' }, class:'btn btn-sm btn-danger' %>
+          <%= link_to 'Edit', contest_adaptive_polymorphic_path([anno], action: :edit), class: 'btn btn-info btn-xs' %>
+          <%= link_to 'Destroy', anno, method: :delete, data: { confirm: 'Are you sure?' }, class:'btn btn-xs btn-danger' %>
         </td>
       </tr>
     <% end %>
   </tbody>
 </table>
 
-<%= link_to 'Back to Home', root_path, class: 'btn btn-secondary btn-sm' %>
+<%= link_to 'Back to Home', root_path, class: 'btn btn-secondary btn-xs' %>

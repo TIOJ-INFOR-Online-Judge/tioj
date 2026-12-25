@@ -50,29 +50,26 @@ module ProblemsHelper
     return raw ( ratio_text(ac, all) + " (" + ac_page + "/" + all_page + ")" )
   end
 
-  def user_problem_status(user, problem)
-    if user_problem_ac(user, problem)
-      raw '<span class="problem-status-icon text-ac bi bi-check-lg"></span>'
-    elsif user_problem_tried(user, problem)
-      raw '<span class="problem-status-icon text-wa bi bi-hand-thumbs-down"></span>'
-    else
-      raw '<span class="problem-status-icon text-muted bi bi-dash"></span>'
+  def problem_status_icon(ac, tried)
+    icon_class = case
+      when ac then 'text-ac bi-check-lg'
+      when tried then 'text-wa bi-hand-thumbs-down-fill'
+      else 'text-muted bi-dash'
     end
+    content_tag(:span, '', class: "problem-status-icon bi #{icon_class}")
+  end
+
+  def user_problem_status(user, problem)
+    problem_status_icon(user_problem_ac(user, problem), user_problem_tried(user, problem))
   end
 
   def user_problem_status_with_infor(problem, attr_map)
-    if attr_map[problem.id].cur_user_ac > 0
-      raw '<span class="problem-status-icon text-ac bi bi-check-lg"></span>'
-    elsif attr_map[problem.id].cur_user_tried > 0
-      raw '<span class="problem-status-icon text-wa bi bi-hand-thumbs-down"></span>'
-    else
-      raw '<span class="problem-status-icon text-muted bi bi-dash"></span>'
-    end
+    problem_status_icon(attr_map[problem.id].cur_user_ac > 0, attr_map[problem.id].cur_user_tried > 0)
   end
 
   def tag_list_html(problem)
-    raw (problem.tags.map{ |a| link_to a, problems_tag_path(a.name), class: 'btn btn-sm btn-secondary mb-1' } +
-         problem.solution_tags.map{ |a| link_to a, problems_tag_path(a.name), class: 'btn btn-sm btn-warning solution-tag d-none mb-1' }).join(" ")
+    raw (problem.tags.map{ |a| link_to a, problems_tag_path(a.name), class: 'btn btn-xs btn-secondary mb-1' } +
+         problem.solution_tags.map{ |a| link_to a, problems_tag_path(a.name), class: 'btn btn-xs btn-warning solution-tag d-none mb-1' }).join(" ")
   end
 
   def specjudge_type_desc_map

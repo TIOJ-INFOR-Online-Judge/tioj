@@ -14,14 +14,16 @@
   <% end %>
 
   <table class="table table-hover table-striped table-sm">
-    <tr>
-      <th></th>
-      <th>Username</th>
-      <th>Nickname</th>
-      <th>
-        <%= button_to 'Delete All', batch_op_contest_contest_registrations_path(@contest), params: {action_type: 'delete_contest_users'}, class: 'btn btn-sm btn-danger', style: 'font-size: 14px', data: {confirm: 'Are you sure to delete? This will permanently delete all their submissions.'} %>
-      </th>
-    </tr>
+    <thead>
+      <tr>
+        <th></th>
+        <th>Username</th>
+        <th>Nickname</th>
+        <th>
+          <%= button_to 'Delete All', batch_op_contest_contest_registrations_path(@contest), params: {action_type: 'delete_contest_users'}, class: 'btn btn-xs btn-danger', data: {confirm: 'Are you sure to delete? This will permanently delete all their submissions.'} %>
+        </th>
+      </tr>
+    </thead>
     <% @contest_users.each do |item| %>
       <tr>
         <% user = item.user %>
@@ -34,8 +36,8 @@
         </td>
         <td><%= user.nickname %></td>
         <td>
-          <%= link_to 'Edit', edit_contest_contest_user_path(@contest, user), class: 'btn btn-info btn-sm' %>
-          <%= link_to 'Delete', contest_contest_registration_path(@contest, item), method: :delete, data: {confirm: 'Are you sure to delete? This will permanently delete all their submissions.'}, class:'btn btn-sm btn-danger' %>
+          <%= link_to 'Edit', edit_contest_contest_user_path(@contest, user), class: 'btn btn-info btn-xs' %>
+          <%= link_to 'Delete', contest_contest_registration_path(@contest, item), method: :delete, data: {confirm: 'Are you sure to delete? This will permanently delete all their submissions.'}, class:'btn btn-xs btn-danger' %>
         </td>
       </tr>
     <% end %>
@@ -68,7 +70,7 @@
     </div>
 
     <div class="col-md-auto my-3">
-      <%= f.submit 'Submit', class: 'btn btn-success btn-sm' %>
+      <%= f.submit 'Submit', class: 'btn btn-success btn-xs' %>
     </div>
   </div>
 <% end %>
@@ -85,7 +87,7 @@
         <th>Username</th>
         <th>Nickname</th>
         <th>
-          <%= button_to 'Unregister All', batch_op_contest_contest_registrations_path(@contest), params: {action_type: 'unregister_all'}, class: 'btn btn-sm btn-danger', style: 'font-size: 14px', data: {confirm: 'Are you sure to unregister all users?'} %>
+          <%= button_to 'Unregister All', batch_op_contest_contest_registrations_path(@contest), params: {action_type: 'unregister_all'}, class: 'btn btn-xs btn-danger', data: {confirm: 'Are you sure to unregister all users?'} %>
         </th>
       </tr>
     </thead>
@@ -102,7 +104,7 @@
           </td>
           <td><%= user.nickname %></td>
           <td>
-            <%= link_to 'Unregister', contest_contest_registration_path(@contest, item), method: :patch, class:'btn btn-sm btn-danger' %>
+            <%= link_to 'Unregister', contest_contest_registration_path(@contest, item), method: :patch, class:'btn btn-xs btn-danger' %>
           </td>
         </tr>
       <% end %>
@@ -124,7 +126,7 @@
         <th>Team Name</th>
         <th>Member</th>
         <th>
-          <%= button_to 'Unregister All', batch_op_contest_contest_registrations_path(@contest), params: {action_type: 'unregister_all'}, class: 'btn btn-sm btn-danger', style: 'font-size: 14px', data: {confirm: 'Are you sure to unregister all teams?'} %>
+          <%= button_to 'Unregister All', batch_op_contest_contest_registrations_path(@contest), params: {action_type: 'unregister_all'}, class: 'btn btn-xs btn-danger', data: {confirm: 'Are you sure to unregister all teams?'} %>
         </th>
       </tr>
     </thead>
@@ -143,7 +145,7 @@
             <% end %>
           </td>
           <td>
-            <%= link_to 'Unregister', contest_contest_registration_path(@contest, item), method: :patch, class:'btn btn-sm btn-danger' %>
+            <%= link_to 'Unregister', contest_contest_registration_path(@contest, item), method: :patch, class:'btn btn-xs btn-danger' %>
           </td>
         </tr>
       <% end %>
@@ -169,8 +171,8 @@
         <th>Team</th>
         <th>
           <div class="d-flex gap-1">
-            <%= button_to 'Approve All', batch_op_contest_contest_registrations_path(@contest), params: {action_type: 'approve_all'}, class: 'btn btn-sm btn-info', style: 'font-size: 14px', data: {confirm: 'Are you sure to approve all registrations?'} %>
-            <%= button_to 'Delete All', batch_op_contest_contest_registrations_path(@contest), params: {action_type: 'delete_unapproved'}, class: 'btn btn-sm btn-danger', style: 'font-size: 14px', data: {confirm: 'Are you sure to delete all unapproved registrations?'} %>
+            <%= button_to 'Approve All', batch_op_contest_contest_registrations_path(@contest), params: {action_type: 'approve_all'}, class: 'btn btn-xs btn-info', data: {confirm: 'Are you sure to approve all registrations?'} %>
+            <%= button_to 'Delete All', batch_op_contest_contest_registrations_path(@contest), params: {action_type: 'delete_unapproved'}, class: 'btn btn-xs btn-danger', data: {confirm: 'Are you sure to delete all unapproved registrations?'} %>
           </div>
         </th>
       </tr>
@@ -195,8 +197,8 @@
             <% end %>
           </td>
           <td>
-            <%= link_to 'Approve', contest_contest_registration_path(@contest, item), method: :patch, class:'btn btn-sm btn-info' %>
-            <%= link_to 'Delete', contest_contest_registration_path(@contest, item), method: :delete, class:'btn btn-sm btn-danger' %>
+            <%= link_to 'Approve', contest_contest_registration_path(@contest, item), method: :patch, class:'btn btn-xs btn-info' %>
+            <%= link_to 'Delete', contest_contest_registration_path(@contest, item), method: :delete, class:'btn btn-xs btn-danger' %>
           </td>
         </tr>
       <% end %>

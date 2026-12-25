@@ -53,7 +53,7 @@
     <pre class="code-block"><code class="language-url"><%= invite_team_url(@team, token: @team.token) %></code></pre>
 
     <div class="mb-2">
-      <%= link_to 'Renew Invitation URL', renew_token_team_path(@team), method: :post, class: 'btn btn-danger btn-sm' %>
+      <%= link_to 'Renew Invitation URL', renew_token_team_path(@team), method: :post, class: 'btn btn-danger btn-xs' %>
     </div>
   <% end %>
 

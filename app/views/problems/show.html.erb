@@ -10,37 +10,37 @@
   <div class="row">
     <%= render 'submit_button' %>
     <div class="col-lg-2">
-      <%= link_to @layout == :single_contest ? 'My Submissions' : 'Status', contest_adaptive_polymorphic_path([@problem, :submissions]), class: 'btn btn-info btn-sm w-100' %>
+      <%= link_to @layout == :single_contest ? 'My Submissions' : 'Status', contest_adaptive_polymorphic_path([@problem, :submissions]), class: 'btn btn-info btn-xs w-100' %>
     </div>
     <% unless @problem.discussion_disabled? or (@contest and @contest.disable_discussion? and @contest.is_running?) or @layout == :single_contest %>
       <div class="col-lg-2">
-        <%= link_to 'Discussion / Solution', problem_posts_path(@problem), class: 'btn btn-info btn-sm w-100' %>
+        <%= link_to 'Discussion / Solution', problem_posts_path(@problem), class: 'btn btn-info btn-xs w-100' %>
       </div>
     <% end %>
     <% if not hide_old_submission %>
       <div class="col-lg-2">
-        <%= link_to 'Ranklist', ranklist_problem_path(@problem), class: 'btn btn-dark btn-sm w-100' %>
+        <%= link_to 'Ranklist', ranklist_problem_path(@problem), class: 'btn btn-dark btn-xs w-100' %>
       </div>
     <% end %>
     <div class="col-lg-2">
-      <%= link_to 'Back to Problems List', @contest.blank? ? problems_path : contest_adaptive_polymorphic_path([]), class: 'btn btn-secondary btn-sm w-100' %>
+      <%= link_to 'Back to Problems List', @contest.blank? ? problems_path : contest_adaptive_polymorphic_path([]), class: 'btn btn-secondary btn-xs w-100' %>
     </div>
   </div>
 
   <% if effective_admin? %>
     <div class="row mt-1">
       <div class="col-lg-2">
-        <%= link_to 'Edit', edit_problem_path(@problem), class: 'btn btn-info btn-sm w-100' %>
+        <%= link_to 'Edit', edit_problem_path(@problem), class: 'btn btn-info btn-xs w-100' %>
       </div>
       <div class="col-lg-2">
-        <%= link_to 'Manage Testdata', problem_testdata_path(@problem), class: 'btn btn-warning btn-sm w-100' %>
+        <%= link_to 'Manage Testdata', problem_testdata_path(@problem), class: 'btn btn-warning btn-xs w-100' %>
       </div>
       <% if @contest %>
-        <%= button_to "Rejudge in Contest", rejudge_contest_problem_path(@contest, @problem), data: { confirm: "Are you really going to rejudge the whole problem in this contest? Out-of-contest submissions won't be affected." }, form_class: "col-lg-2", class: "btn btn-dark btn-sm w-100" %>
+        <%= button_to "Rejudge in Contest", rejudge_contest_problem_path(@contest, @problem), data: { confirm: "Are you really going to rejudge the whole problem in this contest? Out-of-contest submissions won't be affected." }, form_class: "col-lg-2", class: "btn btn-dark btn-xs w-100" %>
       <% else %>
-        <%= button_to "Rejudge", rejudge_problem_path(@problem), data: { confirm: "Are you really going to rejudge the whole problem? Contest submissions won't be affected." }, form_class: "col-lg-2", class: "btn btn-dark btn-sm w-100" %>
+        <%= button_to "Rejudge", rejudge_problem_path(@problem), data: { confirm: "Are you really going to rejudge the whole problem? Contest submissions won't be affected." }, form_class: "col-lg-2", class: "btn btn-dark btn-xs w-100" %>
       <% end %>
-      <%= button_to "Delete All Submissions", delsub_problem_path(@problem), data: { confirm: "Are you really going to delete ALL submissions to this problem?" }, form_class: "col-lg-2", class: "btn btn-danger btn-sm w-100" %>
+      <%= button_to "Delete All Submissions", delsub_problem_path(@problem), data: { confirm: "Are you really going to delete ALL submissions to this problem?" }, form_class: "col-lg-2", class: "btn btn-danger btn-xs w-100" %>
     </div>
   <% end %>
 </div>
@@ -212,7 +212,7 @@
   <h6 class="card-header">
     Subtasks
   </h6>
-  <table class="table table-hover table-striped table-sm mb-0 table-light">
+  <table class="table table-hover table-striped table-sm mb-0">
     <% show_cons = @problem.subtasks.map{|s| s.constraints}.any?{|x| x && x.size > 0} %>
     <thead>
       <tr>
@@ -243,7 +243,7 @@
     <%= collapse_indicator_glyph %>
   </h6>
   <div class="collapse show" id="collapseLimit">
-    <table class="table table-hover table-striped table-sm mb-0 table-light">
+    <table class="table table-hover table-striped table-sm mb-0">
       <thead>
         <tr>
           <th>No.</th>
@@ -287,7 +287,7 @@
 <div class="row">
   <%= render 'submit_button' %>
   <div class="col-md-2">
-    <%= link_to 'Back to Top', '#', class: 'btn btn-secondary btn-sm w-100' %>
+    <%= link_to 'Back to Top', '#', class: 'btn btn-secondary btn-xs w-100' %>
   </div>
 </div>
 

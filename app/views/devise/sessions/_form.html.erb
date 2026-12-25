@@ -12,7 +12,7 @@
   </div>
 
   <% if is_devise && devise_mapping.rememberable? -%>
-    <div class="mb-3">
+    <div class="form-check mb-3">
       <%= f.check_box :remember_me, class: 'form-check-input' %>
       <%= f.label :remember_me, "Remember me", class: 'form-check-label' %>
     </div>

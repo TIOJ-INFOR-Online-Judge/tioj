@@ -25,6 +25,7 @@ import './globals/users';
 // helpers
 import './helpers/ajax_upload';
 import { copyButtonSetup } from './helpers/copy_button_setup';
+import './helpers/tom_select_setup';
 import { renderUploadProgress, ajaxUploadFunc } from './helpers/ajax_upload';
 window.copyButtonSetup = copyButtonSetup;
 window.renderUploadProgress = renderUploadProgress;

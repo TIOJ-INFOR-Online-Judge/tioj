@@ -22,25 +22,27 @@
   <% end %>
 
   <table class="table table-hover table-striped table-sm">
-    <tr>
-      <th class="align-middle">Input</th>
-      <th class="align-middle">Output</th>
-      <th class="align-middle">TL</th>
-      <th class="align-middle">ML (VSS)</th>
-      <th class="align-middle">ML (RSS)</th>
-      <th class="align-middle">OL</th>
-      <th class="align-middle">Position</th>
-      <th>
-        Same as above?<br>
-        <a onclick="checkAll('.cls-same-as-above', true)" class="btn btn-secondary btn-xs">Check all</a>
-        <a onclick="checkAll('.cls-same-as-above', false)" class="btn btn-secondary btn-xs">Uncheck all</a>
-      </th>
-      <th>
-        Delete?<br>
-        <a onclick="checkAll('.cls-delete', true)" class="btn btn-secondary btn-xs">Check all</a>
-        <a onclick="checkAll('.cls-delete', false)" class="btn btn-secondary btn-xs">Uncheck all</a>
-      </th>
-    </tr>
+    <thead>
+      <tr>
+        <th class="align-middle">Input</th>
+        <th class="align-middle">Output</th>
+        <th class="align-middle">TL</th>
+        <th class="align-middle">ML (VSS)</th>
+        <th class="align-middle">ML (RSS)</th>
+        <th class="align-middle">OL</th>
+        <th class="align-middle">Position</th>
+        <th>
+          Same as above?<br>
+          <a onclick="checkAll('.cls-same-as-above', true)" class="btn btn-secondary btn-xs">Check all</a>
+          <a onclick="checkAll('.cls-same-as-above', false)" class="btn btn-secondary btn-xs">Uncheck all</a>
+        </th>
+        <th>
+          Delete?<br>
+          <a onclick="checkAll('.cls-delete', true)" class="btn btn-secondary btn-xs">Check all</a>
+          <a onclick="checkAll('.cls-delete', false)" class="btn btn-secondary btn-xs">Uncheck all</a>
+        </th>
+      </tr>
+    </thead>
     <% @testdata.each_with_index do |td, index| %>
       <tr>
         <%= fields_for "td[]", td do |f| %>
@@ -96,5 +98,5 @@ function checkAll(x, check) {
 </script>
 
 <div class="mt-1">
-  <%= link_to 'Back to Testdata', problem_testdata_path, class: 'btn btn-secondary btn-sm' %>
+  <%= link_to 'Back to Testdata', problem_testdata_path, class: 'btn btn-secondary btn-xs' %>
 </div>

@@ -3,12 +3,12 @@
 <% if @layout != :single_contest %>
   <div class="row">
     <% if effective_admin? %>
-      <div class="col-md-2">
-        <%= link_to "Alter Contest Announcement", contest_announcements_path(@contest), class: "btn btn-info btn-sm" %>
+      <div class="col-lg-2">
+        <%= link_to "Alter Contest Announcement", contest_announcements_path(@contest), class: "btn btn-info btn-xs w-100" %>
       </div>
     <% end %>
-    <div class="col-md-2">
-      <%= link_to "Go to Single Contest page", single_contest_path(@contest), class: "btn btn-success btn-sm" %>
+    <div class="col-lg-2">
+      <%= link_to "Go to Single Contest page", single_contest_path(@contest), class: "btn btn-success btn-xs w-100" %>
     </div>
   </div>
 
@@ -117,7 +117,7 @@
     <% Problem.visible_states.each do |name, val| %>
       <%= form_with url: set_contest_task_contest_path(@contest) do |f| %>
         <%= f.hidden_field :alter_to, value: val %>
-        <%= f.submit "Set contest tasks to #{visible_state_desc_map[name.to_s]}", class: 'btn btn-dark btn-sm' %>
+        <%= f.submit "Set contest tasks to #{visible_state_desc_map[name.to_s]}", class: 'btn btn-dark btn-xs' %>
       <% end %>
     <% end %>
   </div>
@@ -142,12 +142,12 @@
 <% end %>
 
 <div class="mb-3 d-flex flex-wrap gap-1">
-  <%= link_to 'Dashboard', contest_adaptive_polymorphic_path([], action: :dashboard), {class: 'btn btn-sm btn-warning'} %>
-  <%= link_to 'Submissions', contest_adaptive_polymorphic_path([:submissions]), class: 'btn btn-info btn-sm' %>
+  <%= link_to 'Dashboard', contest_adaptive_polymorphic_path([], action: :dashboard), {class: 'btn btn-xs btn-warning'} %>
+  <%= link_to 'Submissions', contest_adaptive_polymorphic_path([:submissions]), class: 'btn btn-info btn-xs' %>
   <% if effective_admin? %>
-    <%= link_to 'Edit', edit_contest_path(@contest), class: 'btn btn-info btn-sm' %>
+    <%= link_to 'Edit', edit_contest_path(@contest), class: 'btn btn-info btn-xs' %>
   <% end %>
   <% if @layout != :single_contest %>
-    <%= link_to 'Back to Contests List', contests_path, class: 'btn btn-secondary btn-sm' %>
+    <%= link_to 'Back to Contests List', contests_path, class: 'btn btn-secondary btn-xs' %>
   <% end %>
 </div>
