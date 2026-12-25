@@ -1,5 +1,5 @@
 <% if @article.persisted? %>
-  <% set_page_title "Edit - " + @article.title %>
+  <% set_page_title "Edit - #{@article.title}" %>
 <% else %>
   <% set_page_title "New article" %>
 <% end %>

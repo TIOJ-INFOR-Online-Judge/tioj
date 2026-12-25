@@ -113,6 +113,13 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     assert_can_ask contest, users(:userOne)
   end
 
+  test "post without a title can be edited" do
+    @post.update_column(:title, nil)
+    sign_in users(:userOne)
+    get edit_post_url(@post)
+    assert_response :success
+  end
+
   test "guests cannot edit posts and comments without a user" do
     [nil, problems(:one)].each do |postable|
       record, comment = create_post_with_comment(users(:userOne), postable, true)

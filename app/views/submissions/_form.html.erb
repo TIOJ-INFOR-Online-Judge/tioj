@@ -2,7 +2,7 @@
   <% set_page_title "Edit submission - " + @submission.id.to_s %>
   <% form_target = [@submission] %>
 <% else %>
-  <% set_page_title "New Submission - " + @problem.id.to_s + " - " + @problem.name %>
+  <% set_page_title "New Submission - #{@problem.id} - #{@problem.name}" %>
   <% form_target = [@problem, @submission] %>
 <% end %>
 

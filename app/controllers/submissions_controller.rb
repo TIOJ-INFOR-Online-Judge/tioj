@@ -234,7 +234,7 @@ class SubmissionsController < ApplicationController
       if @compiler.map(&:id).include?(last_compiler)
         @default_compiler_id = last_compiler
       else
-        @default_compiler_id = @compiler[0].id
+        @default_compiler_id = @compiler[0]&.id
       end
     end
   end
@@ -276,7 +276,9 @@ class SubmissionsController < ApplicationController
   end
 
   def normalize_code
-    code_file = params[:submission][:code_file]
+    submission = params[:submission]
+    return if action_name == 'update' && !submission.key?(:code_file) && !submission.key?(:code_content_attributes)
+    code_file = submission[:code_file]
     if code_file
       unless code_file.is_a?(ActionDispatch::Http::UploadedFile)
         redirect_to submissions_path, alert: 'Invalid code file.'

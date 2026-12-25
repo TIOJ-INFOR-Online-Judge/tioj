@@ -1,5 +1,5 @@
 <% if @problem.persisted? %>
-  <% set_page_title "Edit " + @problem.id.to_s + " - " + @problem.name %>
+  <% set_page_title "Edit #{@problem.id} - #{@problem.name}" %>
 <% else %>
   <% set_page_title "New problem" %>
 <% end %>

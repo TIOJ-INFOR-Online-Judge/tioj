@@ -1,4 +1,4 @@
-<% set_page_title "Ranklist - " + @problem.id.to_s + " - " + @problem.name %>
+<% set_page_title "Ranklist - #{@problem.id} - #{@problem.name}" %>
 
 <% if @ranklist_old %>
   <h4 class="page-header">Old Ranklist <small>Problem #<%= @problem.id %></small></h4>

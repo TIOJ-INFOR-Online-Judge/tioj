@@ -188,4 +188,19 @@ class ContestsHelperTest < ActionView::TestCase
     assert_equal [1, 2], ranklist_data(submissions, start_time, freeze_start, 'acm', {})[:participants]
     assert_equal [1, 2], ranklist_data(submissions, start_time, freeze_start, 'ioi', {})[:participants]
   end
+
+  test "ranklist_data new-ioi-style counts missing subtask results as zero" do
+    scores = [nil, [10], [5, 20, 30], [40], [], [0, 0, 35]]
+    submissions = scores.map do |x|
+      Submission.new(user_id: 1, problem_id: 1, result: "WA", score: 0,
+        submission_subtask_result: SubmissionSubtaskResult.new(result: x&.map { |score| {score: score} }))
+    end
+    submissions << Submission.new(user_id: 1, problem_id: 1, result: "WA", score: 0)
+    start_time = Time.new(2022, 1, 1, 0, 0, 0)
+    submissions.each_with_index {|x, i| x.created_at = start_time + i + 1}
+    expected = [[1, 0], [2, 10], [3, 60], [4, 90], [6, 95]].map do |time, score|
+      {timestamp: time * 1000000, state: [score, true, 0]}
+    end
+    assert_equal expected, ranklist_data(submissions, start_time, start_time + 3600, 'ioi_new', {})[:result]["user_1_1"]
+  end
 end

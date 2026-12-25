@@ -1,4 +1,4 @@
-<% set_page_title @problem.id.to_s + " - " + @problem.name %>
+<% set_page_title "#{@problem.id} - #{@problem.name}" %>
 <% hide_old_submission = (!effective_admin? && @contest&.hide_old_submission) || @layout == :single_contest %>
 
 <h4 class="page-header">

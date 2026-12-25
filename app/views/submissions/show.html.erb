@@ -71,7 +71,7 @@
   <div class="panel-body">
     <div class="row">
       <div class="col-md-3">
-        <%= link_to @submission.problem.id.to_s + ". " + @submission.problem.name, contest_adaptive_polymorphic_path([@submission.problem]) %>
+        <%= link_to "#{@submission.problem.id}. #{@submission.problem.name}", contest_adaptive_polymorphic_path([@submission.problem]) %>
       </div>
       <div id="total-time" class="col-md-2">
         <%= infor_obj.total_time.to_i %>
@@ -131,7 +131,7 @@
               <% td_result = task_results[i] %>
               <td style="padding-top:2px;padding-bottom:2px">
                 <% bg_color, score = '#808080', '?' %>
-                <% if td_result[:finished] %>
+                <% if td_result&.dig(:finished) %>
                   <% bg_color = color_map(td_result[:ratio]) %>
                   <% score = score_str(td_result[:score]) %>
                 <% end %>

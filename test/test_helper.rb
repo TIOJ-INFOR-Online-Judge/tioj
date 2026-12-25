@@ -62,6 +62,11 @@ end
 class ActionDispatch::IntegrationTest
   include Devise::Test::IntegrationHelpers
 
+  def assert_form_errors(*messages)
+    assert_response :success
+    assert_equal messages, css_select(".alert-danger li").map(&:text)
+  end
+
   def assert_no_permission
     assert_response :redirect
     assert_equal flash[:alert], 'Insufficient User Permissions.'

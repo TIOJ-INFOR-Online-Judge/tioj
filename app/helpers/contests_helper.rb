@@ -77,7 +77,7 @@ module ContestsHelper
       if item_state[3].nil?
         item_state[3] = scores
       else
-        item_state[3] = item_state[3].zip(scores).map(&:max)
+        item_state[3] = Array.new([item_state[3].size, scores.size].max) {|i| [item_state[3][i] || 0, scores[i] || 0].max}
       end
       nscore = item_state[3].sum
       item_state[0] >= nscore && item_state[1] ? nil : [nscore, true, item_state[2], item_state[3]]

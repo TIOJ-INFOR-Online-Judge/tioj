@@ -7,10 +7,11 @@
   <%= markdown(@article.content) %>
 </p>
 
-<% if not @article.attachments.blank? %>
+<% attachments = @article.attachments.select(&:path?) %>
+<% if attachments.present? %>
 <p>
   <strong>Attachments: </strong><br>
-  <% @article.attachments.each do |a| %>
+  <% attachments.each do |a| %>
     <%= link_to (a.original_name + " (" + number_to_human_size(a.path.file.size).to_s + ")"), a.path.to_s %><br>
   <% end %>
 </p>

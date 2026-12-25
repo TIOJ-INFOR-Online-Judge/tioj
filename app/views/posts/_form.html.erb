@@ -1,5 +1,5 @@
 <% if @post.persisted? %>
-  <% set_page_title "Edit post - " + @post.title %>
+  <% set_page_title "Edit post - #{@post.title}" %>
 <% else %>
   <% set_page_title "New post" %>
   <%# set default value %>
