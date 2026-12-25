@@ -37,6 +37,13 @@ class Testdatum < ApplicationRecord
     errors.add(:vss_limit, "Either RSS or VSS must be set") unless vss_limit.present? || rss_limit.present?
   end
 
+  # CarrierWave keeps the cached uploads of records that were not saved.
+  def save(**)
+    super
+  ensure
+    [test_input, test_output].select(&:cached?).each { |file| FileUtils.rm_rf(file.cache_path(nil)) }
+  end
+
   # for custom form fields
   attr_accessor :form_same_as_above
   attr_accessor :form_delete

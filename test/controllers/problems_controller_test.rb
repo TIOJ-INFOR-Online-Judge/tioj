@@ -183,6 +183,18 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "failed update keeps banned compilers but shows the selection" do
+    sign_in users(:adminOne)
+    id = compilers(:c99).id
+    { @problem => [["", id], 1], @problem_invisible => [[""], 0] }.each do |problem, (ids, checked)|
+      assert_no_changes -> { problem.ban_compilers.reload.ids } do
+        patch problem_url(problem), params: {problem: {compiler_ids: ids, score_precision: 99}}
+      end
+      assert_response :success
+      assert_select "input[type=checkbox][name='problem[compiler_ids][]'][checked]", checked
+    end
+  end
+
   test "invalid enum values are form errors" do
     sign_in users(:adminOne)
     fields = %w[visible_state specjudge_type interlib_type summary_type discussion_visibility]
@@ -233,6 +245,19 @@ class ProblemsControllerTest < ActionDispatch::IntegrationTest
     [edit_problem_url(problem), problem_url(problem), ranklist_problem_url(problem)].each do |url|
       get url
       assert_response :success
+    end
+  end
+
+  test "unknown compilers, samples and subtasks redirect back" do
+    sign_in users(:adminOne)
+    foreign = @problem_invisible.subtasks.create!(score: 1)
+    [edit_problem_url(@problem), edit_contest_problem_url(contests(:four), @problem)].each do |page|
+      [{ compiler_ids: ["0"] }, { subtasks_attributes: { "0" => { id: foreign.id, score: 5 } } }, { sample_testdata_attributes: { "0" => { id: 0, input: "1" } } }].each do |attributes|
+        assert_no_changes -> { [@problem.reload.attributes, foreign.reload.attributes] } do
+          patch page.delete_suffix("/edit"), params: { problem: { name: "New", **attributes } }, headers: { "Referer" => page }
+        end
+        assert_denied page, "Invalid compiler, sample testdatum or subtask."
+      end
     end
   end
 

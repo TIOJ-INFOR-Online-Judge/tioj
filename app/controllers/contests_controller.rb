@@ -14,9 +14,15 @@ class ContestsController < ApplicationController
       redirect_to contest_path(@contest), alert: 'Invalid visibility state.'
       return
     end
-    redirect_to contest_path(@contest)
-    flash[:notice] = "Contest tasks set to #{helpers.visible_state_desc_map[name]}."
-    @tasks.map{|a| a.update(visible_state: name)}
+    Problem.transaction do
+      @tasks.each do |task|
+        next if task.update(visible_state: name)
+        redirect_to contest_path(@contest), alert: "Problem #{task.id} cannot be updated: #{task.errors.full_messages.join(', ')}."
+        raise ActiveRecord::Rollback
+      end
+    end
+    return if performed?
+    redirect_to contest_path(@contest), notice: "Contest tasks set to #{helpers.visible_state_desc_map[name]}."
   end
 
   def calculate_ranking
@@ -113,14 +119,11 @@ class ContestsController < ApplicationController
   end
 
   def create
-    attributes = contest_params
-    @contest = Contest.new(attributes)
-    @ban_compiler_ids = ban_compiler_ids(@contest, attributes)
+    @contest = Contest.new
+    saved = save_contest
+    return if performed?
     respond_to do |format|
-      if !tasks_valid?(attributes)
-        format.html { render action: 'new' }
-        format.json { render json: @contest.errors, status: :unprocessable_entity }
-      elsif @contest.save
+      if saved
         format.html { redirect_to @contest, notice: 'Contest was successfully created.' }
         format.json { render action: 'show', status: :created, location: @contest }
       else
@@ -131,34 +134,21 @@ class ContestsController < ApplicationController
   end
 
   def update
-    update_registration = @contest.require_approval?
-    attributes = contest_params
-    @ban_compiler_ids = ban_compiler_ids(@contest, attributes)
+    saved = save_contest
+    return if performed?
+    if saved
+      if @contest.saved_change_to_register_mode&.first == 'require_approval'
+        @contest.contest_registrations.update_all(approved: true)
+      end
+      helpers.notify_contest_channel @contest.id
+    end
     respond_to do |format|
-      if !tasks_valid?(attributes)
+      if saved
+        format.html { redirect_to @contest, notice: 'Contest was successfully updated.' }
+        format.json { head :no_content }
+      else
         format.html { render action: 'edit' }
         format.json { render json: @contest.errors, status: :unprocessable_entity }
-      else
-        begin
-          ret = @contest.update(attributes)
-        rescue ActiveRecord::RecordNotUnique
-          nested_rows(attributes[:contest_problem_joints_attributes]).each {|row| row.delete(:id)}
-          ActiveRecord::Base.transaction do
-            @contest.contest_problem_joints.destroy_all()
-            ret = @contest.update(attributes)
-          end
-        end
-        if ret
-          if update_registration and !@contest.require_approval?
-            @contest.contest_registrations.update_all(approved: true)
-          end
-          helpers.notify_contest_channel @contest.id
-          format.html { redirect_to @contest, notice: 'Contest was successfully updated.' }
-          format.json { head :no_content }
-        else
-          format.html { render action: 'edit' }
-          format.json { render json: @contest.errors, status: :unprocessable_entity }
-        end
       end
     end
   end
@@ -281,23 +271,40 @@ class ContestsController < ApplicationController
     rows.is_a?(Array) ? rows : rows.values
   end
 
+  def save_contest
+    attributes = contest_params
+    @ban_compiler_ids = ban_compiler_ids(@contest, attributes)
+    attributes[:compiler_ids] = @ban_compiler_ids.to_a if attributes.key?(:compiler_ids)
+    @contest.with_lock do
+      joints = @contest.contest_problem_joints.load
+      begin
+        @contest.assign_attributes(attributes)
+      rescue ActiveRecord::RecordNotFound
+        redirect_back_or_to root_path, alert: 'Invalid compiler or task.'
+        raise ActiveRecord::Rollback
+      end
+      # The unique index does not allow swapping problems row by row.
+      joints.where(id: joints.filter_map { |joint| joint.id if joint.problem_id_changed? }).update_all(problem_id: nil)
+      tasks_valid?(attributes) && @contest.save or raise ActiveRecord::Rollback
+    end
+  end
+
   def tasks_valid?(attributes)
-    problems = nested_rows(attributes[:contest_problem_joints_attributes] || []).map { |val| Integer(val['problem_id'], exception: false) }
-    if problems.any?{ |e| e.nil? }
-      @contest.errors.add(:problems, '- Invalid problem')
-      return false
+    rows = nested_rows(attributes[:contest_problem_joints_attributes] || [])
+    tasks = @contest.contest_problem_joints.reject(&:marked_for_destruction?).map(&:problem_id)
+    if rows.any? { |row| invalid_task?(row) }
+      @contest.errors.add(:problems, 'contain an invalid ID')
+    elsif tasks.uniq.size != tasks.size
+      @contest.errors.add(:problems, 'contain duplicates')
+    elsif (missing = tasks - Problem.where(id: tasks).ids).any?
+      @contest.errors.add(:problems, "do not exist: #{missing.join(', ')}")
     end
-    if problems.size != problems.to_set.size
-      @contest.errors.add(:problems, '- Duplicate problems')
-      return false
-    end
-    valid_problems = Problem.where(id: problems).pluck(:id)
-    if problems.size != valid_problems.size
-      invalid_problems = problems - valid_problems
-      @contest.errors.add(:problems, 'not exist: ' + invalid_problems.join(', '))
-      return false
-    end
-    return true
+    @contest.errors.empty?
+  end
+
+  def invalid_task?(row)
+    return false if cast_boolean(row[:_destroy]) || row[:id].present? && !row.key?(:problem_id)
+    Integer(row[:problem_id], exception: false).nil?
   end
 
   def check_started!

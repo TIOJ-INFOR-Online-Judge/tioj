@@ -6,6 +6,12 @@ class TestdataController < ApplicationController
   before_action :check_filename_size, only: [:create, :update]
   helper_method :strip_uuid
 
+  class InvalidArchive < StandardError
+    def initialize(message = 'Invalid request')
+      super
+    end
+  end
+
   LIMITS = %i[time_limit vss_limit rss_limit output_limit]
   MAX_FILENAME_SIZE = 255 - '-'.size - SecureRandom.uuid.size
   COMPRESS_THRESHOLD = 128 * 1024
@@ -50,45 +56,20 @@ class TestdataController < ApplicationController
   def batch_create
     @testdata_errors = ActiveModel::Errors.new(self)
     attributes = batch_create_params
+    invalid = []
     begin
       Dir.mktmpdir do |tmp_folder|
-        td_pair_dest = unzip_testdata(tmp_folder, attributes)
+        paths = unzip_testdata(tmp_folder, attributes)
         Testdatum.transaction do
-          td_pair_dest.each do |in_dest, out_dest|
-            # generate testdata params
-            testdatum_params = attributes.dup
-            File.open(in_dest) do |in_file|
-              File.open(out_dest) do |out_file|
-                testdatum_params[:test_input] = in_file
-                testdatum_params[:test_output] = out_file
-                testdatum = @problem.testdata.build(compressed_td_params(testdatum_params))
-                unless testdatum.save
-                  testdatum.errors.full_messages.each do |msg|
-                    @testdata_errors.add(:base, msg)
-                  end
-                end
-              end
-            end
-          end
-          raise ActiveRecord::Rollback unless @testdata_errors.empty?
+          @testdata = paths.map { |in_path, out_path| create_testdatum(attributes, in_path, out_path) }
+          invalid = @testdata.reject { |td| td.errors.empty? }
+          raise ActiveRecord::Rollback if invalid.any?
         end
       end
-    rescue ArgumentError => e
+    rescue InvalidArchive => e
       @testdata_errors.add(:base, e.message)
-      respond_to do |format|
-        format.html { render action: 'batch_new' }
-        format.json { render json: e.message, status: :unprocessable_entity }
-      end
-      return
-    rescue StandardError
-      # invalid zip file
-      @testdata_errors.add(:base, 'Invalid request')
-      respond_to do |format|
-        format.html { render action: 'batch_new' }
-        format.json { render json: message, status: :unprocessable_entity }
-      end
-      return
     end
+    invalid.flat_map { |td| td.errors.full_messages }.each { |message| @testdata_errors.add(:base, message) }
 
     respond_to do |format|
       if @testdata_errors.empty?
@@ -96,7 +77,7 @@ class TestdataController < ApplicationController
         format.json { head :no_content }
       else
         format.html { render action: 'batch_new' }
-        format.json { render json: testdata_errors, status: :unprocessable_entity }
+        format.json { render json: @testdata_errors.full_messages, status: :unprocessable_entity }
       end
     end
   end
@@ -242,6 +223,14 @@ class TestdataController < ApplicationController
     params
   end
 
+  def create_testdatum(attributes, in_path, out_path)
+    File.open(in_path) do |test_input|
+      File.open(out_path) do |test_output|
+        @problem.testdata.build(compressed_td_params(attributes.merge(test_input:, test_output:))).tap(&:save)
+      end
+    end
+  end
+
   # Never trust parameters from the scary internet, only allow the white list through.
   def batch_create_params
     params.expect(testdatum: [*LIMITS, :testdata_file_list, :testdata_pairs])
@@ -253,37 +242,41 @@ class TestdataController < ApplicationController
   end
 
   def unzip_testdata(tmp_folder, checked_params)
-    td_pairs = JSON.parse(checked_params[:testdata_pairs])
+    raise InvalidArchive unless checked_params[:testdata_file_list].respond_to?(:path)
+    td_pairs = begin
+      JSON.parse(checked_params[:testdata_pairs].to_s)
+    rescue JSON::ParserError
+      nil
+    end
     unless td_pairs.is_a?(Array) and td_pairs.size <= 256 and td_pairs.all?{|x| x.is_a?(Array) and x.size == 2 and x.all?{|y| y.is_a?(String)}}
-      raise ArgumentError.new("Invalid testdata pairs")
+      raise InvalidArchive, 'Invalid testdata pairs'
     end
 
-    td_pair_dest = []
-    Zip::File.open(checked_params[:testdata_file_list].path) do |zip|
-      td_pairs.each do |infile, outfile|
-        # check if the file exists (entry names are binary in rubyzip)
-        in_entry = zip.find_entry(infile.b)
-        out_entry = zip.find_entry(outfile.b)
-        if in_entry.nil? or out_entry.nil?
-          raise ArgumentError.new("File not found")
-        end
-        unless [in_entry, out_entry].all? { |entry| valid_entry?(entry) }
-          raise ArgumentError.new("Invalid file name in the archive")
-        end
-        if in_entry.size + out_entry.size >= TESTDATUM_LIMIT
-          raise ArgumentError.new("Individual testdata should not exceed 2 GiB")
-        end
-        td_pair_dest << [in_entry, out_entry].map do |entry|
-          name = entry.name.dup.force_encoding(Encoding::UTF_8)
-          entry.extract(name, destination_directory: tmp_folder, create_parent_directories: true)
-          "#{tmp_folder}/#{name}"
-        end
-      end
-    end
-
+    td_pair_dest = extract_pairs(checked_params[:testdata_file_list].path, td_pairs, tmp_folder)
     checked_params.delete(:testdata_file_list)
     checked_params.delete(:testdata_pairs)
     td_pair_dest
+  end
+
+  def extract_pairs(path, td_pairs, tmp_folder)
+    zip = Zip::File.open(path)
+    td_pairs.map do |pair|
+      # entry names are binary in rubyzip
+      entries = pair.map { |name| zip.find_entry(name.b) or raise InvalidArchive, 'File not found' }
+      raise InvalidArchive, 'Invalid file name in the archive' unless entries.all? { |entry| valid_entry?(entry) }
+      raise InvalidArchive, 'Individual testdata should not exceed 2 GiB' if entries.sum(&:size) >= TESTDATUM_LIMIT
+      entries.map do |entry|
+        name = entry.name.dup.force_encoding(Encoding::UTF_8)
+        entry.extract(name, destination_directory: tmp_folder, create_parent_directories: true)
+        "#{tmp_folder}/#{name}"
+      end
+    end
+  rescue InvalidArchive
+    raise
+  rescue StandardError => e
+    # rubyzip raises all kinds of errors for damaged archives, but only these system errors are caused by the archive
+    raise if e.is_a?(SystemCallError) && [Errno::EEXIST, Errno::ENOTDIR, Errno::ENAMETOOLONG, Errno::EINVAL].exclude?(e.class)
+    raise InvalidArchive
   end
 
   def testdatum_params
