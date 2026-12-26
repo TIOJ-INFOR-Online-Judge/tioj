@@ -81,9 +81,9 @@ class Submission < ApplicationRecord
     return false if problem.visible_invisible?
     return false if problem.visible_contest? && !contest&.is_started?
     return true unless contest?
-    return false if created_at >= contest.freeze_after && cur_user&.id != user_id
-    return false unless contest.is_ended? || cur_user&.id == user_id
-    true
+    return true if contest.is_ended? && created_at < contest.freeze_after
+    return false unless cur_user
+    cur_user.id == user_id || contest.team_member_ids(cur_user).include?(user_id)
   end
 
   def tasks_allowed_for(cur_user, override_admin = nil)
@@ -130,7 +130,7 @@ class Submission < ApplicationRecord
   end
 
   def get_subtask_result
-    submission_subtask_result.result
+    submission_subtask_result&.result || []
   end
 
   def created_at_usec
