@@ -25,7 +25,16 @@ class SubmissionChannelTest < ActionCable::Channel::TestCase
     subscribe id: @public_submission.id
     assert subscription.confirmed?
     assert_has_stream "submission_#{@public_submission.id}_overall_nojce"
-    assert_equal 1, broadcasts("submission_#{@public_submission.id}_overall_nojce").size
+    assert_equal 1, transmissions.count { |t| t["id"] == @public_submission.id }
+    assert_empty broadcasts("submission_#{@public_submission.id}_overall_nojce")
+  end
+
+  test "subscribing succeeds with empty subtask_scores when submission_subtask_result is nil" do
+    @public_submission.submission_subtask_result.destroy!
+    @public_submission.reload
+    subscribe id: @public_submission.id
+    assert subscription.confirmed?
+    assert_equal [], transmissions.find { |t| t.key?("subtask_scores") }["subtask_scores"]
   end
 
   test "admin can subscribe to a hidden problem submission" do
@@ -39,12 +48,42 @@ class SubmissionChannelTest < ActionCable::Channel::TestCase
     subscribe id: [@public_submission.id, @hidden_submission.id]
     assert subscription.confirmed?
     assert_equal ["submission_#{@public_submission.id}_overall_nojce"], subscription.streams
+    assert_equal [@public_submission.id], transmissions.map { |t| t["id"] }
     assert_empty broadcasts("submission_#{@hidden_submission.id}_overall_nojce")
   end
 
   test "batch subscription with only hidden submissions is rejected" do
     subscribe id: [@hidden_submission.id]
     assert_rejected_without_data(@hidden_submission)
+  end
+
+  test "rejects missing submission id in single-contest mode without raising" do
+    stub_connection current_user: users(:userOne), single_contest: contests(:four)
+    subscribe id: -1
+    assert subscription.rejected?
+    assert_no_streams
+    assert_empty transmissions
+  end
+
+  test "rejects nil submission id without raising" do
+    subscribe id: nil
+    assert subscription.rejected?
+    assert_no_streams
+    assert_empty transmissions
+  end
+
+  test "rejects non-integer non-array submission id without raising" do
+    subscribe id: "not-an-id"
+    assert subscription.rejected?
+    assert_no_streams
+    assert_empty transmissions
+  end
+
+  test "rejects array containing non-integer submission ids without raising" do
+    subscribe id: [{ "a" => 1 }]
+    assert subscription.rejected?
+    assert_no_streams
+    assert_empty transmissions
   end
 
   test "contest-only problem cannot be accessed through a non-contest submission" do
@@ -76,6 +115,23 @@ class SubmissionChannelTest < ActionCable::Channel::TestCase
     assert_rejected_without_data(@public_submission)
   end
 
+  test "teammate can subscribe to a teammates running contest submission without judge messages" do
+    team_submission = submissions(:team_submission_one)
+    team_submission.create_submission_subtask_result!(result: [])
+    team_submission.submission_testdata_results.create!(
+      position: 0, result: "AC", time: 1, rss: 1000, score: 100,
+      message_type: "text", message: "secret"
+    )
+    stub_connection current_user: users(:userTwo), single_contest: nil
+    subscribe id: team_submission.id
+
+    assert subscription.confirmed?
+    assert_has_stream "submission_#{team_submission.id}_overall_nojce"
+    assert_equal ["submission_#{team_submission.id}_testdata"], subscription.streams.grep(/testdata/)
+    initial_td = transmissions.find { |t| t.key?("testdata") }["testdata"]
+    assert_empty initial_td.select { |t| t.key?("message") || t.key?("message_type") }
+  end
+
   test "admin in single-contest mode cannot bypass hidden problem visibility" do
     @hidden_submission.update!(contest: contests(:four))
     stub_connection current_user: users(:adminOne), single_contest: contests(:four)
@@ -94,10 +150,13 @@ class SubmissionChannelTest < ActionCable::Channel::TestCase
     stub_connection current_user: users(:userTwo), single_contest: nil
     subscribe id: @public_submission.id
     assert_equal ["submission_#{@public_submission.id}_testdata"], subscription.streams.grep(/testdata/)
+    initial_payload = transmissions.find { |t| t.key?("testdata") }["testdata"]
+    assert_empty initial_payload.select { |t| t.key?("message") || t.key?("message_type") }
+
     send_live_testdata(@public_submission)
-    payloads = testdata_payloads("submission_#{@public_submission.id}_testdata")
-    assert_equal 2, payloads.size
-    assert_empty payloads.flatten.select{|t| t.key?("message") || t.key?("message_type")}
+    live_payloads = testdata_payloads("submission_#{@public_submission.id}_testdata")
+    assert_equal 1, live_payloads.size
+    assert_empty live_payloads.flatten.select { |t| t.key?("message") || t.key?("message_type") }
   end
 
   test "owner streams testdata messages on subscription and live update" do
@@ -105,8 +164,11 @@ class SubmissionChannelTest < ActionCable::Channel::TestCase
     stub_connection current_user: @public_submission.user, single_contest: nil
     subscribe id: @public_submission.id
     assert_has_stream "submission_#{@public_submission.id}_testdata_full"
+    initial_payload = transmissions.find { |t| t.key?("testdata") }["testdata"]
+    assert_equal "secret", initial_payload[0]["message"]
+
     send_live_testdata(@public_submission)
-    assert_equal ["secret", "live"], testdata_payloads("submission_#{@public_submission.id}_testdata_full").map{|p| p[0]["message"]}
+    assert_equal ["live"], testdata_payloads("submission_#{@public_submission.id}_testdata_full").map { |p| p[0]["message"] }
   end
 
   private
@@ -128,6 +190,7 @@ class SubmissionChannelTest < ActionCable::Channel::TestCase
   def assert_rejected_without_data(submission_record)
     assert subscription.rejected?
     assert_no_streams
+    assert_empty transmissions
     %w[subtasks testdata overall overall_nojce].each do |suffix|
       assert_empty broadcasts("submission_#{submission_record.id}_#{suffix}")
     end
