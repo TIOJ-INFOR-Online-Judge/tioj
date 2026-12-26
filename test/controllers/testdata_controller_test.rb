@@ -65,6 +65,48 @@ class TestdataControllerTest < ActionDispatch::IntegrationTest
     assert_empty Dir.glob("#{Rails.root}/td/#{@problem.id}/#{@pre}a.in-*")
   end
 
+  test "batch_create json returns 422 for invalid zip" do
+    sign_in users(:adminOne)
+    bad_zip = upload('bad.zip', 'not a zip archive')
+    post batch_new_problem_testdata_path(@problem, format: :json), params: {
+      testdatum: {
+        testdata_file_list: bad_zip,
+        testdata_pairs: [['a.in', 'a.out']].to_json,
+        time_limit: 1000, vss_limit: 65536, output_limit: 65536
+      }
+    }
+    assert_response :unprocessable_entity
+    assert_includes response.parsed_body["base"], "Invalid request"
+  end
+
+  test "batch_create json returns 422 for invalid testdata_pairs" do
+    sign_in users(:adminOne)
+    zip = make_zip('a.in' => 'x', 'a.out' => 'y')
+    post batch_new_problem_testdata_path(@problem, format: :json), params: {
+      testdatum: {
+        testdata_file_list: zip,
+        testdata_pairs: "invalid".to_json,
+        time_limit: 1000, vss_limit: 65536, output_limit: 65536
+      }
+    }
+    assert_response :unprocessable_entity
+    assert_includes response.parsed_body["base"], "Invalid testdata pairs"
+  end
+
+  test "batch_create json returns 422 for validation errors" do
+    sign_in users(:adminOne)
+    zip = make_zip('a.in' => 'x', 'a.out' => 'y')
+    post batch_new_problem_testdata_path(@problem, format: :json), params: {
+      testdatum: {
+        testdata_file_list: zip,
+        testdata_pairs: [["#{@pre}a.in", "#{@pre}a.out"]].to_json,
+        time_limit: -1, vss_limit: 65536, output_limit: 65536
+      }
+    }
+    assert_response :unprocessable_entity
+    assert_includes response.parsed_body["base"], "Time limit must be greater than or equal to 0"
+  end
+
   test "batch_update delete removes files" do
     sign_in users(:adminOne)
     td = create_datum(@other)

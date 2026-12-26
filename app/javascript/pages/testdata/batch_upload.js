@@ -99,18 +99,16 @@ function getZipFileAndFormData(form) {
     formData.append(key, value);
   }
 
-  let totalSize = 0;
   const MAX_SIZE = 2 * 1024 * 1024 * 1024;
-  filtered_list.forEach((pair) => {
-    zipFile.file(file_list[pair[0]].name, file_list[pair[0]], {compression: "DEFLATE"});
-    zipFile.file(file_list[pair[1]].name, file_list[pair[1]], {compression: "DEFLATE"});
-    if (file_list[pair[0]].size + file_list[pair[1]].size > MAX_SIZE) {
+  for (const pair of filtered_list) {
+    if (file_list[pair[0]].size + file_list[pair[1]].size >= MAX_SIZE) {
       alert('Individual testdatum should not exceed 2 GiB.');
       return null;
     }
-    totalSize += file_list[pair[0]].size + file_list[pair[1]].size;
+    zipFile.file(file_list[pair[0]].name, file_list[pair[0]], {compression: "DEFLATE"});
+    zipFile.file(file_list[pair[1]].name, file_list[pair[1]], {compression: "DEFLATE"});
     td_pairs.push([file_list[pair[0]].name, file_list[pair[1]].name]);
-  });
+  }
   formData.append('testdatum[testdata_pairs]', JSON.stringify(td_pairs));
   return [zipFile, formData];
 }
@@ -125,12 +123,13 @@ export function initTestdataBatchUpload() {
 
   $('#testdata-form').on('submit', function (event) {
     event.preventDefault();
+    event.stopPropagation();
 
-    const [zipFile, formData] = getZipFileAndFormData(this);
-    if (zipFile === null) {
-      $('#submit-button').removeAttr('disabled');
-      return;
-    }
+    const preparedUpload = getZipFileAndFormData(this);
+    if (!preparedUpload) return;
+
+    const [zipFile, formData] = preparedUpload;
+    $('#submit-button').prop('disabled', true);
 
     let url = $(this).attr('action');
     zipFile.generateAsync({type: "blob"}, function updateCallback(progress) {
@@ -155,7 +154,7 @@ export function initTestdataBatchUpload() {
       }, () => {
         $('#progress-fade-update').removeClass('in');
         $('#progress-inner-bar-update').width('0%');
-        $('#submit-button').removeAttr('disabled');
+        $('#submit-button').prop('disabled', false);
       });
     });
   });
